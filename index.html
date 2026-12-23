@@ -1851,16 +1851,23 @@ body::before {
   .folio-money{white-space:normal}
   .folio-fund-title{font-size:14px}
 }
+.fund-split{display:none;font-variant-numeric:tabular-nums}
+.fund-split-cap{margin:0;padding:9px 14px;background:#f1f4fd;color:#334155;font-size:12.5px;font-weight:700}
+.fund-split-item{display:block;width:100%;padding:13px 14px;border:0;border-top:1px solid #edf1f7;background:#fff;color:#0f172a;font-family:inherit;font-size:12.5px;text-align:left}
+button.fund-split-item{cursor:pointer}
+button.fund-split-item:hover{background:#f3f6ff}
+.fund-split-item:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+.fund-split-item.is-total{background:#e8eeff}
+.fund-split-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;color:#475569}
+.fund-split-line b{color:#0f172a;font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.fund-split-bar{display:flex;gap:2px;height:10px;margin:9px 0 8px;border-radius:5px;overflow:hidden}
+.fund-split-bar span{min-width:4px;background:rgb(var(--tint,100,116,139))}
+.fund-split-owners{display:flex;flex-wrap:wrap;gap:4px 14px}
+.fund-split-owners>span{white-space:nowrap}
+.fund-split-dot{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:rgb(var(--tint,100,116,139))}
 @media(max-width:1279px){
-  .fund-grid,.fund-grid>tbody{display:block}
-  .fund-grid>thead{display:none}
-  .fund-grid>tbody>tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-bottom:1px solid #edf1f7}
-  .fund-grid>tbody>tr.fund-grid-total{background:#e8eeff}
-  .cas-theme .fund-grid>tbody>tr>td,.cas-theme .fund-grid>tbody>tr>td.fund-grid-use{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:6px 10px;border:0}
-  .cas-theme .fund-grid>tbody>tr>td:first-child{grid-column:1/-1;justify-content:flex-start}
-  .cas-theme .fund-grid>tbody>tr>td.is-empty{display:none}
-  .fund-grid>tbody>tr>td[data-label]::before{content:attr(data-label);font-size:12px;font-weight:600}
-  .fund-grid-box{padding:6px 8px;font-size:13px}
+  .fund-grid{display:none}
+  .fund-split{display:block}
 }
 @media(max-width:600px){
   .fund-dialog{max-width:calc(100% - 20px)}
@@ -5094,10 +5101,14 @@ function fundGridValueBoxes(fund, uses, highest) {
   }));
 }
 
+function fundGridName(fund) {
+  const fullName = shortFundName(fund.title);
+  return fullName.replace(/[\s-]*\b(small|mid)[\s-]*cap fund$/i, '') || fullName;
+}
+
 function fundGridFundHtml(fund, uses, valueBoxes) {
   const openAttributes = ' data-folio-action="open-fund" data-fund="' + escapeHtml(fund.key) + '"';
-  const fullName = shortFundName(fund.title);
-  const gridName = fullName.replace(/[\s-]*\b(small|mid)[\s-]*cap fund$/i, '') || fullName;
+  const gridName = fundGridName(fund);
   const invested = folioExplorerSum(fund.rows, 'invested');
   const current = folioExplorerSum(fund.rows, 'current');
   const useCells = uses.map((use) => {
@@ -5108,6 +5119,30 @@ function fundGridFundHtml(fund, uses, valueBoxes) {
   return '<tr class="fund-grid-fund"' + openAttributes + '><td><button type="button" class="fund-grid-name"' + openAttributes + ' aria-haspopup="dialog"><b>' + escapeHtml(gridName) + '</b><small>' + fund.rows[0].cap + ' Cap · ' + fund.rows.length + ' folio' + (fund.rows.length === 1 ? '' : 's') + '</small></button></td>' +
     useCells + '<td class="fund-grid-money" data-label="Invested">' + folioExplorerMoney(invested) + '</td><td class="fund-grid-money fund-grid-value" data-label="Value now">' + folioExplorerMoney(current) + '</td>' +
     '<td data-label="Return">' + folioExplorerGain(invested, current) + '</td></tr>';
+}
+
+function fundSplitItemHtml(title, rows, uses, fundKey) {
+  const invested = folioExplorerSum(rows, 'invested');
+  const current = folioExplorerSum(rows, 'current');
+  const shares = uses.map((use) => ({ ...use, amount: fundGridUseSum(rows, use) })).filter((share) => share.amount > 0);
+  const tag = fundKey ? 'button' : 'div';
+  const attributes = fundKey
+    ? ' type="button" class="fund-split-item" data-folio-action="open-fund" data-fund="' + escapeHtml(fundKey) + '" aria-haspopup="dialog"'
+    : ' class="fund-split-item is-total"';
+  const split = !shares.length ? '' :
+    '<span class="fund-split-bar" aria-hidden="true">' + shares.map((share) => '<span class="fund-grid-box--' + share.tone + '" style="flex:' + share.amount.toFixed(2) + ' 0 0"></span>').join('') + '</span>' +
+    '<span class="fund-split-owners">' + shares.map((share) => '<span><span class="fund-split-dot fund-grid-box--' + share.tone + '" aria-hidden="true"></span>' + escapeHtml(share.label) + ' <b>' + folioExplorerMoney(share.amount) + '</b></span>').join('') + '</span>';
+  return '<' + tag + attributes + '><span class="fund-split-line"><b>' + escapeHtml(title) + '</b><b>' + folioExplorerMoney(current) + '</b></span>' +
+    '<span class="fund-split-line"><span>' + rows.length + ' folio' + (rows.length === 1 ? '' : 's') + ' · Invested ' + folioExplorerMoney(invested) + '</span>' + folioExplorerGain(invested, current) + '</span>' +
+    split + '</' + tag + '>';
+}
+
+function fundSplitHtml(caps, uses) {
+  const rows = caps.flatMap((cap) => cap.rows);
+  const fundCount = caps.reduce((count, cap) => count + cap.funds.length, 0);
+  return '<div class="fund-split">' + caps.map((cap) => '<h3 class="fund-split-cap">' + cap.label + '</h3>' +
+    cap.funds.map((fund) => fundSplitItemHtml(fundGridName(fund), fund.rows, uses, fund.key)).join('')).join('') +
+    (fundCount > 1 ? fundSplitItemHtml('Total', rows, uses, '') : '') + '</div>';
 }
 
 function syncFundDialog() {
@@ -5155,7 +5190,7 @@ function fundGridHtml(small, mid) {
     folioExplorerSectionHeader(caps.map((cap) => cap.label).join(' & ') + ' · Who Owns What', funds.length + ' fund' + (funds.length === 1 ? '' : 's') + ' · ' + rows.length + ' folio' + (rows.length === 1 ? '' : 's'),
       'Click any row to see its folios, then use ✏️ to change or 🗑️ to remove one.') +
     '<div class="fund-grid-wrap"><table class="fund-grid"><thead><tr><th>Fund</th>' + uses.map((use) => '<th>' + escapeHtml(use.label) + '</th>').join('') +
-    '<th class="fund-grid-money">Invested</th><th class="fund-grid-money">Value now</th><th>Return</th></tr></thead><tbody>' + body + '</tbody></table></div></section>';
+    '<th class="fund-grid-money">Invested</th><th class="fund-grid-money">Value now</th><th>Return</th></tr></thead><tbody>' + body + '</tbody></table>' + fundSplitHtml(caps, uses) + '</div></section>';
 }
 
 function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, canAssign = false) {
@@ -5608,7 +5643,7 @@ document.getElementById('fund-dialog').addEventListener('close', () => {
   folioExplorer.openFund = '';
   folioExplorer.editingKey = '';
   hideFolioTip();
-  focusFolioControl('.fund-grid-name', (control) => control.dataset.fund === closedFund);
+  focusFolioControl(':is(.fund-grid-name, .fund-split-item)', (control) => control.offsetParent && control.dataset.fund === closedFund);
 });
 document.getElementById('folio-confirm').addEventListener('click', (event) => {
   if (event.target === event.currentTarget) {
