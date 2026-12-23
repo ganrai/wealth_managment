@@ -785,6 +785,8 @@ td.col-gain { font-weight: 700; }
 .folio-tip-value { flex: 1 1 auto; font-weight: 700; font-variant-numeric: tabular-nums; user-select: all; }
 .folio-tip .folio-tip-copy { flex-shrink: 0; padding: 0.125rem 0.5rem; border: 1px solid var(--border); border-radius: 0.375rem; background: #f8fafc; color: var(--accent); font: inherit; font-size: 0.6875rem; font-weight: 700; cursor: pointer; }
 .folio-tip .folio-tip-copy:hover { background: rgba(79, 124, 255, 0.12); }
+.folio-tip .folio-tip-remove { flex-shrink: 0; padding: 0.125rem 0.5rem; border: 1px solid #f3a5a5; border-radius: 0.375rem; background: #fff; color: #b91c1c; font: inherit; font-size: 0.6875rem; font-weight: 700; cursor: pointer; }
+.folio-tip .folio-tip-remove:hover { background: #fdecec; }
 .folio-tip-anchor { cursor: help; }
 .folio-num .folio-tip-anchor { text-decoration: underline dotted transparent; text-decoration-thickness: 0.125rem; text-underline-offset: 0.25rem; transition: text-decoration-color 0.15s ease; }
 .folio-num .folio-tip-anchor:hover { text-decoration-color: currentColor; }
@@ -4345,11 +4347,21 @@ function savedFolioKey(folio, isin) {
   return saved ? saved.key : window.PortfolioSettings.normalizeFolioKey(folio + (isin ? FOLIO_ISIN_SEPARATOR + isin : ""));
 }
 
-function folioTipRow(value) {
+function trackedRecordForAnchor(anchor) {
+  if (!window.PortfolioSettings.tracksFolios) {
+    return undefined;
+  }
+  const matchKey = folioIsinKey(anchor.dataset.folio, anchor.dataset.isin);
+  return folioExplorer.records.find((record) => record.isCoded && record.folioKey === matchKey);
+}
+
+function folioTipRow(value, canRemove) {
   return (
     '<div class="folio-tip-row">' +
     '<span class="folio-tip-value">' + escapeHtml(value) + "</span>" +
-    '<button type="button" class="folio-tip-copy" data-copy="' + escapeHtml(value) + '">Copy</button></div>'
+    '<button type="button" class="folio-tip-copy" data-copy="' + escapeHtml(value) + '">Copy</button>' +
+    (canRemove ? '<button type="button" class="folio-tip-remove" title="Move to not tracked" aria-label="Remove folio ' + escapeHtml(value) + '">Remove</button>' : "") +
+    "</div>"
   );
 }
 
@@ -4361,6 +4373,7 @@ function folioTipElement() {
     tip.className = "share-tip folio-tip cas-theme";
     tip.addEventListener("mouseleave", scheduleFolioTipHide);
     tip.addEventListener("click", copyFolioTipValue);
+    tip.addEventListener("click", removeFolioFromTip);
   }
   return tip;
 }
@@ -4374,7 +4387,7 @@ function showFolioTip(anchor) {
     tipParent.appendChild(tip);
   }
   if (folioTipAnchor !== anchor) {
-    tip.innerHTML = folioTipRow(savedFolioKey(anchor.dataset.folio, anchor.dataset.isin));
+    tip.innerHTML = folioTipRow(savedFolioKey(anchor.dataset.folio, anchor.dataset.isin), Boolean(trackedRecordForAnchor(anchor)));
     folioTipAnchor = anchor;
   }
   placeShareTip(tip, anchor);
@@ -4417,6 +4430,17 @@ function copyFolioTipValue(event) {
       window.getSelection().selectAllChildren(button.previousElementSibling);
       flashFolioTipButton(button, "Ctrl+C");
     });
+}
+
+function removeFolioFromTip(event) {
+  if (!folioTipAnchor || !(event.target instanceof Element) || !event.target.closest(".folio-tip-remove")) {
+    return;
+  }
+  const record = trackedRecordForAnchor(folioTipAnchor);
+  hideFolioTip();
+  if (record) {
+    confirmAndRemoveFolio(record);
+  }
 }
 
 function folioTipAnchorOf(node) {
@@ -5389,8 +5413,18 @@ function focusFolioControl(selector, isTarget = () => true) {
   if (control) control.focus({ preventScroll: true });
 }
 
+function activeDashboardSelectors() {
+  const goalTab = educationSection.querySelector('[role="tab"].is-active');
+  const capSelectors = [dashboardSection, ...educationSection.querySelectorAll('.goal-dash-slot')].flatMap((section) => {
+    const capButton = section.querySelector('[data-cap].is-active');
+    return capButton ? ['#' + section.id + ' [data-cap="' + capButton.dataset.cap + '"]'] : [];
+  });
+  return (goalTab ? ['#' + goalTab.id] : []).concat(capSelectors);
+}
+
 function rerenderFolioExplorerKeepingView(changeSettings) {
   const root = document.getElementById('folio-details-dashboard');
+  const activeSelectors = activeDashboardSelectors();
   const openFunds = new Set(Array.from(root.querySelectorAll('.folio-fund-card[open][data-fund]'), (card) => card.dataset.fund));
   const viewState = { view: folioExplorer.view, query: folioExplorer.query, profile: folioExplorer.profile };
   const scrollTop = document.scrollingElement.scrollTop;
@@ -5405,6 +5439,10 @@ function rerenderFolioExplorerKeepingView(changeSettings) {
   refreshFolioExplorer();
   root.querySelectorAll('.folio-fund-card[data-fund]').forEach((card) => {
     card.open = card.open || openFunds.has(card.dataset.fund);
+  });
+  activeSelectors.forEach((selector) => {
+    const control = document.querySelector(selector);
+    if (control) control.click();
   });
   document.scrollingElement.scrollTop = scrollTop;
 }
@@ -5452,6 +5490,20 @@ function codedFolioSummary(codedKey) {
     usedFor = purpose.label;
   }
   return { folio: folio.key.split('_')[0], fund: folio.fund, holder: person ? person.label : folio.person, usedFor };
+}
+
+async function confirmAndRemoveFolio(record) {
+  const isConfirmed = await confirmFolioAction({
+    title: 'Remove this folio?',
+    details: folioRecordDetails(record).concat([['Used for', record.purpose]]),
+    message: 'It will move to \u201cnot tracked\u201d in this browser, where you can assign it again.',
+    confirmLabel: '🗑️ Remove',
+    isDanger: true,
+  });
+  if (isConfirmed) {
+    const remainingFolios = foliosWithout(new Set([recordMatchKey(record)]));
+    rerenderFolioExplorerKeepingView(() => window.PortfolioSettings.saveFolios(remainingFolios));
+  }
 }
 
 async function handleFolioAction(event) {
@@ -5510,16 +5562,7 @@ async function handleFolioAction(event) {
     refreshFolioExplorer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (action === 'delete' && record) {
-    const isConfirmed = await confirmFolioAction({
-      title: 'Remove this folio?',
-      details: folioRecordDetails(record).concat([['Used for', record.purpose]]),
-      message: 'It will move to \u201cnot tracked\u201d in this browser, where you can assign it again.',
-      confirmLabel: '🗑️ Remove',
-      isDanger: true,
-    });
-    if (isConfirmed) {
-      rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(new Set([recordMatchKey(record)]))));
-    }
+    await confirmAndRemoveFolio(record);
   } else if (action === 'delete-coded' && row) {
     const codedKey = row.dataset.codedKey;
     const summary = codedFolioSummary(codedKey);
