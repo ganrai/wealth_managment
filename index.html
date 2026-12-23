@@ -367,30 +367,16 @@ window.APP_CONFIG = {
     window.dispatchEvent(new CustomEvent("portfolio-config", { detail: settings }));
   }
 
-  function downloadSettingsFile() {
-    const fileText = "window.PORTFOLIO_IMPORT = " + JSON.stringify(settings, null, 2) + ";\n";
-    const url = URL.createObjectURL(new Blob([fileText], { type: "text/javascript" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = DATA_FILE_NAME;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   if (!loadProblem) {
     restoreFolioEdits();
   }
   applySettings(settings);
 
   window.PortfolioSettings = {
-    fileName: DATA_FILE_NAME,
+    tracksFolios: !loadProblem,
     current: () => structuredClone(settings),
     hasEdits: hasFolioEdits,
     saveFolios,
-    discardEdits: () => saveFolios(fileFolios),
-    download: downloadSettingsFile,
     normalizeFolioKey,
   };
 
@@ -796,12 +782,9 @@ td.col-gain { font-weight: 700; }
 .invest-tip-anchor:focus-visible { outline: none; box-shadow: 0 0 0 0.1875rem rgba(79, 124, 255, 0.45); }
 .share-tip.folio-tip { width: max-content; max-width: calc(var(--share-tip-vw) - 1rem); padding: 0.5rem 0.625rem; pointer-events: auto; }
 .folio-tip-row { display: flex; align-items: center; gap: 0.5rem; }
-.folio-tip-row + .folio-tip-row { margin-top: 0.375rem; }
-.folio-tip-label { flex-shrink: 0; width: 2.5rem; color: var(--muted); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .folio-tip-value { flex: 1 1 auto; font-weight: 700; font-variant-numeric: tabular-nums; user-select: all; }
 .folio-tip .folio-tip-copy { flex-shrink: 0; padding: 0.125rem 0.5rem; border: 1px solid var(--border); border-radius: 0.375rem; background: #f8fafc; color: var(--accent); font: inherit; font-size: 0.6875rem; font-weight: 700; cursor: pointer; }
 .folio-tip .folio-tip-copy:hover { background: rgba(79, 124, 255, 0.12); }
-.folio-tip-missing { color: var(--muted); font-size: 0.75rem; }
 .folio-tip-anchor { cursor: help; }
 .folio-num .folio-tip-anchor { text-decoration: underline dotted transparent; text-decoration-thickness: 0.125rem; text-underline-offset: 0.25rem; transition: text-decoration-color 0.15s ease; }
 .folio-num .folio-tip-anchor:hover { text-decoration-color: currentColor; }
@@ -1663,23 +1646,102 @@ body::before {
 .folio-count{font-size:12px;font-weight:650;color:#71809a}
 @media(max-width:600px){.folio-search-wrap{flex:1 1 100%}}
 .folio-filters{padding:14px 18px;margin-bottom:18px;border:1px solid #d5def5;border-radius:16px;background:#fff}
-.folio-profile-cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.folio-profile-card,.folio-check-card{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 13px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#0f172a;font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease}
-.folio-profile-card:hover{border-color:#3b63e6;background:#f8fbff}
-.folio-profile-card:focus-visible,.folio-check-card:focus-visible,.folio-cap-tab:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-.folio-profile-card.is-active{border-color:#1e3a8a;background:#1e3a8a;color:#fff}
-.folio-profile-count{font-weight:700;font-variant-numeric:tabular-nums}
-.folio-check-card{margin-left:auto;border-color:#a7dfbb;background:#e3f5ea;color:#14532d;font-variant-numeric:tabular-nums}
+.folio-profile-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+.folio-profile-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:11px 13px;border:1px solid #d5def5;border-radius:14px;background:#fff;color:#0f172a;font-family:inherit;text-align:left;font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .15s ease}
+.folio-profile-card:hover{border-color:#3b63e6}
+.folio-profile-icon{font-size:19px;line-height:1.2}
+.folio-profile-name{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
+.folio-profile-count{min-width:24px;padding:2px 7px;border-radius:999px;background:#e8eeff;color:#1d4ed8;font-size:12px;font-weight:800;text-align:center}
+.folio-profile-amount{grid-column:1/-1;margin-top:5px;color:#475569;font-size:12px;font-weight:600}
+.folio-profile-bar{grid-column:1/-1;height:6px;margin-top:8px;border-radius:999px;background:#e4e9f5;overflow:hidden}
+.folio-profile-fill{display:block;height:100%;border-radius:999px;background:#3b63e6}
+.folio-profile-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#475569;font-size:11.5px;font-weight:600}
+.folio-profile-foot b{color:#1d4ed8;font-weight:800}
+.folio-profile-card.is-reached .folio-profile-fill{background:#16a34a}
+.folio-profile-card.is-reached .folio-profile-foot,.folio-profile-card.is-reached .folio-profile-foot b{color:#15803d}
+.folio-profile-card.is-active{border-color:transparent;background:linear-gradient(135deg,#3b63e6,#5b21b6) border-box;color:#fff}
+.folio-profile-card.is-active :is(.folio-profile-amount,.folio-profile-foot,.folio-profile-foot b){color:#fff}
+.folio-profile-card.is-active :is(.folio-profile-bar,.folio-profile-count){background:rgba(255,255,255,.28);color:#fff}
+.folio-profile-card.is-active .folio-profile-fill{background:#fff}
+.folio-check-card{display:inline-flex;align-items:center;min-height:34px;padding:5px 13px;border:1px solid #a7dfbb;border-radius:999px;background:#e3f5ea;color:#14532d;font-family:inherit;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.folio-profile-card:focus-visible,.folio-check-card:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .folio-check-card.has-issues{border-color:#f3c78a;background:#fdeedd;color:#7c2d12}
-.folio-check-card[aria-selected="true"]{outline:2px solid currentColor}
+.folio-check-card[aria-pressed="true"]{outline:2px solid currentColor}
 .folio-check-block{margin-bottom:28px}
-.folio-cap-tabs{display:flex;gap:4px;padding:4px;border-radius:11px;background:#e8edf8}
-.folio-cap-tabs[hidden]{display:none}
-.folio-cap-tab{padding:8px 16px;border:0;border-radius:8px;background:transparent;color:#0f172a;font-family:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
-.folio-cap-tab:hover{background:#dbe4f7}
-.folio-cap-tab[data-view="Small"][aria-selected="true"]{background:#3b63e6;color:#fff}
-.folio-cap-tab[data-view="Mid"][aria-selected="true"]{background:#15803d;color:#fff}
-.folio-cap-tab em{margin-left:4px;font-style:normal;font-variant-numeric:tabular-nums}
+.pdf-match{padding:18px;border:1px solid #f0e2a0;border-radius:18px;background:#fef9d7;font-variant-numeric:tabular-nums}
+.pdf-match-totals{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.pdf-match-side{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;background:#e7ecfc;color:#475569;font-size:13px;font-weight:600}
+.pdf-match-side:last-child{background:#f3e9fd}
+.pdf-match-side-title{color:#0f172a;font-size:14px;font-weight:700}
+.pdf-match-side strong{color:#0f172a;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.pdf-match-side small,.pdf-match-tile small{color:#475569;font-size:11.5px;font-weight:500}
+.pdf-match-badge{display:flex;flex-direction:column;align-items:center;gap:6px;color:#166534;font-size:12.5px;text-align:center}
+.pdf-match-badge span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#15803d;color:#fff;font-size:22px;font-weight:800;box-shadow:0 0 0 5px #fff}
+.pdf-match-badge.has-issue{color:#9a3412}
+.pdf-match-badge.has-issue span{background:#c2410c}
+.pdf-match-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.pdf-match-tile{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1px solid transparent;border-radius:12px;background:#e7ecfc border-box}
+.pdf-match-tile:nth-child(2){background-color:#f3e9fd}
+.pdf-match-tile:nth-child(3){background-color:#e3f0e8}
+.pdf-match-tile:nth-child(4){background-color:#fbe7f0}
+.pdf-match-tile.has-issue{border-color:#f3a5a5;background-color:#fdecec}
+.pdf-match-tile div{display:flex;flex-direction:column;min-width:0;color:#334155;font-size:12.5px;font-weight:600}
+.pdf-match-tile b{color:#0f172a;font-size:16px;font-weight:800}
+.pdf-match-mark{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#fff;color:#15803d;font-size:12px;font-weight:800}
+.pdf-match-tile.has-issue .pdf-match-mark{background:#b91c1c;color:#fff}
+.pdf-match-notes{display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 2px;padding:0;list-style:none;color:#334155;font-size:12.5px;font-weight:600}
+.pdf-match-details{margin-bottom:0}
+.pdf-match-details>summary{padding:12px 16px;color:#1d4ed8;font-size:13px;font-weight:700;cursor:pointer}
+.pdf-match-details>summary:focus-visible{outline:2px solid #2563eb;outline-offset:-2px;border-radius:16px}
+.pdf-match-status{color:#15803d;font-size:12.5px;font-weight:700;white-space:nowrap}
+.pdf-match-status.has-issue{color:#b91c1c}
+.fund-grid-wrap{border:1px solid #d5def5;border-radius:16px;background:#fff;overflow:hidden}
+.cas-theme .fund-grid>thead>tr>th{padding:11px 10px;border:0;background:#f8faff;color:#475569;font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap}
+.cas-theme .fund-grid>tbody>tr>td{padding:6px 10px;border-bottom:1px solid #edf1f7;font-size:13.5px;white-space:nowrap}
+.cas-theme .fund-grid>:is(thead,tbody)>tr>:first-child{padding-left:18px;text-align:left}
+.cas-theme .fund-grid>:is(thead,tbody)>tr>:last-child{padding-right:18px}
+.fund-grid small{font-size:12px;font-weight:500}
+.cas-theme .fund-grid>tbody>tr.fund-grid-total>td{padding-block:11px;background:#e8eeff;font-weight:800}
+.fund-grid-total>td:first-child small{margin-left:7px}
+.cas-theme .fund-grid>tbody>tr>td.is-empty{color:#94a3b8;font-weight:500}
+.cas-theme .fund-grid>tbody>tr>td.fund-grid-value{font-weight:800}
+.cas-theme .fund-grid>tbody>tr>td.fund-grid-use{padding:4px}
+.fund-grid-fund{cursor:pointer}
+.cas-theme .fund-grid>tbody>tr.fund-grid-fund:hover>td{background:#f3f6ff}
+.fund-grid-name{display:flex;align-items:baseline;gap:7px;padding:7px 0;border:0;background:none;color:#0f172a;font-family:inherit;font-size:14px;text-align:left;white-space:normal;cursor:pointer}
+.fund-grid-name::before{content:"\25B8";color:#3b63e6;font-size:14px}
+.fund-grid-fund:hover .fund-grid-name b{color:#1d4ed8}
+.fund-grid-name small{color:#64748b;white-space:nowrap}
+.fund-grid-name:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:9px}
+.fund-grid-box{--tint:100,116,139;display:block;padding:10px 11px;border-radius:9px;background:rgba(var(--tint),var(--strength));color:#0f172a;font-weight:700;line-height:1.2}
+.fund-grid-box--0{--tint:59,99,230}
+.fund-grid-box--1{--tint:147,51,234}
+.fund-grid-box--2{--tint:21,128,61}
+.fund-grid-box--3{--tint:217,119,6}
+.fund-grid-box--4{--tint:219,39,119}
+.cas-theme .fund-grid{border-collapse:separate;border-spacing:0}
+.fund-grid>tbody>tr.fund-grid-total{background:#e8eeff}
+.cas-theme .fund-grid.fund-grid>:is(thead,tbody)>tr>:is(th,td).fund-grid-money{background:#fef9d7}
+@media(min-width:1280px){
+  .fund-grid>thead>tr>th.fund-grid-money{border-top-left-radius:14px}
+  .fund-grid>thead>tr>th.fund-grid-money+th.fund-grid-money{border-radius:0 14px 0 0}
+  .fund-grid>tbody>tr:last-child>td.fund-grid-money{border-bottom-left-radius:14px}
+  .fund-grid>tbody>tr:last-child>td.fund-grid-money+td.fund-grid-money{border-radius:0 0 14px 0}
+}
+.fund-grid-panel{border:1px solid #9db2f0;border-radius:12px;background:#fff;overflow:hidden}
+.fund-dialog{width:1060px}
+.fund-dialog .modal{background:#fff;overflow:hidden}
+.fund-dialog .modal-header{padding:16px 20px;border:0;background:linear-gradient(135deg,#3b63e6,#5b21b6);color:#fff}
+.fund-dialog .modal-title{color:#fff;font-size:19px;font-weight:800}
+.fund-dialog .modal-close{border-color:transparent;background:rgba(255,255,255,.2);color:#fff}
+.fund-dialog .modal-close:hover{background:rgba(255,255,255,.35)}
+.fund-dialog .modal-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fund-dialog .modal-body{padding:18px 20px 20px}
+.fund-dialog-summary{margin:3px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.cas-theme .fund-grid-panel .folio-table th{background:#dfe7ff;color:#1e3a8a}
+.cas-theme .folio-table td.has-box{padding:5px 1px 5px 8px}
+.cas-theme .folio-table tr.is-empty-profile td{background:#f8fafc;color:#64748b;font-size:13px}
+.cas-theme .folio-table tbody tr.is-editing td{background:#fffaf0}
 .folio-section{min-width:0}
 .folio-section-header{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:4px 0 13px}
 .folio-section-title{font-size:19px;font-weight:800;letter-spacing:-.02em;color:#17284a;margin:0}
@@ -1710,7 +1772,7 @@ body::before {
 .folio-tag--0{background:#e8eeff;color:#1e3a8a}
 .folio-tag--1{background:#f3e8ff;color:#581c87}
 .folio-tag--2{background:#e3f5ea;color:#14532d}
-.folio-tag--3{background:#fef3c7;color:#78350f}
+.folio-tag--3{background:#f9e4cc;color:#78350f}
 .folio-tag--4{background:#fce7f3;color:#831843}
 .folio-person .owner-badge{width:24px;height:24px;margin-right:8px;font-size:12px}
 .folio-table{width:100%;table-layout:fixed;border-collapse:collapse}
@@ -1761,6 +1823,9 @@ body::before {
 @media(max-width:1000px){
   .folio-details-container{padding:24px 13px 40px}
   .cas-theme .folio-table th,.cas-theme .folio-table td{padding:10px 7px}
+  .cas-theme .folio-table .folio-actions{white-space:normal}
+  .folio-action{margin:2px 0 2px 2px}
+  .folio-action.is-save{padding:0 6px;font-size:12px}
   .folio-table{font-size:12px}
 }
 @media(max-width:730px){
@@ -1784,10 +1849,30 @@ body::before {
   .folio-money{white-space:normal}
   .folio-fund-title{font-size:14px}
 }
+@media(max-width:1279px){
+  .fund-grid,.fund-grid>tbody{display:block}
+  .fund-grid>thead{display:none}
+  .fund-grid>tbody>tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-bottom:1px solid #edf1f7}
+  .fund-grid>tbody>tr.fund-grid-total{background:#e8eeff}
+  .cas-theme .fund-grid>tbody>tr>td,.cas-theme .fund-grid>tbody>tr>td.fund-grid-use{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:6px 10px;border:0}
+  .cas-theme .fund-grid>tbody>tr>td:first-child{grid-column:1/-1;justify-content:flex-start}
+  .cas-theme .fund-grid>tbody>tr>td.is-empty{display:none}
+  .fund-grid>tbody>tr>td[data-label]::before{content:attr(data-label);font-size:12px;font-weight:600}
+  .fund-grid-box{padding:6px 8px;font-size:13px}
+}
 @media(max-width:600px){
-  .folio-check-card{margin-left:0}
-  .folio-cap-tabs{flex:1 1 100%}
-  .folio-cap-tab{flex:1 1 0}
+  .fund-dialog{max-width:calc(100% - 20px)}
+  .fund-dialog .modal-body{padding:12px}
+}
+@media(max-width:1100px){
+  .folio-profile-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pdf-match-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:730px){
+  .pdf-match-totals{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .folio-profile-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 </style>
@@ -1803,7 +1888,7 @@ body::before {
       <button type="button" class="tab-btn" data-tab="education" role="tab" aria-selected="false" aria-controls="tab-education">👦 Child</button>
     </div>
     <span class="tab-divider" aria-hidden="true"></span>
-    <button type="button" class="tab-btn" data-tab="folio" role="tab" aria-selected="false" aria-controls="tab-folio">📑 Folio Details</button>
+    <button type="button" class="tab-btn" data-tab="folio" role="tab" aria-selected="false" aria-controls="tab-folio">📑 Folio Management</button>
     <span class="tab-divider" aria-hidden="true"></span>
     <button type="button" class="tab-btn" data-tab="projection" role="tab" aria-selected="false" aria-controls="tab-projection">🎯 Projection</button>
     <span class="tab-divider" aria-hidden="true"></span>
@@ -2485,11 +2570,24 @@ body::before {
   </div>
 </section>
 
-<section id="tab-folio" class="tab-panel cas-theme" role="tabpanel" aria-label="Folio Details" hidden>
+<section id="tab-folio" class="tab-panel cas-theme" role="tabpanel" aria-label="Folio Management" hidden>
   <div class="container folio-details-container" id="folio-details-dashboard" style="display:none"></div>
 </section>
 
 </main>
+
+<dialog id="fund-dialog" class="proj-dialog fund-dialog" aria-labelledby="fund-dialog-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="fund-dialog-title"></h2>
+        <p class="fund-dialog-summary" id="fund-dialog-summary"></p>
+      </div>
+      <button type="button" class="modal-close" data-folio-action="close-fund" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body cas-theme" id="fund-dialog-body"></div>
+  </div>
+</dialog>
 
 <dialog id="folio-confirm" class="proj-dialog folio-confirm-dialog" aria-labelledby="folio-confirm-title">
   <form method="dialog" class="modal">
@@ -3144,6 +3242,10 @@ function fundHouse(amc, fundName) {
   return house === house.toUpperCase() && house.length > 5 ? titleCase(house) : house;
 }
 
+function isExcludedLiquidFund(scheme) {
+  return portfolioConfig.excludeLiquidFundsByName && /\bliquid\b/i.test(String(scheme.scheme || ""));
+}
+
 function buildPortfolio(raw) {
   const schemes = [];
   let totalInvested = 0;
@@ -3164,7 +3266,7 @@ function buildPortfolio(raw) {
       const valuation = scheme.valuation || {};
       const currentValue = toNumber(valuation.value);
       // The name filter acts on an individual scheme only, not its shared folio.
-      if (portfolioConfig.excludeLiquidFundsByName && /\bliquid\b/i.test(String(scheme.scheme || ""))) {
+      if (isExcludedLiquidFund(scheme)) {
         continue;
       }
       let invested = toNumber(valuation.cost);
@@ -3191,6 +3293,7 @@ function buildPortfolio(raw) {
         owner,
         category,
         units,
+        nav: toNumber(valuation.nav),
         invested,
         current: currentValue,
         gain: currentValue - invested,
@@ -4236,9 +4339,15 @@ function folioTipAnchorHtml(folio, isin) {
   return '<span class="folio-tip-anchor"' + folioTipAttributes(folio, isin) + ">" + escapeHtml(folio) + "</span>";
 }
 
-function folioTipRow(label, value) {
+function savedFolioKey(folio, isin) {
+  const matchKey = folioIsinKey(folio, isin);
+  const saved = window.PortfolioSettings.current().folios.find((entry) => configFolioKey(entry.key) === matchKey);
+  return saved ? saved.key : window.PortfolioSettings.normalizeFolioKey(folio + (isin ? FOLIO_ISIN_SEPARATOR + isin : ""));
+}
+
+function folioTipRow(value) {
   return (
-    '<div class="folio-tip-row"><span class="folio-tip-label">' + label + "</span>" +
+    '<div class="folio-tip-row">' +
     '<span class="folio-tip-value">' + escapeHtml(value) + "</span>" +
     '<button type="button" class="folio-tip-copy" data-copy="' + escapeHtml(value) + '">Copy</button></div>'
   );
@@ -4252,7 +4361,6 @@ function folioTipElement() {
     tip.className = "share-tip folio-tip cas-theme";
     tip.addEventListener("mouseleave", scheduleFolioTipHide);
     tip.addEventListener("click", copyFolioTipValue);
-    document.body.appendChild(tip);
   }
   return tip;
 }
@@ -4260,10 +4368,13 @@ function folioTipElement() {
 function showFolioTip(anchor) {
   clearTimeout(folioTipHideTimer);
   const tip = folioTipElement();
+  // An open modal covers everything outside it, so the tip has to live inside it.
+  const tipParent = anchor.closest("dialog") || document.body;
+  if (tip.parentElement !== tipParent) {
+    tipParent.appendChild(tip);
+  }
   if (folioTipAnchor !== anchor) {
-    const isin = anchor.dataset.isin;
-    tip.innerHTML = folioTipRow("Folio", anchor.dataset.folio) +
-      (isin ? folioTipRow("ISIN", isin) : '<div class="folio-tip-row folio-tip-missing">No ISIN in the CAS</div>');
+    tip.innerHTML = folioTipRow(savedFolioKey(anchor.dataset.folio, anchor.dataset.isin));
     folioTipAnchor = anchor;
   }
   placeShareTip(tip, anchor);
@@ -4660,7 +4771,7 @@ function personForScheme(scheme) {
 }
 
 // ---- Folio Details explorer: the exact CAS holdings used by every dashboard; folio assignments are edited here ----
-const folioExplorer = { records: [], coded: [], view: "Small", query: "", profile: "all" };
+const folioExplorer = { records: [], coded: [], pdfFiles: [], fundViews: new Map(), openFund: "", editingKey: "", view: "Small", query: "", profile: "all" };
 
 function codedFolioEntry(entry, usedFor, codedIn) {
   const { folio, isin } = parseFolioEntry(entry);
@@ -4672,14 +4783,20 @@ let codedFolioEntries = [];
 let codedFolioKeys = new Set();
 let folioExplorerProfiles = [];
 
+function isTrackedScheme(scheme) {
+  return codedFolioKeys.has(scheme.folioKey) || codedFolioKeys.has(normalizeFolio(scheme.folio));
+}
+
 function buildFolioExplorerRecords(portfolio) {
   return (portfolio.schemes || [])
     .map((scheme) => {
       const cap = classifyCap(scheme.name);
       const person = personForScheme(scheme);
       const purpose = purposeForScheme(scheme);
-      const goalName = purpose.parentLabel ? (purpose.parentLabel + " — " + purpose.label + " Goal") :
+      const isTracked = isTrackedScheme(scheme);
+      const trackedGoalName = purpose.parentLabel ? (purpose.parentLabel + " — " + purpose.label + " Goal") :
         (purpose.general ? "Portfolio" : purpose.label);
+      const goalName = isTracked || !window.PortfolioSettings.tracksFolios ? trackedGoalName : "Not tracked";
       const invested = Number(scheme.invested) || 0;
       const current = Number(scheme.current) || 0;
       const gain = current - invested;
@@ -4697,9 +4814,11 @@ function buildFolioExplorerRecords(portfolio) {
         casHolder: String(scheme.owner || person.label || "Unknown"),
         purpose: goalName,
         usedFor: goalName === "Portfolio" ? holder : goalName,
-        isCoded: codedFolioKeys.has(scheme.folioKey) || codedFolioKeys.has(normalizeFolio(scheme.folio)),
+        isCoded: isTracked,
         personId: person.id,
         casPersonId: (familyPeople[personIndexForOwner(scheme.owner)] || {}).id,
+        units: scheme.units,
+        nav: scheme.nav,
         invested, current, gain, pct,
       };
       record.searchText = folioExplorerSearchText(record);
@@ -4767,15 +4886,110 @@ function folioExplorerSectionHeader(title, meta, note) {
     '<span class="folio-section-meta">' + meta + '</span></div>';
 }
 
-function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, canAssign = false) {
-  if (!rows.length) {
-    const empty = '<div class="folio-empty">' + (emptyMessage || 'No ' + name + ' folio matches your search.') + '</div>';
-    return note ? '<section class="folio-section">' + folioExplorerSectionHeader(name + ' · Folio Breakdown', '0 folios', note) + empty + '</section>' : empty;
-  }
-  const invested = folioExplorerSum(rows,"invested");
-  const current = folioExplorerSum(rows,"current");
+function folioTotalsHtml(rows) {
+  const invested = folioExplorerSum(rows, "invested");
+  const current = folioExplorerSum(rows, "current");
   const gain = current - invested;
-  const positive = gain >= 0;
+  const gainClass = gain >= 0 ? 'pos' : 'neg';
+  return '<div class="folio-kpi-grid">' +
+    '<div class="folio-kpi"><span class="folio-kpi-label">Current value</span><strong class="folio-kpi-value">' + folioExplorerMoney(current) + '</strong></div>' +
+    '<div class="folio-kpi"><span class="folio-kpi-label">Invested</span><strong class="folio-kpi-value">' + folioExplorerMoney(invested) + '</strong></div>' +
+    '<div class="folio-kpi"><span class="folio-kpi-label">Total gain</span><strong class="folio-kpi-value ' + gainClass + '">' + folioExplorerProfit(gain) + '</strong></div>' +
+    '<div class="folio-kpi"><span class="folio-kpi-label">Return</span><strong class="folio-kpi-value ' + gainClass + '">' + folioExplorerPct(invested ? gain / invested * 100 : null) + '</strong></div>' +
+    '</div>';
+}
+
+function summarizePdfFile({ data, label, printedTotal }) {
+  const summary = { name: (data.investor_info && data.investor_info.name) || label, printedTotal, value: 0, cost: 0, liquidValue: 0, liquidCost: 0 };
+  for (const scheme of (data.folios || []).flatMap((folio) => folio.schemes || [])) {
+    const value = toNumber((scheme.valuation || {}).value);
+    const cost = toNumber((scheme.valuation || {}).cost);
+    summary.value += value;
+    summary.cost += cost;
+    if (isExcludedLiquidFund(scheme)) {
+      summary.liquidValue += value;
+      summary.liquidCost += cost;
+    }
+  }
+  return summary;
+}
+
+function checkFolioAgainstPdf(row, savedFolios) {
+  const saved = savedFolios.get(row.folioKey) || savedFolios.get(normalizeFolio(row.folio));
+  const isSaved = Boolean(saved);
+  const isHolderMatched = isSaved && (saved.forceOwner || saved.person === row.casPersonId);
+  const isValueMatched = Math.abs(row.units * row.nav - row.current) <= 1;
+  return { row, isSaved, isHolderMatched, isValueMatched, isMatched: isSaved && isHolderMatched && isValueMatched };
+}
+
+function pdfMatchTileHtml(label, passed, total, hint) {
+  const isPassed = passed === total;
+  return '<div class="pdf-match-tile' + (isPassed ? '' : ' has-issue') + '"><span class="pdf-match-mark" aria-hidden="true">' + (isPassed ? '\u2713' : '!') + '</span>' +
+    '<div><b>' + passed + ' of ' + total + '</b><span>' + label + '</span><small>' + hint + '</small></div></div>';
+}
+
+function pdfMatchTotalHtml(icon, title, note, value, invested) {
+  return '<div class="pdf-match-side"><span class="pdf-match-side-title">' + icon + ' ' + title + '</span>' +
+    '<strong>' + folioExplorerMoney(value) + '</strong><span>Invested ' + folioExplorerMoney(invested) + '</span><small>' + note + '</small></div>';
+}
+
+function pdfMatchHtml() {
+  const files = folioExplorer.pdfFiles;
+  if (!files.length) return '';
+  const hasPrintedTotals = files.every((file) => file.printedTotal);
+  const pdfValue = files.reduce((sum, file) => sum + (hasPrintedTotals ? file.printedTotal.value : file.value), 0);
+  const pdfCost = files.reduce((sum, file) => sum + (hasPrintedTotals ? file.printedTotal.cost : file.cost), 0);
+  const liquidValue = folioExplorerSum(files, 'liquidValue');
+  const liquidCost = folioExplorerSum(files, 'liquidCost');
+  const counted = window.PortfolioSettings.tracksFolios ? folioExplorer.records.filter((row) => row.isCoded) : folioExplorer.records;
+  const dashboardValue = folioExplorerSum(counted, 'current');
+  const dashboardCost = folioExplorerSum(counted, 'invested');
+  const valueGap = pdfValue - dashboardValue - liquidValue;
+  const costGap = pdfCost - dashboardCost - liquidCost;
+  const isTotalMatched = Math.abs(valueGap) <= files.length && Math.abs(costGap) <= files.length;
+
+  const savedFolios = new Map(window.PortfolioSettings.current().folios.map((folio) => [configFolioKey(folio.key), folio]));
+  const checks = folioExplorer.records.map((row) => checkFolioAgainstPdf(row, savedFolios));
+  const countPassed = (key) => checks.filter((check) => check[key]).length;
+  const savedEntries = [...new Map(folioExplorer.coded.map((entry) => [entry.folioKey, entry])).values()];
+  const foundInPdf = savedEntries.filter((entry) => entry.inCas).length;
+  const issueCount = checks.filter((check) => !check.isMatched).length + savedEntries.length - foundInPdf;
+  const isAllMatched = isTotalMatched && issueCount === 0;
+  const gapText = Math.abs(valueGap) > files.length ? folioExplorerMoney(Math.abs(valueGap)) + ' value gap' : folioExplorerMoney(Math.abs(costGap)) + ' invested gap';
+
+  const fileNotes = files.map((file) => {
+    if (!file.printedTotal) return '<li>' + escapeHtml(file.name) + ': no printed total found in this PDF</li>';
+    const isRead = Math.abs(file.printedTotal.value - file.value) <= 1 && Math.abs(file.printedTotal.cost - file.cost) <= 1;
+    return '<li>' + (isRead ? '\u2713 ' : '\u26A0\uFE0F ') + escapeHtml(file.name) + ': PDF total ' + folioExplorerMoney(file.printedTotal.value) + ', holdings read ' + folioExplorerMoney(file.value) + '</li>';
+  }).join('') + (liquidValue > 0 ? '<li>Liquid funds worth \u20B9' + liquidValue.toFixed(2) + ' are in the PDF but left out of the dashboard</li>' : '');
+
+  const status = (isPassed) => '<span class="pdf-match-status' + (isPassed ? '' : ' has-issue') + '">' + (isPassed ? '\u2713 Match' : '\u2717 No match') + '</span>';
+  const rowsHtml = checks.sort((first, second) => Number(first.isMatched) - Number(second.isMatched)).map(({ row, isSaved, isHolderMatched, isValueMatched }) => '<tr>' +
+    '<td class="folio-num" data-label="Folio">' + folioTipAnchorHtml(row.folio, row.isin) + '</td>' +
+    '<td data-label="Fund in PDF">' + escapeHtml(shortFundName(row.fullName)) + '</td>' +
+    '<td data-label="Folio saved">' + status(isSaved) + '</td>' +
+    '<td data-label="Holder">' + status(isHolderMatched) + '<div class="folio-holder-note">' + escapeHtml(row.casHolder) + '</div></td>' +
+    '<td data-label="Units × NAV">' + status(isValueMatched) + '</td>' +
+    '<td class="folio-money strong folio-figure" data-label="PDF value">' + folioExplorerMoney(row.current) + '</td></tr>').join('');
+
+  return '<section class="folio-check-block">' +
+    folioExplorerSectionHeader('PDF vs Dashboard · Match Check', files.length + ' PDF' + (files.length === 1 ? '' : 's') + ' · ' + checks.length + ' folios checked') +
+    '<div class="pdf-match' + (isAllMatched ? '' : ' has-issue') + '"><div class="pdf-match-totals">' +
+    pdfMatchTotalHtml('📄', 'CAS PDF', hasPrintedTotals ? 'Total printed in the PDF' : 'Sum of holdings read from the PDF', pdfValue, pdfCost) +
+    '<div class="pdf-match-badge' + (isTotalMatched ? '' : ' has-issue') + '"><span aria-hidden="true">' + (isTotalMatched ? '\u2713' : '\u2260') + '</span><b>' + (isTotalMatched ? 'Totals match' : gapText) + '</b></div>' +
+    pdfMatchTotalHtml('📊', 'Dashboard', 'Total of your tracked folios', dashboardValue, dashboardCost) + '</div>' +
+    '<div class="pdf-match-tiles">' +
+    pdfMatchTileHtml('PDF folios saved', countPassed('isSaved'), checks.length, 'Folio number and ISIN') +
+    pdfMatchTileHtml('Saved folios in PDF', foundInPdf, savedEntries.length, foundInPdf === savedEntries.length ? 'None missing from the PDF' : 'Some are missing from the PDF') +
+    pdfMatchTileHtml('Holders match', countPassed('isHolderMatched'), checks.length, 'PDF name and saved person') +
+    pdfMatchTileHtml('Values add up', countPassed('isValueMatched'), checks.length, 'Units × NAV = PDF value') + '</div>' +
+    '<ul class="pdf-match-notes">' + fileNotes + '</ul>' +
+    '<details class="pdf-match-details folio-fund-card" data-fund="pdf-match"><summary>' + (issueCount ? issueCount + ' to check · see every folio' : 'See the check for every folio') + '</summary>' +
+    '<table class="folio-table"><thead><tr><th>Folio</th><th>Fund in PDF</th><th>Folio saved</th><th>Holder</th><th>Units × NAV</th><th class="folio-figure">PDF value</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></details>' +
+    '</div></section>';
+}
+
+function folioFundGroups(rows) {
   const funds = new Map();
   for (const row of rows) {
     const key = row.groupKey || row.fullName.toLowerCase();
@@ -4784,13 +4998,148 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, ca
     item.rows.push(row);
     if (row.fullName.length > item.title.length) item.title = row.fullName;
   }
-  const groups = [...funds.values()].sort((a,b) => folioExplorerSum(b.rows,"current") - folioExplorerSum(a.rows,"current"));
-  const kpis = '<div class="folio-kpi-grid">' +
-    '<div class="folio-kpi"><span class="folio-kpi-label">Current value</span><strong class="folio-kpi-value">' + folioExplorerMoney(current) + '</strong></div>' +
-    '<div class="folio-kpi"><span class="folio-kpi-label">Invested</span><strong class="folio-kpi-value">' + folioExplorerMoney(invested) + '</strong></div>' +
-    '<div class="folio-kpi"><span class="folio-kpi-label">Total gain</span><strong class="folio-kpi-value ' + (positive ? 'pos' : 'neg') + '">' + folioExplorerProfit(gain) + '</strong></div>' +
-    '<div class="folio-kpi"><span class="folio-kpi-label">Return</span><strong class="folio-kpi-value ' + (positive ? 'pos' : 'neg') + '">' + folioExplorerPct(invested ? gain/invested*100 : null) + '</strong></div>' +
-    '</div>';
+  return [...funds.values()].sort((a,b) => folioExplorerSum(b.rows,"current") - folioExplorerSum(a.rows,"current"));
+}
+
+function emptyProfileRowHtml(profile) {
+  const isPerson = familyPeople.some((person) => (person.label || person.id) === profile.value);
+  const holderCell = isPerson ? '<div class="folio-person">' + folioHolderBadge(profile.value) + escapeHtml(profile.value) + '</div>' : '\u2013';
+  return '<tr class="is-empty-profile"><td data-label="Folio">No folio</td>' +
+    '<td data-label="Holder">' + holderCell + '</td>' +
+    '<td data-label="Used for"><div>' + folioUseTag(profile.value) + '</div></td>' +
+    '<td class="folio-figure" data-label="Invested">\u2013</td><td class="folio-figure" data-label="Gain">\u2013</td>' +
+    '<td class="folio-figure" data-label="Value now">\u2013</td><td></td></tr>';
+}
+
+function folioTableHtml(rows, fundTitle, assignTargets, valueBoxes = new Map()) {
+  const trs = rows.map((row) => {
+    if (row.emptyProfile) return emptyProfileRowHtml(row.emptyProfile);
+    const valueBox = valueBoxes.get(row.usedFor);
+    const isEditing = row.isCoded && row.folioKey === folioExplorer.editingKey;
+    const schemeNote = row.fullName !== fundTitle ? '<div class="folio-scheme-note">' + escapeHtml(row.fullName) + '</div>' : '';
+    const holderNote = row.casHolder && !row.casHolder.toLowerCase().startsWith(row.holder.toLowerCase())
+      ? '<div class="folio-holder-note">CAS Holder: ' + escapeHtml(row.casHolder) + '</div>' : '';
+    let usedForCell = '<div>' + folioUseTag(row.usedFor) + '</div>';
+    if (assignTargets) {
+      usedForCell = folioAssignSelectHtml('bucket', assignTargets, 'portfolio', 'Used for');
+    } else if (isEditing) {
+      usedForCell = folioAssignSelectHtml('bucket', folioAssignTargets(), savedFolioFor(row).bucket, 'Used for');
+    }
+    return '<tr data-row-id="' + row.rowId + '"' + (isEditing ? ' class="is-editing"' : '') + '>' +
+      '<td class="folio-num" data-label="Folio">' + (row.folio ? folioTipAnchorHtml(row.folio, row.isin) : 'Not available') + schemeNote + '</td>' +
+      '<td data-label="Holder"><div class="folio-person">' + folioHolderBadge(row.holder) + escapeHtml(row.holder) + '</div>' + holderNote + '</td>' +
+      '<td data-label="Used for">' + usedForCell + '</td>' +
+      '<td class="folio-money folio-figure" data-label="Invested">' + folioExplorerMoney(row.invested) + '</td>' +
+      '<td class="folio-figure" data-label="Gain">' + folioExplorerGain(row.invested, row.current) + '</td>' +
+      '<td class="folio-money strong folio-figure' + (valueBox ? ' has-box' : '') + '" data-label="Value now">' + (valueBox ? valueBox(row.current) : folioExplorerMoney(row.current)) + '</td>' +
+      folioRowActionsHtml(row, Boolean(assignTargets), isEditing) +
+      '</tr>';
+  }).join('');
+  return '<table class="folio-table"><colgroup><col style="width:15%"><col style="width:14%"><col style="width:20%"><col style="width:11%"><col style="width:15%"><col style="width:11%"><col style="width:14%"></colgroup>' +
+    '<thead><tr><th>Folio</th><th>Holder</th><th>Used for</th><th class="folio-figure">Invested</th><th class="folio-figure">Gain</th><th class="folio-figure">Value now</th><th class="folio-actions" aria-label="Actions"></th></tr></thead><tbody>' + trs + '</tbody></table>';
+}
+
+function fundGridUses(rows) {
+  const usedValues = new Set(rows.map((row) => row.usedFor));
+  const profileUses = folioExplorerProfiles.slice(1).map((profile, index) => ({ value: profile.value, label: profile.icon + ' ' + profile.label, tone: index % 5 }));
+  const profileValues = new Set(profileUses.map((use) => use.value));
+  const otherUses = [...usedValues].filter((value) => !profileValues.has(value)).map((value) => ({ value, label: value, tone: 'other' }));
+  return profileUses.filter((use) => usedValues.has(use.value)).concat(otherUses);
+}
+
+function fundGridUseSum(rows, use) {
+  return folioExplorerSum(rows.filter((row) => row.usedFor === use.value), 'current');
+}
+
+function fundGridTotalRowHtml(label, rows, uses, className) {
+  const invested = folioExplorerSum(rows, 'invested');
+  const current = folioExplorerSum(rows, 'current');
+  return '<tr class="' + className + '"><td>' + label + '<small>' + rows.length + ' folio' + (rows.length === 1 ? '' : 's') + '</small></td>' +
+    uses.map((use) => {
+      const amount = fundGridUseSum(rows, use);
+      return '<td class="' + (amount ? '' : 'is-empty') + '" data-label="' + escapeHtml(use.label) + '">' + (amount ? folioExplorerMoney(amount) : '\u2013') + '</td>';
+    }).join('') +
+    '<td class="fund-grid-money" data-label="Invested">' + folioExplorerMoney(invested) + '</td><td class="fund-grid-money" data-label="Value now">' + folioExplorerMoney(current) + '</td>' +
+    '<td data-label="Return">' + folioExplorerGain(invested, current) + '</td></tr>';
+}
+
+function fundGridValueBoxes(fund, uses, highest) {
+  return new Map(uses.map((use) => {
+    const strength = (0.1 + 0.3 * fundGridUseSum(fund.rows, use) / highest).toFixed(2);
+    return [use.value, (amount) => '<span class="fund-grid-box fund-grid-box--' + use.tone + '" style="--strength:' + strength + '">' + folioExplorerMoney(amount) + '</span>'];
+  }));
+}
+
+function fundGridFundHtml(fund, uses, valueBoxes) {
+  const openAttributes = ' data-folio-action="open-fund" data-fund="' + escapeHtml(fund.key) + '"';
+  const fullName = shortFundName(fund.title);
+  const gridName = fullName.replace(/[\s-]*\b(small|mid)[\s-]*cap fund$/i, '') || fullName;
+  const invested = folioExplorerSum(fund.rows, 'invested');
+  const current = folioExplorerSum(fund.rows, 'current');
+  const useCells = uses.map((use) => {
+    const amount = fundGridUseSum(fund.rows, use);
+    if (!amount) return '<td class="is-empty" data-label="' + escapeHtml(use.label) + '">\u2013</td>';
+    return '<td class="fund-grid-use" data-label="' + escapeHtml(use.label) + '">' + valueBoxes.get(use.value)(amount) + '</td>';
+  }).join('');
+  return '<tr class="fund-grid-fund"' + openAttributes + '><td><button type="button" class="fund-grid-name"' + openAttributes + ' aria-haspopup="dialog"><b>' + escapeHtml(gridName) + '</b><small>' + fund.rows[0].cap + ' Cap · ' + fund.rows.length + ' folio' + (fund.rows.length === 1 ? '' : 's') + '</small></button></td>' +
+    useCells + '<td class="fund-grid-money" data-label="Invested">' + folioExplorerMoney(invested) + '</td><td class="fund-grid-money fund-grid-value" data-label="Value now">' + folioExplorerMoney(current) + '</td>' +
+    '<td data-label="Return">' + folioExplorerGain(invested, current) + '</td></tr>';
+}
+
+function syncFundDialog() {
+  const dialog = document.getElementById('fund-dialog');
+  const fundView = folioExplorer.fundViews.get(folioExplorer.openFund);
+  if (!fundView) {
+    if (dialog.open) dialog.close();
+    return;
+  }
+  const { fund, valueBoxes } = fundView;
+  const invested = folioExplorerSum(fund.rows, 'invested');
+  const current = folioExplorerSum(fund.rows, 'current');
+  dialog.querySelector('#fund-dialog-title').textContent = shortFundName(fund.title);
+  dialog.querySelector('#fund-dialog-summary').textContent = [
+    fund.rows.length + ' folio' + (fund.rows.length === 1 ? '' : 's'),
+    'Invested ' + folioExplorerMoney(invested),
+    'Value now ' + folioExplorerMoney(current),
+    folioExplorerPct(invested ? (current - invested) / invested * 100 : null),
+  ].join(' · ');
+  // A search or profile filter hides folios, so a missing profile is only certain in the full view.
+  const isFullView = !folioExplorer.query.trim() && folioExplorer.profile === 'all';
+  const profiles = folioExplorerProfiles.slice(1);
+  const profileValues = new Set(profiles.map((profile) => profile.value));
+  const orderedRows = profiles.flatMap((profile) => {
+    const profileRows = fund.rows.filter((row) => row.usedFor === profile.value);
+    return profileRows.length || !isFullView ? profileRows : [{ emptyProfile: profile }];
+  }).concat(fund.rows.filter((row) => !profileValues.has(row.usedFor)));
+  dialog.querySelector('#fund-dialog-body').innerHTML = '<div class="fund-grid-panel">' + folioTableHtml(orderedRows, fund.title, null, valueBoxes) + '</div>';
+  if (!dialog.open) dialog.showModal();
+}
+
+function fundGridHtml(small, mid) {
+  const rows = small.concat(mid);
+  const allUses = fundGridUses(rows);
+  const uses = allUses.length > 1 ? allUses : [];
+  const caps = [{ label: 'Small Cap', rows: small }, { label: 'Mid Cap', rows: mid }]
+    .filter((cap) => cap.rows.length)
+    .map((cap) => ({ ...cap, funds: folioFundGroups(cap.rows) }));
+  const funds = caps.flatMap((cap) => cap.funds);
+  const highest = Math.max(1, ...funds.flatMap((fund) => allUses.map((use) => fundGridUseSum(fund.rows, use))));
+  folioExplorer.fundViews = new Map(funds.map((fund) => [fund.key, { fund, valueBoxes: fundGridValueBoxes(fund, allUses, highest) }]));
+  const body = funds.map((fund) => fundGridFundHtml(fund, uses, folioExplorer.fundViews.get(fund.key).valueBoxes)).join('') +
+    (funds.length > 1 ? fundGridTotalRowHtml('Total', rows, uses, 'fund-grid-total') : '');
+  return '<section class="folio-check-block">' +
+    folioExplorerSectionHeader(caps.map((cap) => cap.label).join(' & ') + ' · Who Owns What', funds.length + ' fund' + (funds.length === 1 ? '' : 's') + ' · ' + rows.length + ' folio' + (rows.length === 1 ? '' : 's'),
+      'Click any row to see its folios, then use ✏️ to change or 🗑️ to remove one.') +
+    '<div class="fund-grid-wrap"><table class="fund-grid"><thead><tr><th>Fund</th>' + uses.map((use) => '<th>' + escapeHtml(use.label) + '</th>').join('') +
+    '<th class="fund-grid-money">Invested</th><th class="fund-grid-money">Value now</th><th>Return</th></tr></thead><tbody>' + body + '</tbody></table></div></section>';
+}
+
+function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, canAssign = false) {
+  if (!rows.length) {
+    const empty = '<div class="folio-empty">' + (emptyMessage || 'No ' + name + ' folio matches your search.') + '</div>';
+    return note ? '<section class="folio-section">' + folioExplorerSectionHeader(name + ' · Folio Breakdown', '0 folios', note) + empty + '</section>' : empty;
+  }
+  const groups = folioFundGroups(rows);
   const longest = Math.max(1, ...groups.map((fund) => Math.max(folioExplorerSum(fund.rows,"invested"), folioExplorerSum(fund.rows,"current"))));
   const assignTargets = canAssign ? folioAssignTargets() : null;
   const cards = groups.map((fund) => {
@@ -4805,30 +5154,11 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, ca
       '<span class="graph-change' + (sumCurrent < sumInvested ? ' is-loss' : '') + '" style="flex-grow:' + Math.abs(sumCurrent - sumInvested).toFixed(2) + '"></span></div></div>' +
       '<div class="folio-fund-figures"><b>' + folioExplorerMoney(sumCurrent) + '</b>' + folioExplorerGain(sumInvested, sumCurrent) +
       '<span class="graph-outside">Invested ' + folioExplorerMoney(sumInvested) + '</span></div></summary>';
-    const trs = fund.rows.map((row) => {
-      const schemeNote = row.fullName !== fund.title ? '<div class="folio-scheme-note">' + escapeHtml(row.fullName) + '</div>' : '';
-      const holderNote = row.casHolder && !row.casHolder.toLowerCase().startsWith(row.holder.toLowerCase())
-        ? '<div class="folio-holder-note">CAS Holder: ' + escapeHtml(row.casHolder) + '</div>' : '';
-      const usedForCell = assignTargets
-        ? folioAssignSelectHtml('bucket', assignTargets, 'portfolio', 'Used for')
-        : '<div>' + folioUseTag(row.usedFor) + '</div>';
-      return '<tr data-row-id="' + row.rowId + '">' +
-        '<td class="folio-num" data-label="Folio">' + (row.folio ? folioTipAnchorHtml(row.folio, row.isin) : 'Not available') + schemeNote + '</td>' +
-        '<td data-label="Holder"><div class="folio-person">' + folioHolderBadge(row.holder) + escapeHtml(row.holder) + '</div>' + holderNote + '</td>' +
-        '<td data-label="Used for">' + usedForCell + '</td>' +
-        '<td class="folio-money folio-figure" data-label="Invested">' + folioExplorerMoney(row.invested) + '</td>' +
-        '<td class="folio-figure" data-label="Gain">' + folioExplorerGain(row.invested, row.current) + '</td>' +
-        '<td class="folio-money strong folio-figure" data-label="Value now">' + folioExplorerMoney(row.current) + '</td>' +
-        folioRowActionsHtml(row, Boolean(assignTargets)) +
-        '</tr>';
-    }).join('');
     return '<details class="folio-fund-card" data-fund="' + escapeHtml(fund.key) + '"' + (isOpen || groups.length === 1 ? ' open' : '') + '>' + fundHeader +
-      '<div class="folio-full-name">' + escapeHtml(fund.title) + '</div>' +
-      '<table class="folio-table"><colgroup><col style="width:16%"><col style="width:15%"><col style="width:21%"><col style="width:12%"><col style="width:15%"><col style="width:12%"><col style="width:9%"></colgroup>' +
-      '<thead><tr><th>Folio</th><th>Holder</th><th>Used for</th><th class="folio-figure">Invested</th><th class="folio-figure">Gain</th><th class="folio-figure">Value now</th><th class="folio-actions" aria-label="Actions"></th></tr></thead><tbody>' + trs + '</tbody></table></details>';
+      '<div class="folio-full-name">' + escapeHtml(fund.title) + '</div>' + folioTableHtml(fund.rows, fund.title, assignTargets) + '</details>';
   }).join('');
   return '<section class="folio-section">' + folioExplorerSectionHeader(name + ' · Folio Breakdown', groups.length + ' funds · ' + rows.length + ' folios', note) +
-    kpis + cards + '</section>';
+    folioTotalsHtml(rows) + cards + '</section>';
 }
 
 function folioRemovedSection(coded, hasQuery, scope) {
@@ -4885,7 +5215,7 @@ function refreshFolioExplorer() {
   const coded = folioExplorer.coded.filter((entry) => folioExplorerMatches(entry, query));
   const removedCount = coded.filter((entry) => !entry.inCas).length;
   const checkCard = root.querySelector('.folio-check-card');
-  checkCard.setAttribute('aria-selected', String(isCheckView));
+  checkCard.setAttribute('aria-pressed', String(isCheckView));
   checkCard.classList.toggle('has-issues', untracked.length + removedCount > 0);
   checkCard.querySelector('[data-check="untracked"]').textContent = untracked.length;
   checkCard.querySelector('[data-check="removed"]').textContent = removedCount;
@@ -4893,17 +5223,10 @@ function refreshFolioExplorer() {
   const all = matching.filter((row) => row.cap === "Small" || row.cap === "Mid");
   const small = all.filter((row) => row.cap === "Small");
   const mid = all.filter((row) => row.cap === "Mid");
-  const counts = { Small: small.length, Mid: mid.length };
-  const tabs = root.querySelectorAll('.folio-cap-tab');
-  tabs.forEach((tab) => {
-    const active = tab.dataset.view === folioExplorer.view;
-    tab.setAttribute('aria-selected', String(active));
-    tab.querySelector('em').textContent = counts[tab.dataset.view];
-  });
-  root.querySelector('.folio-cap-tabs').hidden = isCheckView;
   const results = root.querySelector('#folio-explorer-results');
   const scope = folioExplorer.profile === 'all' ? '' : ' for ' + escapeHtml(folioExplorer.profile);
   let countText = all.length + ' matching folio holdings';
+  folioExplorer.fundViews = new Map();
   if (isCheckView) {
     countText = untracked.length + ' not tracked · ' + removedCount + ' need to be removed';
     results.innerHTML = '<div class="folio-check-block">' + folioExplorerSection(untracked, 'Not Tracked',
@@ -4911,22 +5234,39 @@ function refreshFolioExplorer() {
       query ? 'No untracked folio matches your search.' : 'Every holding in your CAS is in portfolio-import.js.', true, true) + '</div>' +
       folioRemovedSection(coded, Boolean(query), '');
   } else {
-    // Search is global: matched folios from BOTH Small and Mid cap remain findable.
     results.innerHTML = !all.length
       ? '<div class="folio-empty">' + (query
         ? 'No matching folios found. Try a folio number, fund name, profile, invested value, or return.'
         : 'No Small Cap or Mid Cap folio' + scope + '.') + '</div>'
-      : query
-        ? '<div class="folio-section-meta" style="margin-bottom:14px">' + all.length + ' matches across Small & Mid Cap</div>' +
-            (small.length ? folioExplorerSection(small, 'Small Cap', '', '', true) : '') +
-            (mid.length ? folioExplorerSection(mid, 'Mid Cap', '', '', true) : '')
-        : folioExplorerSection(folioExplorer.view === 'Small' ? small : mid, folioExplorer.view + ' Cap', '',
-          'No ' + folioExplorer.view + ' Cap folio' + scope + '.');
+      : (query ? '<div class="folio-section-meta" style="margin-bottom:14px">' + all.length + ' matches across Small & Mid Cap</div>' : '') +
+        (!query && folioExplorer.profile === 'all' ? pdfMatchHtml() : '') +
+        fundGridHtml(small, mid);
   }
   const count = root.querySelector('#folio-explorer-count');
   if (count) count.textContent = countText;
   const clear = root.querySelector('#folio-explorer-clear');
   if (clear) clear.hidden = !query;
+  syncFundDialog();
+}
+
+function folioProfileCardHtml(profile) {
+  const isAll = profile.value === 'all';
+  const rows = isAll ? folioExplorer.records : folioExplorer.records.filter((row) => row.usedFor === profile.value);
+  const investedSum = folioExplorerSum(rows, 'invested');
+  const hasTarget = profile.target > 0;
+  const { invested, isReached, progressPct } = investedTargetProgress(investedSum, profile.target);
+  const totalInvested = folioExplorerSum(folioExplorer.records, 'invested');
+  const sharePct = totalInvested > 0 ? Math.round(investedSum / totalInvested * 100) : 0;
+  const barPct = hasTarget ? progressPct : sharePct;
+  let footLabel = isAll ? 'All folios' : 'Share of total';
+  if (hasTarget) footLabel = isReached ? 'Goal reached \u2713' : folioExplorerMoney(profile.target - invested) + ' to go';
+  return '<button type="button" class="folio-profile-card' + (hasTarget && isReached ? ' is-reached' : '') + '" role="tab" aria-selected="false" data-profile="' + escapeHtml(profile.value) + '">' +
+    '<span class="folio-profile-icon" aria-hidden="true">' + escapeHtml(profile.icon) + '</span>' +
+    '<span class="folio-profile-name">' + escapeHtml(profile.label) + '</span>' +
+    '<span class="folio-profile-count" title="Folios">0</span>' +
+    '<span class="folio-profile-amount">' + folioExplorerMoney(invested) + (hasTarget ? ' of ' + folioExplorerMoney(profile.target) : ' invested') + '</span>' +
+    '<span class="folio-profile-bar"><span class="folio-profile-fill" style="width:' + barPct + '%"></span></span>' +
+    '<span class="folio-profile-foot"><span>' + footLabel + '</span><b>' + barPct + '%</b></span></button>';
 }
 
 function mountFolioExplorer(portfolio) {
@@ -4937,24 +5277,20 @@ function mountFolioExplorer(portfolio) {
   folioExplorer.coded = codedFolioEntries.map((entry) => ({ ...entry, inCas: casFolioKeys.has(entry.folioKey) }));
   folioExplorer.view = 'Small';
   folioExplorer.query = '';
+  folioExplorer.editingKey = '';
   folioExplorer.profile = 'all';
-  const profileTabs = folioExplorerProfiles.map((profile) =>
-    '<button type="button" class="folio-profile-card" role="tab" aria-selected="false" data-profile="' + escapeHtml(profile.value) + '">' +
-    '<span aria-hidden="true">' + escapeHtml(profile.icon) + '</span><span>' + escapeHtml(profile.label) + '</span><span class="folio-profile-count">0</span></button>').join('');
-  root.innerHTML = '<div class="folio-page-header"><div><h1 class="folio-page-title">Folio Details</h1>' +
-    '<p class="folio-page-lead">Every folio, who holds it and what it is used for. Select a fund to see its folios — 🗑️ removes a folio, then assign it again under “not tracked”.</p></div>' +
+  const profileTabs = folioExplorerProfiles.map(folioProfileCardHtml).join('');
+  root.innerHTML = '<div class="folio-page-header"><div><h1 class="folio-page-title">Folio Management</h1>' +
+    '<p class="folio-page-lead">Review and assign folios across profiles and funds.</p></div>' +
     '<span class="folio-count" id="folio-explorer-count"></span></div>' +
     folioEditBarHtml() +
     '<div class="folio-filters"><div class="folio-tools"><div class="folio-search-wrap">' +
     '<svg class="folio-search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' +
-    '<input id="folio-explorer-search" type="search" class="folio-search" autocomplete="off" aria-label="Search all folio details" placeholder="Search folio, fund, profile, invested amount, returns…">' +
+    '<input id="folio-explorer-search" type="search" class="folio-search" autocomplete="off" aria-label="Search folios" placeholder="Search folio, fund or profile…">' +
     '<button type="button" class="folio-clear" id="folio-explorer-clear" hidden aria-label="Clear search">×</button></div>' +
-    '<div class="folio-cap-tabs" role="tablist" aria-label="Fund category">' +
-    '<button type="button" class="folio-cap-tab" role="tab" data-view="Small" aria-selected="true">Small Cap <em>0</em></button>' +
-    '<button type="button" class="folio-cap-tab" role="tab" data-view="Mid" aria-selected="false">Mid Cap <em>0</em></button></div></div>' +
-    '<div class="folio-profile-cards" role="tablist" aria-label="Profile">' + profileTabs +
-    '<button type="button" class="folio-check-card" role="tab" aria-selected="false" title="Not tracked: in your CAS, not in portfolio-import.js · To remove: in portfolio-import.js, not in your CAS">' +
-    '<span><span data-check="untracked">0</span> not tracked · <span data-check="removed">0</span> to remove</span></button></div></div>' +
+    '<button type="button" class="folio-check-card" aria-pressed="false" title="Not tracked: in your CAS, not in portfolio-import.js · To remove: in portfolio-import.js, not in your CAS">' +
+    '<span><span data-check="untracked">0</span> not tracked · <span data-check="removed">0</span> to remove</span></button></div>' +
+    '<div class="folio-profile-cards" role="tablist" aria-label="Profile">' + profileTabs + '</div></div>' +
     '<div id="folio-explorer-results" aria-live="polite"></div>';
   root.querySelectorAll('.folio-profile-card').forEach((tab) => tab.addEventListener('click', () => {
     folioExplorer.profile = tab.dataset.profile;
@@ -4976,44 +5312,37 @@ function mountFolioExplorer(portfolio) {
     input.focus();
     refreshFolioExplorer();
   });
-  root.querySelectorAll('.folio-cap-tab').forEach((tab) => tab.addEventListener('click', () => {
-    folioExplorer.view = tab.dataset.view;
-    // Keep active search global; clicking a cap will filter only when search is cleared.
-    refreshFolioExplorer();
-  }));
   refreshFolioExplorer();
-  showFolioEditStatus('', false);
   root.style.display = '';
 }
 
-function folioRowActionsHtml(row, canAssign) {
+function folioRowActionsHtml(row, canAssign, isEditing) {
   const folioLabel = escapeHtml(row.folio || row.folioKey);
+  if (isEditing) {
+    return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action is-save" data-folio-action="save-edit" aria-label="Save folio ' + folioLabel + '">✓ Save</button>' +
+      '<button type="button" class="folio-action" data-folio-action="cancel-edit" title="Cancel" aria-label="Cancel editing folio ' + folioLabel + '">✕</button></td>';
+  }
   if (canAssign) {
     return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action is-save" data-folio-action="assign" title="Assign" aria-label="Assign folio ' + folioLabel + '">✓ Assign</button></td>';
   }
   if (!row.isCoded) {
     return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-untracked-chip" data-folio-action="show-untracked" title="Assign it under not tracked">Not tracked</button></td>';
   }
-  return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action is-danger" data-folio-action="delete" title="Remove" aria-label="Remove folio ' + folioLabel + '">🗑️</button></td>';
+  return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action" data-folio-action="edit" title="Change what it is used for" aria-label="Edit folio ' + folioLabel + '">✏️</button>' +
+    '<button type="button" class="folio-action is-danger" data-folio-action="delete" title="Remove" aria-label="Remove folio ' + folioLabel + '">🗑️</button></td>';
 }
 
 function folioEditBarHtml() {
-  return '<div class="folio-edit-bar" id="folio-edit-bar" hidden>' +
-    '<span class="folio-edit-status" id="folio-edit-status" role="status"></span>' +
-    '<button type="button" class="folio-edit-btn is-primary" data-folio-action="download">⬇ Download ' + escapeHtml(window.PortfolioSettings.fileName) + '</button>' +
-    '<button type="button" class="folio-edit-btn" data-folio-action="discard">Discard changes</button>' +
+  return '<div class="folio-edit-bar is-error" id="folio-edit-bar" hidden>' +
+    '<span class="folio-edit-status" id="folio-edit-status" role="alert"></span>' +
     '</div>';
 }
 
-function showFolioEditStatus(message, isError) {
+function showFolioEditError(message) {
   const bar = document.getElementById('folio-edit-bar');
   if (!bar) return;
-  const hasEdits = window.PortfolioSettings.hasEdits();
-  bar.hidden = !hasEdits && !message;
-  bar.classList.toggle('is-error', Boolean(isError));
-  bar.querySelector('#folio-edit-status').textContent = message || 'Your folio changes are saved in this browser. Download ' +
-    window.PortfolioSettings.fileName + ' and replace the file next to index.html (and on GitHub) to keep them everywhere.';
-  bar.querySelectorAll('.folio-edit-btn').forEach((button) => { button.hidden = !hasEdits; });
+  bar.hidden = !message;
+  bar.querySelector('#folio-edit-status').textContent = message;
 }
 
 function folioAssignSelectHtml(field, options, selectedValue, label) {
@@ -5050,6 +5379,16 @@ function recordMatchKey(record) {
   return hasOwnEntry ? record.folioKey : normalizeFolio(record.folio);
 }
 
+function savedFolioFor(record) {
+  const matchKey = recordMatchKey(record);
+  return window.PortfolioSettings.current().folios.find((folio) => configFolioKey(folio.key) === matchKey);
+}
+
+function focusFolioControl(selector, isTarget = () => true) {
+  const control = Array.from(document.querySelectorAll(':is(#folio-explorer-results, #fund-dialog) ' + selector)).find(isTarget);
+  if (control) control.focus({ preventScroll: true });
+}
+
 function rerenderFolioExplorerKeepingView(changeSettings) {
   const root = document.getElementById('folio-details-dashboard');
   const openFunds = new Set(Array.from(root.querySelectorAll('.folio-fund-card[open][data-fund]'), (card) => card.dataset.fund));
@@ -5058,7 +5397,7 @@ function rerenderFolioExplorerKeepingView(changeSettings) {
   try {
     changeSettings();
   } catch (error) {
-    showFolioEditStatus((error && error.message) || String(error), true);
+    showFolioEditError((error && error.message) || String(error));
     return;
   }
   Object.assign(folioExplorer, viewState);
@@ -5121,19 +5460,50 @@ async function handleFolioAction(event) {
   const action = button.dataset.folioAction;
   const row = button.closest('tr');
   const record = row && row.dataset.rowId !== undefined ? folioExplorer.records[Number(row.dataset.rowId)] : null;
-  const fileName = window.PortfolioSettings.fileName;
   const saveFoliosTask = (folios) => () => window.PortfolioSettings.saveFolios(folios);
   if (action === 'assign' && record) {
     const targetLabel = row.querySelector('[data-folio-field="bucket"]').selectedOptions[0].textContent;
     const isConfirmed = await confirmFolioAction({
       title: 'Assign this folio?',
       details: folioRecordDetails(record).concat([['Used for', targetLabel]]),
-      message: 'It will be added to ' + fileName + '.',
+      message: 'It will be added to your tracked folios in this browser.',
       confirmLabel: '\u2713 Assign',
       isDanger: false,
     });
     if (isConfirmed) {
       rerenderFolioExplorerKeepingView(saveFoliosTask(assignedFolioSettings(row, record)));
+    }
+  } else if (action === 'open-fund') {
+    folioExplorer.openFund = button.dataset.fund;
+    syncFundDialog();
+  } else if (action === 'close-fund') {
+    document.getElementById('fund-dialog').close();
+  } else if (action === 'edit' && record) {
+    folioExplorer.editingKey = record.folioKey;
+    refreshFolioExplorer();
+    focusFolioControl('.is-editing select');
+  } else if (action === 'cancel-edit' && record) {
+    folioExplorer.editingKey = '';
+    refreshFolioExplorer();
+    focusFolioControl('tr[data-row-id="' + record.rowId + '"] [data-folio-action="edit"]');
+  } else if (action === 'save-edit' && record) {
+    const select = row.querySelector('[data-folio-field="bucket"]');
+    const bucket = select.value;
+    const saved = savedFolioFor(record);
+    if (bucket === saved.bucket) {
+      folioExplorer.editingKey = '';
+      refreshFolioExplorer();
+      return;
+    }
+    const isConfirmed = await confirmFolioAction({
+      title: 'Change this folio?',
+      details: folioRecordDetails(record).concat([['Used for now', record.purpose], ['Change to', select.selectedOptions[0].textContent]]),
+      message: 'The change is saved in this browser.',
+      confirmLabel: '\u2713 Save change',
+      isDanger: false,
+    });
+    if (isConfirmed) {
+      rerenderFolioExplorerKeepingView(saveFoliosTask(window.PortfolioSettings.current().folios.map((folio) => (folio.key === saved.key ? { ...folio, bucket } : folio))));
     }
   } else if (action === 'show-untracked') {
     folioExplorer.view = 'Check';
@@ -5143,7 +5513,7 @@ async function handleFolioAction(event) {
     const isConfirmed = await confirmFolioAction({
       title: 'Remove this folio?',
       details: folioRecordDetails(record).concat([['Used for', record.purpose]]),
-      message: 'It will be removed from ' + fileName + ' and move to \u201cnot tracked\u201d, where you can assign it again.',
+      message: 'It will move to \u201cnot tracked\u201d in this browser, where you can assign it again.',
       confirmLabel: '🗑️ Remove',
       isDanger: true,
     });
@@ -5156,7 +5526,7 @@ async function handleFolioAction(event) {
     const isConfirmed = await confirmFolioAction({
       title: 'Delete this folio?',
       details: [['Folio', summary.folio], ['Fund', summary.fund], ['Holder', summary.holder], ['Used for', summary.usedFor]].filter(([, value]) => value),
-      message: 'It isn\u2019t in your uploaded CAS and will be deleted from ' + fileName + '.',
+      message: 'It isn\u2019t in your uploaded CAS and will be deleted from your tracked folios in this browser.',
       confirmLabel: '🗑️ Delete',
       isDanger: true,
     });
@@ -5172,22 +5542,31 @@ async function handleFolioAction(event) {
         const summary = codedFolioSummary(codedKey);
         return [summary.folio, [summary.holder, summary.usedFor].filter(Boolean).join(' · ')];
       }),
-      message: (isSingle ? 'This folio isn\u2019t' : 'These ' + codedKeys.size + ' folios aren\u2019t') + ' in your uploaded CAS and will be deleted from ' + fileName + '.',
+      message: (isSingle ? 'This folio isn\u2019t' : 'These ' + codedKeys.size + ' folios aren\u2019t') + ' in your uploaded CAS and will be deleted from your tracked folios in this browser.',
       confirmLabel: '🗑️ Delete all',
       isDanger: true,
     });
     if (isConfirmed) {
       rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(codedKeys)));
     }
-  } else if (action === 'discard') {
-    rerenderFolioExplorerKeepingView(() => window.PortfolioSettings.discardEdits());
-  } else if (action === 'download') {
-    window.PortfolioSettings.download();
-    showFolioEditStatus('Downloaded ' + window.PortfolioSettings.fileName + ' — replace the one next to index.html (and on GitHub) with it.', false);
   }
 }
 
 document.getElementById('folio-details-dashboard').addEventListener('click', handleFolioAction);
+document.getElementById('fund-dialog').addEventListener('click', (event) => {
+  if (event.target === event.currentTarget) {
+    event.currentTarget.close();
+    return;
+  }
+  handleFolioAction(event);
+});
+document.getElementById('fund-dialog').addEventListener('close', () => {
+  const closedFund = folioExplorer.openFund;
+  folioExplorer.openFund = '';
+  folioExplorer.editingKey = '';
+  hideFolioTip();
+  focusFolioControl('.fund-grid-name', (control) => control.dataset.fund === closedFund);
+});
 document.getElementById('folio-confirm').addEventListener('click', (event) => {
   if (event.target === event.currentTarget) {
     event.currentTarget.close('no');
@@ -5195,8 +5574,16 @@ document.getElementById('folio-confirm').addEventListener('click', (event) => {
 });
 document.addEventListener('keydown', (event) => {
   const confirmDialog = document.getElementById('folio-confirm');
-  if (event.key === 'Escape' && confirmDialog.open) {
+  const fundDialog = document.getElementById('fund-dialog');
+  if (event.key !== 'Escape' || !(confirmDialog.open || fundDialog.open)) {
+    return;
+  }
+  // Stops the browser's own Escape from also closing the pop-up underneath.
+  event.preventDefault();
+  if (confirmDialog.open) {
     confirmDialog.close('no');
+  } else {
+    fundDialog.close();
   }
 });
 
@@ -5299,6 +5686,7 @@ function rebuildConfigLookups() {
       label: goal.label || goal.id,
       tagLabel: goal.label || goal.id,
       icon: goal.icon || "🎯",
+      target: goal.target,
     })),
   ];
 
@@ -5984,6 +6372,31 @@ function readableError(error) {
   return `Could not read the CAS: ${message}`;
 }
 
+async function readPrintedTotal(file, password) {
+  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), password });
+  try {
+    const pdf = await loadingTask.promise;
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const { items } = await (await pdf.getPage(pageNumber)).getTextContent();
+      const lines = new Map();
+      for (const item of items) {
+        const lineY = Math.round(item.transform[5]);
+        lines.set(lineY, (lines.get(lineY) || []).concat({ x: item.transform[4], text: item.str }));
+      }
+      for (const parts of lines.values()) {
+        const lineText = parts.sort((first, second) => first.x - second.x).map((part) => part.text).join(" ").replace(/\s+/g, " ").trim();
+        const totals = /^Total\s*:?\s*([\d,]+\.\d+)\s+([\d,]+\.\d+)$/i.exec(lineText);
+        if (totals) {
+          return { cost: Number(totals[1].replace(/,/g, "")), value: Number(totals[2].replace(/,/g, "")) };
+        }
+      }
+    }
+    return null;
+  } finally {
+    await loadingTask.destroy();
+  }
+}
+
 async function parseFiles(files, password) {
   await pdfReady;
   const statements = [];
@@ -5996,7 +6409,8 @@ async function parseFiles(files, password) {
       const detail = (error && error.message) || String(error);
       throw new Error(`${file.name}: ${detail}`);
     }
-    statements.push({ data, label: fileStem(file.name) });
+    const printedTotal = await readPrintedTotal(file, password).catch(() => null);
+    statements.push({ data, label: fileStem(file.name), printedTotal });
   }
   return statements;
 }
@@ -6010,17 +6424,21 @@ async function renderDashboards(files, password) {
 }
 
 function renderParsedStatements(statements) {
-  const portfolio = buildPortfolio(mergeStatements(statements));
-  if (!portfolio.schemes.length) {
+  const casPortfolio = buildPortfolio(mergeStatements(statements));
+  if (!casPortfolio.schemes.length) {
     throw new Error("No holdings found. Upload DETAILED CAS PDFs from CAMS or KFintech.");
   }
   // Liquid funds were already excluded by scheme NAME inside buildPortfolio.
-  // All dashboard totals and allocations now use the same filtered portfolio.
+  // Dashboards count only folios listed in portfolio-import.js; not-tracked ones appear in Folio Details only.
+  const portfolio = window.PortfolioSettings.tracksFolios
+    ? portfolioFromSchemes(casPortfolio, casPortfolio.schemes.filter(isTrackedScheme))
+    : casPortfolio;
   const mainSchemes = portfolio.schemes.filter((scheme) => !isEducationScheme(scheme));
   mountDashboard(dashboardSection, portfolioFromSchemes(portfolio, mainSchemes), "No holdings to show.", familyPortfolioTarget, true);
   mountGoals(educationSection, portfolio, educationGoals);
   mountFamily(familySection, portfolio);
-  mountFolioExplorer(portfolio);
+  folioExplorer.pdfFiles = statements.map(summarizePdfFile);
+  mountFolioExplorer(casPortfolio);
   const childPortfolio = portfolioFromSchemes(portfolio, portfolio.schemes.filter((scheme) => isEducationScheme(scheme)));
   const mainPortfolio = portfolioFromSchemes(portfolio, portfolio.schemes.filter((scheme) => purposeForScheme(scheme).general));
   const goalTotals = {};
