@@ -1746,11 +1746,18 @@ body::before {
 .folio-edit-btn:hover{border-color:#3b63e6;color:#1d4ed8}
 .folio-edit-btn.is-primary{border-color:#1e3a8a;background:#1e3a8a;color:#fff}
 .folio-delete-all{margin-left:10px;min-height:30px;padding:0 10px;color:#b91c1c}
-.folio-confirm-dialog{width:440px}
+.folio-confirm-dialog{width:500px}
+.folio-confirm-details{display:grid;gap:8px;margin:0 0 16px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+.folio-confirm-details:empty{display:none}
+.folio-confirm-row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;font-size:13px;line-height:1.45}
+.folio-confirm-row dt{color:#64748b;font-weight:600}
+.folio-confirm-row dd{margin:0;color:#0f172a;font-weight:700;overflow-wrap:anywhere}
 .folio-confirm-message{margin:0 0 20px;color:#334155;font-size:14px;line-height:1.55}
 .folio-confirm-actions{display:flex;justify-content:flex-end;gap:10px}
 .folio-edit-btn.is-danger{border-color:#b91c1c;background:#b91c1c;color:#fff}
 .folio-edit-btn.is-danger:hover{border-color:#991b1b;background:#991b1b;color:#fff}
+.folio-edit-btn.is-confirm{border-color:#15803d;background:#15803d;color:#fff}
+.folio-edit-btn.is-confirm:hover{border-color:#166534;background:#166534;color:#fff}
 @media(max-width:1000px){
   .folio-details-container{padding:24px 13px 40px}
   .cas-theme .folio-table th,.cas-theme .folio-table td{padding:10px 7px}
@@ -2491,10 +2498,11 @@ body::before {
       <button type="submit" value="no" class="modal-close" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body">
+      <dl class="folio-confirm-details" id="folio-confirm-details"></dl>
       <p class="folio-confirm-message" id="folio-confirm-message"></p>
       <div class="folio-confirm-actions">
         <button type="submit" value="no" class="folio-edit-btn" autofocus>Cancel</button>
-        <button type="submit" value="yes" class="folio-edit-btn is-danger" id="folio-confirm-yes"></button>
+        <button type="submit" value="yes" class="folio-edit-btn" id="folio-confirm-yes"></button>
       </div>
     </div>
   </form>
@@ -4784,7 +4792,7 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, ca
     '<div class="folio-kpi"><span class="folio-kpi-label">Return</span><strong class="folio-kpi-value ' + (positive ? 'pos' : 'neg') + '">' + folioExplorerPct(invested ? gain/invested*100 : null) + '</strong></div>' +
     '</div>';
   const longest = Math.max(1, ...groups.map((fund) => Math.max(folioExplorerSum(fund.rows,"invested"), folioExplorerSum(fund.rows,"current"))));
-  const assignChoices = canAssign ? folioAssignChoices() : null;
+  const assignTargets = canAssign ? folioAssignTargets() : null;
   const cards = groups.map((fund) => {
     const sumInvested = folioExplorerSum(fund.rows,"invested");
     const sumCurrent = folioExplorerSum(fund.rows,"current");
@@ -4801,20 +4809,17 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, ca
       const schemeNote = row.fullName !== fund.title ? '<div class="folio-scheme-note">' + escapeHtml(row.fullName) + '</div>' : '';
       const holderNote = row.casHolder && !row.casHolder.toLowerCase().startsWith(row.holder.toLowerCase())
         ? '<div class="folio-holder-note">CAS Holder: ' + escapeHtml(row.casHolder) + '</div>' : '';
-      const holderCell = assignChoices
-        ? folioAssignSelectHtml('person', assignChoices.people, assignChoices.personIds.includes(row.personId) ? row.personId : assignChoices.personIds[0], 'Holder')
-        : '<div class="folio-person">' + folioHolderBadge(row.holder) + escapeHtml(row.holder) + '</div>';
-      const usedForCell = assignChoices
-        ? folioAssignSelectHtml('bucket', assignChoices.targets, 'portfolio', 'Used for')
+      const usedForCell = assignTargets
+        ? folioAssignSelectHtml('bucket', assignTargets, 'portfolio', 'Used for')
         : '<div>' + folioUseTag(row.usedFor) + '</div>';
       return '<tr data-row-id="' + row.rowId + '">' +
         '<td class="folio-num" data-label="Folio">' + (row.folio ? folioTipAnchorHtml(row.folio, row.isin) : 'Not available') + schemeNote + '</td>' +
-        '<td data-label="Holder">' + holderCell + holderNote + '</td>' +
+        '<td data-label="Holder"><div class="folio-person">' + folioHolderBadge(row.holder) + escapeHtml(row.holder) + '</div>' + holderNote + '</td>' +
         '<td data-label="Used for">' + usedForCell + '</td>' +
         '<td class="folio-money folio-figure" data-label="Invested">' + folioExplorerMoney(row.invested) + '</td>' +
         '<td class="folio-figure" data-label="Gain">' + folioExplorerGain(row.invested, row.current) + '</td>' +
         '<td class="folio-money strong folio-figure" data-label="Value now">' + folioExplorerMoney(row.current) + '</td>' +
-        folioRowActionsHtml(row, Boolean(assignChoices)) +
+        folioRowActionsHtml(row, Boolean(assignTargets)) +
         '</tr>';
     }).join('');
     return '<details class="folio-fund-card" data-fund="' + escapeHtml(fund.key) + '"' + (isOpen || groups.length === 1 ? ' open' : '') + '>' + fundHeader +
@@ -4902,7 +4907,7 @@ function refreshFolioExplorer() {
   if (isCheckView) {
     countText = untracked.length + ' not tracked · ' + removedCount + ' need to be removed';
     results.innerHTML = '<div class="folio-check-block">' + folioExplorerSection(untracked, 'Not Tracked',
-      'Holdings in your uploaded CAS (all fund categories) whose folio isn\u2019t in portfolio-import.js \u2014 pick the person and target, then \u2713 Assign.',
+      'Holdings in your uploaded CAS (all fund categories) whose folio isn\u2019t in portfolio-import.js \u2014 pick what it\u2019s used for, then \u2713 Assign.',
       query ? 'No untracked folio matches your search.' : 'Every holding in your CAS is in portfolio-import.js.', true, true) + '</div>' +
       folioRemovedSection(coded, Boolean(query), '');
   } else {
@@ -5017,26 +5022,20 @@ function folioAssignSelectHtml(field, options, selectedValue, label) {
     '</select>';
 }
 
-function folioAssignChoices() {
+function folioAssignTargets() {
   const settings = window.PortfolioSettings.current();
-  return {
-    personIds: settings.people.map((person) => person.id),
-    people: settings.people.map((person) => ({ value: person.id, label: person.icon + ' ' + person.label })),
-    targets: [{ value: 'portfolio', label: '💼 Portfolio' }]
-      .concat(settings.goals.map((goal) => ({ value: goal.id, label: settings.child.icon + ' ' + settings.child.name + ' · ' + goal.icon + ' ' + goal.label })))
-      .concat(settings.purposes.map((purpose) => ({ value: purpose.id, label: purpose.icon + ' ' + purpose.label }))),
-  };
+  return [{ value: 'portfolio', label: '💼 Portfolio' }]
+    .concat(settings.goals.map((goal) => ({ value: goal.id, label: settings.child.icon + ' ' + settings.child.name + ' · ' + goal.icon + ' ' + goal.label })));
 }
 
 function assignedFolioSettings(row, record) {
   const settings = window.PortfolioSettings.current();
-  const person = row.querySelector('[data-folio-field="person"]').value;
   const existing = settings.folios.find((folio) => configFolioKey(folio.key) === record.folioKey);
   const updated = {
     key: existing ? existing.key : window.PortfolioSettings.normalizeFolioKey(record.folio + (record.isin ? '_' + record.isin : '')),
-    person,
+    person: record.casPersonId || settings.people[0].id,
     bucket: row.querySelector('[data-folio-field="bucket"]').value,
-    forceOwner: person !== record.casPersonId,
+    forceOwner: false,
     fund: record.fullName,
   };
   return existing ? settings.folios.map((folio) => (folio === existing ? updated : folio)) : settings.folios.concat(updated);
@@ -5071,16 +5070,49 @@ function rerenderFolioExplorerKeepingView(changeSettings) {
   document.scrollingElement.scrollTop = scrollTop;
 }
 
-function confirmFolioDeletion(title, message, confirmLabel) {
+function confirmFolioAction({ title, details, message, confirmLabel, isDanger }) {
   const dialog = document.getElementById('folio-confirm');
   dialog.querySelector('#folio-confirm-title').textContent = title;
+  dialog.querySelector('#folio-confirm-details').innerHTML = details.map(([label, value]) =>
+    '<div class="folio-confirm-row"><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>').join('');
   dialog.querySelector('#folio-confirm-message').textContent = message;
-  dialog.querySelector('#folio-confirm-yes').textContent = confirmLabel;
+  const confirmButton = dialog.querySelector('#folio-confirm-yes');
+  confirmButton.textContent = confirmLabel;
+  confirmButton.classList.toggle('is-danger', isDanger);
+  confirmButton.classList.toggle('is-confirm', !isDanger);
   dialog.returnValue = '';
   dialog.showModal();
   return new Promise((resolve) => {
     dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
   });
+}
+
+function folioRecordDetails(record) {
+  return [
+    ['Folio', record.folio],
+    ['Fund', record.fullName],
+    ['Holder', record.holder],
+    ['Invested', folioExplorerMoney(record.invested)],
+    ['Value now', folioExplorerMoney(record.current)],
+  ];
+}
+
+function codedFolioSummary(codedKey) {
+  const settings = window.PortfolioSettings.current();
+  const folio = settings.folios.find((entry) => configFolioKey(entry.key) === codedKey);
+  if (!folio) {
+    return { folio: codedKey, fund: '', holder: '', usedFor: '' };
+  }
+  const person = settings.people.find((candidate) => candidate.id === folio.person);
+  const goal = settings.goals.find((candidate) => candidate.id === folio.bucket);
+  const purpose = settings.purposes.find((candidate) => candidate.id === folio.bucket);
+  let usedFor = 'Portfolio';
+  if (goal) {
+    usedFor = settings.child.name + ' · ' + goal.label;
+  } else if (purpose) {
+    usedFor = purpose.label;
+  }
+  return { folio: folio.key.split('_')[0], fund: folio.fund, holder: person ? person.label : folio.person, usedFor };
 }
 
 async function handleFolioAction(event) {
@@ -5092,32 +5124,58 @@ async function handleFolioAction(event) {
   const fileName = window.PortfolioSettings.fileName;
   const saveFoliosTask = (folios) => () => window.PortfolioSettings.saveFolios(folios);
   if (action === 'assign' && record) {
-    rerenderFolioExplorerKeepingView(saveFoliosTask(assignedFolioSettings(row, record)));
+    const targetLabel = row.querySelector('[data-folio-field="bucket"]').selectedOptions[0].textContent;
+    const isConfirmed = await confirmFolioAction({
+      title: 'Assign this folio?',
+      details: folioRecordDetails(record).concat([['Used for', targetLabel]]),
+      message: 'It will be added to ' + fileName + '.',
+      confirmLabel: '\u2713 Assign',
+      isDanger: false,
+    });
+    if (isConfirmed) {
+      rerenderFolioExplorerKeepingView(saveFoliosTask(assignedFolioSettings(row, record)));
+    }
   } else if (action === 'show-untracked') {
     folioExplorer.view = 'Check';
     refreshFolioExplorer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (action === 'delete' && record) {
-    const isConfirmed = await confirmFolioDeletion('Remove this folio?',
-      'Folio ' + record.folio + ' · ' + shortFundName(record.fullName) + ' will be removed from ' + fileName +
-      ' and move to “not tracked”, where you can assign it again.', '🗑️ Remove');
+    const isConfirmed = await confirmFolioAction({
+      title: 'Remove this folio?',
+      details: folioRecordDetails(record).concat([['Used for', record.purpose]]),
+      message: 'It will be removed from ' + fileName + ' and move to \u201cnot tracked\u201d, where you can assign it again.',
+      confirmLabel: '🗑️ Remove',
+      isDanger: true,
+    });
     if (isConfirmed) {
       rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(new Set([recordMatchKey(record)]))));
     }
   } else if (action === 'delete-coded' && row) {
     const codedKey = row.dataset.codedKey;
-    const codedEntry = folioExplorer.coded.find((entry) => entry.folioKey === codedKey);
-    const isConfirmed = await confirmFolioDeletion('Delete this folio?',
-      'Folio ' + (codedEntry ? codedEntry.folio + ' · ' + codedEntry.usedFor : codedKey) + ' isn\u2019t in your uploaded CAS. It will be deleted from ' + fileName + '.',
-      '🗑️ Delete');
+    const summary = codedFolioSummary(codedKey);
+    const isConfirmed = await confirmFolioAction({
+      title: 'Delete this folio?',
+      details: [['Folio', summary.folio], ['Fund', summary.fund], ['Holder', summary.holder], ['Used for', summary.usedFor]].filter(([, value]) => value),
+      message: 'It isn\u2019t in your uploaded CAS and will be deleted from ' + fileName + '.',
+      confirmLabel: '🗑️ Delete',
+      isDanger: true,
+    });
     if (isConfirmed) {
       rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(new Set([codedKey]))));
     }
   } else if (action === 'delete-all-coded') {
     const codedKeys = new Set(Array.from(button.closest('.folio-section').querySelectorAll('tr[data-coded-key]'), (codedRow) => codedRow.dataset.codedKey));
-    const folioCount = codedKeys.size + ' folio' + (codedKeys.size === 1 ? '' : 's');
-    const isConfirmed = await confirmFolioDeletion('Delete ' + folioCount + '?',
-      'These ' + folioCount + ' aren\u2019t in your uploaded CAS. They will be deleted from ' + fileName + '.', '🗑️ Delete all');
+    const isSingle = codedKeys.size === 1;
+    const isConfirmed = await confirmFolioAction({
+      title: 'Delete ' + codedKeys.size + ' folio' + (isSingle ? '' : 's') + '?',
+      details: Array.from(codedKeys, (codedKey) => {
+        const summary = codedFolioSummary(codedKey);
+        return [summary.folio, [summary.holder, summary.usedFor].filter(Boolean).join(' · ')];
+      }),
+      message: (isSingle ? 'This folio isn\u2019t' : 'These ' + codedKeys.size + ' folios aren\u2019t') + ' in your uploaded CAS and will be deleted from ' + fileName + '.',
+      confirmLabel: '🗑️ Delete all',
+      isDanger: true,
+    });
     if (isConfirmed) {
       rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(codedKeys)));
     }
@@ -5133,6 +5191,12 @@ document.getElementById('folio-details-dashboard').addEventListener('click', han
 document.getElementById('folio-confirm').addEventListener('click', (event) => {
   if (event.target === event.currentTarget) {
     event.currentTarget.close('no');
+  }
+});
+document.addEventListener('keydown', (event) => {
+  const confirmDialog = document.getElementById('folio-confirm');
+  if (event.key === 'Escape' && confirmDialog.open) {
+    confirmDialog.close('no');
   }
 });
 
