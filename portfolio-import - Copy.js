@@ -1,4 +1,4 @@
-{
+window.PORTFOLIO_IMPORT = {
   "version": 1,
   "casPassword": "sandy@S123",
   "me": {
@@ -353,4 +353,4 @@
       "fund": ""
     }
   ]
-}
+};

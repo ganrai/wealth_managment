@@ -10,8 +10,8 @@
 <!-- ================================================================================
      ALL TUNABLE CONSTANTS LIVE HERE — edit this one block to change either app.
      Grouped by: meta (shell) · portfolio (CAS dashboard) · retirement (projection).
-     Personal values are neutral placeholders: the real ones are decrypted from
-     portfolio-data.json and edited in ⚙️ Settings, so this file holds no personal data.
+     Personal values are neutral placeholders: the real ones are loaded from
+     portfolio-import.js next to this file, so this file holds no personal data.
      ================================================================================ -->
 <script>
 window.APP_CONFIG = {
@@ -105,7 +105,7 @@ window.APP_CONFIG = {
   },
 
   // Child tab — goal-based planning. Each goal owns a target (₹) and its own list of folios
-  // (assigned in ⚙️ Settings › Folios). Any folio assigned to a goal is pulled out of the
+  // (assigned in portfolio-import.js). Any folio assigned to a goal is pulled out of the
   // Portfolio tab and shown under its goal.
   // Every folio is "<folio>_<ISIN>" (e.g. "12345678/90_INF000A01AB2") so each fund in a shared folio is matched on its own; a bare folio still matches all its funds.
   education: {
@@ -144,111 +144,16 @@ window.APP_CONFIG = {
 };
 </script>
 
-<!-- Personal settings are stored AES-GCM encrypted (PBKDF2-SHA256 key from your passphrase) in portfolio-data.json and applied to APP_CONFIG after unlock. -->
+<!-- portfolio-import.js is a script (not JSON) so it also loads when index.html is opened straight from disk. -->
+<script src="portfolio-import.js"></script>
 <script>
 (function () {
-  const DATA_FILE_NAME = "portfolio-data.json";
-  const DATA_FILE_FORMAT = "wealth-dashboard-portfolio";
-  const DATA_FILE_TYPES = [{ description: "Portfolio data", accept: { "application/json": [".json"] } }];
-  const KDF_ITERATIONS = 600000;
-  const MIN_PASSPHRASE_LENGTH = 12;
-  const VAULT_DB_NAME = "wealth-dashboard-vault";
-  const VAULT_STORE_NAME = "vault";
-  const REMEMBERED_KEY_ID = "remembered-key";
-  const DATA_FILE_HANDLE_ID = "data-file-handle";
+  const DATA_FILE_NAME = "portfolio-import.js";
+  const FOLIO_EDITS_STORAGE_KEY = "wealth-dashboard-folio-edits";
   const FOLIO_KEY_PATTERN = /^[0-9A-Za-z]+(?:\/[0-9A-Za-z]+)?(?:_[A-Z0-9]{12})?$/;
   const PERSON_ID_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
   const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-  const canUseFileHandles = "showOpenFilePicker" in window && "showSaveFilePicker" in window && "indexedDB" in window;
   const neutralConfig = structuredClone(window.APP_CONFIG);
-  const vault = {
-    envelope: undefined,
-    fileHandle: null,
-    key: null,
-    salt: null,
-    iterations: KDF_ITERATIONS,
-    settings: null,
-    rememberedKey: null,
-    hasUnsavedSettings: false,
-  };
-  let markUnlocked;
-  const unlocked = new Promise((resolve) => { markUnlocked = resolve; });
-
-  function bytesToBase64(bytes) {
-    let binary = "";
-    bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-    return btoa(binary);
-  }
-
-  function base64ToBytes(text) {
-    return Uint8Array.from(atob(text), (character) => character.charCodeAt(0));
-  }
-
-  async function deriveKey(passphrase, salt, iterations) {
-    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);
-    return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-  }
-
-  async function encryptSettings(settings) {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, vault.key, new TextEncoder().encode(JSON.stringify(settings)));
-    return {
-      format: DATA_FILE_FORMAT,
-      version: 1,
-      kdf: { name: "PBKDF2", hash: "SHA-256", iterations: vault.iterations, salt: vault.salt },
-      cipher: { name: "AES-GCM", iv: bytesToBase64(iv) },
-      data: bytesToBase64(new Uint8Array(ciphertext)),
-    };
-  }
-
-  async function decryptSettings(envelope, key) {
-    let plaintext;
-    try {
-      plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBytes(envelope.cipher.iv) }, key, base64ToBytes(envelope.data));
-    } catch (error) {
-      throw new Error("Wrong passphrase \u2014 please try again.");
-    }
-    return normalizeSettings(JSON.parse(new TextDecoder().decode(plaintext)));
-  }
-
-  function isEnvelope(content) {
-    return Boolean(content) && content.format === DATA_FILE_FORMAT && Boolean(content.kdf) && Boolean(content.cipher) &&
-      typeof content.kdf.salt === "string" && Number.isInteger(content.kdf.iterations) &&
-      content.kdf.iterations >= 100000 && content.kdf.iterations <= 10000000 &&
-      typeof content.cipher.iv === "string" && typeof content.data === "string";
-  }
-
-  function openVaultDb() {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(VAULT_DB_NAME, 1);
-      request.onupgradeneeded = () => request.result.createObjectStore(VAULT_STORE_NAME);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  }
-
-  async function withVaultStore(mode, operation) {
-    const db = await openVaultDb();
-    try {
-      return await new Promise((resolve, reject) => {
-        const transaction = db.transaction(VAULT_STORE_NAME, mode);
-        const request = operation(transaction.objectStore(VAULT_STORE_NAME));
-        transaction.oncomplete = () => resolve(request.result);
-        transaction.onerror = () => reject(transaction.error);
-        transaction.onabort = () => reject(transaction.error);
-      });
-    } finally {
-      db.close();
-    }
-  }
-
-  function readVaultEntry(id) {
-    return withVaultStore("readonly", (store) => store.get(id)).catch(() => undefined);
-  }
-
-  function writeVaultEntry(id, value) {
-    return withVaultStore("readwrite", (store) => (value === undefined ? store.delete(id) : store.put(value, id))).catch(() => undefined);
-  }
 
   function normalizeFolioKey(value) {
     const compact = String(value || "").replace(/\s+/g, "");
@@ -410,60 +315,61 @@ window.APP_CONFIG = {
       inflation: settings.retirement.inflation,
       growth: settings.retirement.growth,
     });
-    vault.settings = settings;
-    document.getElementById("settings-open").classList.toggle("has-unsaved", vault.hasUnsavedSettings);
-    markUnlocked();
+  }
+
+  let settings = templateSettings();
+  let loadProblem = "";
+  if (window.PORTFOLIO_IMPORT === undefined) {
+    loadProblem = DATA_FILE_NAME + " is missing next to index.html or has a syntax error \u2014 showing placeholder names.";
+  } else {
+    try {
+      settings = normalizeSettings(window.PORTFOLIO_IMPORT);
+    } catch (error) {
+      loadProblem = DATA_FILE_NAME + ": " + error.message;
+    }
+  }
+  const fileFolios = settings.folios;
+  const fileFoliosText = JSON.stringify(fileFolios);
+
+  function hasFolioEdits() {
+    return JSON.stringify(settings.folios) !== fileFoliosText;
+  }
+
+  function storeFolioEdits() {
+    try {
+      if (hasFolioEdits()) {
+        localStorage.setItem(FOLIO_EDITS_STORAGE_KEY, JSON.stringify({ fileFolios: fileFoliosText, folios: settings.folios }));
+      } else {
+        localStorage.removeItem(FOLIO_EDITS_STORAGE_KEY);
+      }
+    } catch (error) {
+      console.warn("Could not keep the folio changes in this browser.", error);
+    }
+  }
+
+  function restoreFolioEdits() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(FOLIO_EDITS_STORAGE_KEY) || "null");
+      if (stored && stored.fileFolios === fileFoliosText) {
+        settings = normalizeSettings({ ...settings, folios: stored.folios });
+      } else if (stored) {
+        localStorage.removeItem(FOLIO_EDITS_STORAGE_KEY);
+      }
+    } catch (error) {
+      console.warn("Could not read the folio changes saved in this browser.", error);
+    }
+  }
+
+  function saveFolios(folios) {
+    settings = normalizeSettings({ ...settings, folios });
+    storeFolioEdits();
+    applySettings(settings);
     window.dispatchEvent(new CustomEvent("portfolio-config", { detail: settings }));
   }
 
-  async function fetchServedContent() {
-    if (location.protocol === "file:") {
-      return undefined;
-    }
-    try {
-      const response = await fetch(DATA_FILE_NAME, { cache: "no-store" });
-      return response.ok ? await response.json() : undefined;
-    } catch (error) {
-      return undefined;
-    }
-  }
-
-  async function hasFileAccess(handle, allowPrompt) {
-    const options = { mode: "readwrite" };
-    if ((await handle.queryPermission(options)) === "granted") {
-      return true;
-    }
-    return allowPrompt && (await handle.requestPermission(options)) === "granted";
-  }
-
-  async function readHandleContent(handle, allowPrompt) {
-    if (!(await hasFileAccess(handle, allowPrompt))) {
-      return undefined;
-    }
-    return JSON.parse(await (await handle.getFile()).text());
-  }
-
-  async function chooseSaveHandle() {
-    if (!canUseFileHandles) {
-      return null;
-    }
-    if (vault.fileHandle && (await hasFileAccess(vault.fileHandle, true))) {
-      return vault.fileHandle;
-    }
-    const handle = await window.showSaveFilePicker({ suggestedName: DATA_FILE_NAME, types: DATA_FILE_TYPES });
-    vault.fileHandle = handle;
-    await writeVaultEntry(DATA_FILE_HANDLE_ID, handle);
-    return handle;
-  }
-
-  async function writeDataFile(handle, text) {
-    if (handle) {
-      const writable = await handle.createWritable();
-      await writable.write(text);
-      await writable.close();
-      return "saved";
-    }
-    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  function downloadSettingsFile() {
+    const fileText = "window.PORTFOLIO_IMPORT = " + JSON.stringify(settings, null, 2) + ";\n";
+    const url = URL.createObjectURL(new Blob([fileText], { type: "text/javascript" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = DATA_FILE_NAME;
@@ -471,253 +377,31 @@ window.APP_CONFIG = {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    return "downloaded";
   }
 
-  async function rememberCurrentKey(remember) {
-    vault.rememberedKey = remember && vault.key ? { key: vault.key, salt: vault.salt } : null;
-    await writeVaultEntry(REMEMBERED_KEY_ID, vault.rememberedKey || undefined);
+  if (!loadProblem) {
+    restoreFolioEdits();
   }
+  applySettings(settings);
 
-  async function saveSettings(settings, options) {
-    const normalized = normalizeSettings(settings);
-    if (options.passphrase && options.passphrase.length < MIN_PASSPHRASE_LENGTH) {
-      throw new Error("Use a passphrase of at least " + MIN_PASSPHRASE_LENGTH + " characters.");
-    }
-    if (!options.passphrase && !vault.key) {
-      throw new Error("Set a passphrase to encrypt your data.");
-    }
-    const handle = await chooseSaveHandle();
-    if (options.passphrase) {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      vault.key = await deriveKey(options.passphrase, salt, KDF_ITERATIONS);
-      vault.salt = bytesToBase64(salt);
-      vault.iterations = KDF_ITERATIONS;
-    }
-    const envelope = await encryptSettings(normalized);
-    const outcome = await writeDataFile(handle, JSON.stringify(envelope, null, 2) + "\n");
-    vault.envelope = envelope;
-    vault.hasUnsavedSettings = false;
-    await rememberCurrentKey(options.remember);
-    applySettings(normalized);
-    return outcome;
-  }
-
-  async function deleteAllData() {
-    const handle = await chooseSaveHandle();
-    const outcome = await writeDataFile(handle, "null\n");
-    vault.envelope = null;
-    await rememberCurrentKey(false);
-    return outcome;
-  }
-
-  async function unlockWithRememberedKey() {
-    const remembered = vault.rememberedKey;
-    if (!remembered || !vault.envelope || remembered.salt !== vault.envelope.kdf.salt) {
-      return false;
-    }
-    try {
-      const settings = await decryptSettings(vault.envelope, remembered.key);
-      vault.key = remembered.key;
-      vault.salt = remembered.salt;
-      vault.iterations = vault.envelope.kdf.iterations;
-      applySettings(settings);
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  async function unlockWithPassphrase(passphrase, remember) {
-    if (!passphrase) {
-      throw new Error("Enter your passphrase.");
-    }
-    const { salt, iterations } = vault.envelope.kdf;
-    const key = await deriveKey(passphrase, base64ToBytes(salt), iterations);
-    const settings = await decryptSettings(vault.envelope, key);
-    vault.key = key;
-    vault.salt = salt;
-    vault.iterations = iterations;
-    await rememberCurrentKey(remember);
-    applySettings(settings);
-  }
-
-  function vaultElement(id) {
-    return document.getElementById(id);
-  }
-
-  function showVaultError(message) {
-    const box = vaultElement("vault-error");
-    box.textContent = message;
-    box.hidden = !message;
-  }
-
-  function needsPassphrase() {
-    return !(vault.rememberedKey && (!vault.envelope || vault.rememberedKey.salt === vault.envelope.kdf.salt));
-  }
-
-  function showVaultDialog(mode, message) {
-    const isUnlock = mode === "unlock";
-    vaultElement("vault-title").textContent = isUnlock ? "Unlock your portfolio" : "Set up your portfolio";
-    vaultElement("vault-sub").textContent = isUnlock
-      ? "Your details are encrypted in " + DATA_FILE_NAME + "."
-      : "No " + DATA_FILE_NAME + " yet \u2014 open your encrypted file or a settings import, or start fresh.";
-    vaultElement("vault-unlock").hidden = !isUnlock;
-    vaultElement("vault-passphrase-field").hidden = !isUnlock || !needsPassphrase();
-    vaultElement("vault-remember").checked = Boolean(vault.rememberedKey);
-    showVaultError(message || "");
-    const dialog = vaultElement("vault-dialog");
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-    if (isUnlock && needsPassphrase()) {
-      vaultElement("vault-passphrase").focus();
-    }
-  }
-
-  function closeVaultDialog() {
-    vaultElement("vault-passphrase").value = "";
-    vaultElement("vault-dialog").close();
-  }
-
-  async function loadEnvelopeFromHandle() {
-    let content;
-    try {
-      content = await readHandleContent(vault.fileHandle, true);
-    } catch (error) {
-      throw new Error(DATA_FILE_NAME + " couldn\u2019t be read \u2014 it may have been moved or deleted. Use \u201COpen a file\u201D.");
-    }
-    if (content === undefined) {
-      throw new Error("Access to " + DATA_FILE_NAME + " wasn\u2019t allowed.");
-    }
-    vault.envelope = isEnvelope(content) ? content : null;
-  }
-
-  async function handleUnlock(event) {
-    event.preventDefault();
-    const button = vaultElement("vault-unlock-btn");
-    const remember = vaultElement("vault-remember").checked;
-    button.disabled = true;
-    showVaultError("");
-    try {
-      if (vault.envelope === undefined && vault.fileHandle) {
-        await loadEnvelopeFromHandle();
-      }
-      if (!vault.envelope) {
-        showVaultDialog("empty", "Your saved " + DATA_FILE_NAME + " is empty.");
-        return;
-      }
-      if (await unlockWithRememberedKey()) {
-        await rememberCurrentKey(remember);
-        closeVaultDialog();
-        return;
-      }
-      if (vaultElement("vault-passphrase-field").hidden) {
-        vault.rememberedKey = null;
-        showVaultDialog("unlock", "Enter your passphrase.");
-        return;
-      }
-      await unlockWithPassphrase(vaultElement("vault-passphrase").value, remember);
-      closeVaultDialog();
-    } catch (error) {
-      showVaultError(error.message || String(error));
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  function pickDataFile() {
-    if (canUseFileHandles) {
-      return window.showOpenFilePicker({ types: DATA_FILE_TYPES }).then(async ([handle]) => ({ handle, file: await handle.getFile() }));
-    }
-    return new Promise((resolve) => {
-      const input = vaultElement("vault-file-input");
-      input.value = "";
-      input.onchange = () => resolve(input.files.length ? { handle: null, file: input.files[0] } : null);
-      input.click();
-    });
-  }
-
-  function beginSetup(settings, message) {
-    vault.hasUnsavedSettings = true;
-    closeVaultDialog();
-    applySettings(settings);
-    window.dispatchEvent(new CustomEvent("portfolio-open-settings", { detail: { setup: true, message } }));
-  }
-
-  async function handleOpenFile() {
-    showVaultError("");
-    try {
-      const picked = await pickDataFile();
-      if (!picked) {
-        return;
-      }
-      const content = JSON.parse(await picked.file.text());
-      if (!isEnvelope(content)) {
-        beginSetup(normalizeSettings(content), "Imported " + picked.file.name + " \u2014 check the details, set a passphrase and save to encrypt them.");
-        return;
-      }
-      vault.envelope = content;
-      vault.fileHandle = picked.handle;
-      if (picked.handle) {
-        await writeVaultEntry(DATA_FILE_HANDLE_ID, picked.handle);
-      }
-      if (await unlockWithRememberedKey()) {
-        closeVaultDialog();
-        return;
-      }
-      showVaultDialog("unlock");
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        showVaultError(error instanceof SyntaxError ? "That file isn\u2019t valid JSON." : (error.message || String(error)));
-      }
-    }
-  }
-
-  async function initVault() {
-    vaultElement("vault-dialog").addEventListener("cancel", (event) => event.preventDefault());
-    vaultElement("vault-form").addEventListener("submit", handleUnlock);
-    vaultElement("vault-open-file").addEventListener("click", handleOpenFile);
-    vaultElement("vault-start-fresh").addEventListener("click", () => beginSetup(templateSettings(), "Fill in your details, set a passphrase and save \u2014 everything is encrypted before it\u2019s written."));
-    vault.rememberedKey = (await readVaultEntry(REMEMBERED_KEY_ID)) || null;
-    vault.fileHandle = canUseFileHandles ? (await readVaultEntry(DATA_FILE_HANDLE_ID)) || null : null;
-    const served = await fetchServedContent();
-    if (served !== undefined) {
-      vault.envelope = isEnvelope(served) ? served : null;
-    } else if (vault.fileHandle) {
-      try {
-        const content = await readHandleContent(vault.fileHandle, false);
-        if (content !== undefined) {
-          vault.envelope = isEnvelope(content) ? content : null;
-        }
-      } catch (error) {
-        vault.fileHandle = null;
-        await writeVaultEntry(DATA_FILE_HANDLE_ID, undefined);
-      }
-    }
-    if (vault.envelope && (await unlockWithRememberedKey())) {
-      return;
-    }
-    showVaultDialog(vault.envelope || (vault.envelope === undefined && vault.fileHandle) ? "unlock" : "empty");
-  }
+  window.PortfolioSettings = {
+    fileName: DATA_FILE_NAME,
+    current: () => structuredClone(settings),
+    hasEdits: hasFolioEdits,
+    saveFolios,
+    discardEdits: () => saveFolios(fileFolios),
+    download: downloadSettingsFile,
+    normalizeFolioKey,
+  };
 
   document.addEventListener("DOMContentLoaded", () => {
-    initVault().catch((error) => showVaultDialog("empty", error.message || String(error)));
+    window.dispatchEvent(new CustomEvent("portfolio-config", { detail: settings }));
+    if (loadProblem) {
+      const errorBox = document.getElementById("error");
+      errorBox.textContent = loadProblem;
+      errorBox.style.display = "";
+    }
   });
-
-  window.PortfolioVault = {
-    unlocked,
-    dataFileName: DATA_FILE_NAME,
-    minPassphraseLength: MIN_PASSPHRASE_LENGTH,
-    isServed: () => location.protocol !== "file:",
-    current: () => structuredClone(vault.settings || templateSettings()),
-    hasKey: () => Boolean(vault.key),
-    isRemembered: () => Boolean(vault.key && vault.rememberedKey && vault.rememberedKey.salt === vault.salt),
-    normalizeFolioKey,
-    isValidFolioKey: (value) => FOLIO_KEY_PATTERN.test(normalizeFolioKey(value)),
-    save: saveSettings,
-    deleteAll: deleteAllData,
-  };
 })();
 </script>
 
@@ -2043,6 +1727,30 @@ body::before {
 .folio-profit{font-size:13px;font-weight:700;white-space:nowrap;color:#065f46;font-variant-numeric:tabular-nums}
 .folio-profit.neg{color:#b91c1c}
 .folio-empty{text-align:center;border:1px dashed #c9d8ec;background:rgba(255,255,255,.8);padding:44px 18px;border-radius:15px;color:#475569;font-size:14px}
+.cas-theme .folio-table .folio-actions{text-align:right;white-space:nowrap}
+.folio-action{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;margin-left:4px;padding:0 6px;border:1px solid #d5def5;border-radius:8px;background:#fff;color:#1e3a8a;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.folio-action:hover{border-color:#3b63e6;background:#eef3ff}
+.folio-action.is-danger:hover{border-color:#f3a5a5;background:#fdecec}
+.folio-action.is-save{padding:0 10px;border-color:#15803d;background:#15803d;color:#fff;white-space:nowrap}
+.folio-action.is-save:hover{border-color:#166534;background:#166534}
+.folio-untracked-chip{padding:3px 9px;border:1px solid #f3c78a;border-radius:999px;background:#fdeedd;color:#7c2d12;font-family:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.folio-untracked-chip:hover{border-color:#ea580c}
+.folio-action:focus-visible,.folio-edit-btn:focus-visible,.folio-untracked-chip:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.folio-edit-select{width:100%;min-height:34px;padding:4px 8px;border:1px solid #cfdaec;border-radius:8px;background:#fff;color:#0f172a;font-family:inherit;font-size:13px;font-weight:600}
+.folio-edit-select:focus{outline:2px solid #dbe7ff;border-color:#5482ed}
+.folio-edit-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding:10px 14px;border:1px solid #f3c78a;border-radius:12px;background:#fdf6ec;color:#7c2d12;font-size:13px;font-weight:600}
+.folio-edit-bar[hidden],.folio-edit-btn[hidden]{display:none}
+.folio-edit-bar.is-error{border-color:#f3a5a5;background:#fdecec;color:#b91c1c}
+.folio-edit-status{flex:1 1 320px;line-height:1.45}
+.folio-edit-btn{min-height:34px;padding:0 14px;border:1px solid #d5def5;border-radius:9px;background:#fff;color:#1e293b;font-family:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.folio-edit-btn:hover{border-color:#3b63e6;color:#1d4ed8}
+.folio-edit-btn.is-primary{border-color:#1e3a8a;background:#1e3a8a;color:#fff}
+.folio-delete-all{margin-left:10px;min-height:30px;padding:0 10px;color:#b91c1c}
+.folio-confirm-dialog{width:440px}
+.folio-confirm-message{margin:0 0 20px;color:#334155;font-size:14px;line-height:1.55}
+.folio-confirm-actions{display:flex;justify-content:flex-end;gap:10px}
+.folio-edit-btn.is-danger{border-color:#b91c1c;background:#b91c1c;color:#fff}
+.folio-edit-btn.is-danger:hover{border-color:#991b1b;background:#991b1b;color:#fff}
 @media(max-width:1000px){
   .folio-details-container{padding:24px 13px 40px}
   .cas-theme .folio-table th,.cas-theme .folio-table td{padding:10px 7px}
@@ -2065,6 +1773,7 @@ body::before {
   .cas-theme .folio-table td{display:flex;flex-direction:column;gap:4px;padding:0;border:0;min-width:0}
   .cas-theme .folio-table td::before{content:attr(data-label);font-size:12px;line-height:1.25;font-weight:600;color:#475569}
   .cas-theme .folio-table td:nth-child(3){grid-column:1/-1}
+  .cas-theme .folio-table td.folio-actions{flex-direction:row;align-items:center;flex-wrap:wrap}
   .folio-money{white-space:normal}
   .folio-fund-title{font-size:14px}
 }
@@ -2074,76 +1783,6 @@ body::before {
   .folio-cap-tab{flex:1 1 0}
 }
 
-</style>
-<style>
-.settings-open-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 12px; background: rgba(241, 245, 249, 0.7); font-size: 18px; line-height: 1; cursor: pointer; transition: background 0.15s ease, box-shadow 0.15s ease; }
-.settings-open-btn:hover { background: rgba(79, 124, 255, 0.12); box-shadow: 0 8px 18px -12px rgba(79, 124, 255, 0.8); }
-.settings-open-btn.has-unsaved::after { content: ""; position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #f43f5e; }
-.vault-dialog { width: 460px; }
-.vault-dialog::backdrop { background: rgba(30, 41, 99, 0.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.vault-modal { gap: 18px; padding: 28px 28px 24px; }
-.vault-head { display: flex; align-items: center; gap: 16px; }
-.vault-badge { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px; background: linear-gradient(160deg, #eef4ff, #dde8ff); font-size: 26px; }
-.vault-sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.vault-unlock { display: flex; flex-direction: column; gap: 14px; }
-.vault-field { display: flex; flex-direction: column; gap: 8px; color: #1e293b; font-size: 13px; font-weight: 600; }
-.vault-unlock[hidden], .vault-field[hidden], .vault-error[hidden], .app-toast[hidden] { display: none; }
-.vault-input, .settings-input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #d5dce8; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-size: 14px; }
-.vault-input:focus, .settings-input:focus { outline: none; border-color: #4f7cff; box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.16); }
-.vault-check, .settings-check { display: inline-flex; align-items: center; gap: 8px; color: #334155; font-size: 13px; font-weight: 500; cursor: pointer; }
-.vault-primary { height: 46px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #2f7bff, #1463f3); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 14px 26px -16px rgba(20, 99, 243, 0.85); }
-.vault-primary:disabled { opacity: 0.7; cursor: progress; }
-.vault-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #b91c1c; font-size: 13px; line-height: 1.45; }
-.vault-actions { display: flex; justify-content: space-between; gap: 12px; }
-.vault-link { padding: 4px 0; border: 0; background: none; color: #4f7cff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-.vault-link:hover { text-decoration: underline; }
-.vault-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.settings-dialog { width: 1060px; }
-.settings-body { display: flex; flex-direction: column; gap: 26px; }
-.settings-banner { margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(79, 124, 255, 0.1); color: #1e3a8a; font-size: 13.5px; line-height: 1.5; }
-.settings-section { display: flex; flex-direction: column; gap: 12px; }
-.settings-heading { margin: 0; color: #0f172a; font-size: 15px; font-weight: 700; }
-.settings-heading-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.settings-heading-row .settings-heading { margin-right: auto; }
-.settings-count { margin-left: 6px; padding: 2px 9px; border-radius: 999px; background: rgba(79, 124, 255, 0.12); color: #1d4ed8; font-size: 12px; }
-.settings-search { width: 260px; height: 38px; }
-.settings-hint { margin: 0; color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.5; }
-.settings-hint code { padding: 1px 5px; border-radius: 5px; background: rgba(148, 163, 184, 0.18); font-size: 12px; }
-.settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.settings-field { display: flex; flex-direction: column; gap: 6px; color: #475569; font-size: 12.5px; font-weight: 600; }
-.settings-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; align-items: center; }
-.settings-table-wrap { max-height: 420px; overflow: auto; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 12px; background: rgba(255, 255, 255, 0.7); }
-.settings-table { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 13px; }
-.settings-table th { position: sticky; top: 0; z-index: 1; padding: 10px; background: #eff5ff; color: #475569; font-size: 12px; font-weight: 700; text-align: left; }
-.settings-table td { padding: 6px 8px; border-top: 1px solid #e8edf5; vertical-align: middle; }
-.settings-table td:first-child { width: 230px; }
-.settings-table td:nth-child(3) { width: 150px; }
-.settings-table td:nth-child(4) { width: 270px; }
-.settings-table .settings-input { height: 36px; font-size: 13px; }
-.settings-fund { min-width: 200px; color: #334155; line-height: 1.35; }
-.settings-center { text-align: center; }
-.settings-badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(244, 63, 94, 0.12); color: #be123c; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.settings-remove { width: 30px; height: 30px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 14px; cursor: pointer; }
-.settings-remove:hover { border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.08); color: #e11d48; }
-.settings-input.is-invalid { border-color: #f43f5e; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16); }
-.settings-danger { padding: 16px; border: 1px dashed rgba(244, 63, 94, 0.55); border-radius: 14px; background: rgba(255, 241, 242, 0.5); }
-.settings-danger-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: #be123c; font-size: 13px; font-weight: 600; }
-.settings-footer { display: flex; align-items: center; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--border); }
-.settings-status { flex: 1; margin: 0; color: var(--muted); font-size: 13px; }
-.settings-status.is-error { color: #b91c1c; font-weight: 600; }
-.settings-btn { height: 38px; padding: 0 16px; border: 1px solid #d5dce8; border-radius: 10px; background: #fff; color: #1e293b; font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.settings-btn:hover { border-color: #4f7cff; color: #1d4ed8; }
-.settings-btn.is-primary { border-color: transparent; background: linear-gradient(180deg, #2f7bff, #1463f3); color: #fff; box-shadow: 0 12px 22px -14px rgba(20, 99, 243, 0.85); }
-.settings-btn.is-danger { border-color: rgba(244, 63, 94, 0.5); color: #be123c; }
-.settings-btn:disabled { opacity: 0.6; cursor: progress; }
-.app-toast { position: fixed; bottom: 24px; left: 50%; z-index: 300; max-width: min(560px, calc(100% - 32px)); padding: 12px 18px; border-radius: 12px; background: #0f172a; color: #fff; font-size: 14px; line-height: 1.45; box-shadow: 0 18px 36px -16px rgba(15, 23, 42, 0.65); transform: translateX(-50%); }
-@media (max-width: 720px) {
-  .settings-row { grid-template-columns: 56px minmax(0, 1fr); }
-  .settings-row > :nth-child(3) { grid-column: 1 / -1; }
-  .settings-search { width: 100%; }
-  .settings-footer { flex-wrap: wrap; padding: 12px 16px; }
-  .settings-status { flex-basis: 100%; }
-}
 </style>
 </head>
 <body>
@@ -2163,7 +1802,6 @@ body::before {
     <span class="tab-divider" aria-hidden="true"></span>
     <button type="button" class="tab-btn" data-tab="retirement" role="tab" aria-selected="false" aria-controls="tab-retirement">📈 Retirement Planner</button>
   </nav>
-  <button type="button" class="settings-open-btn" id="settings-open" aria-label="Portfolio settings" title="Portfolio settings">⚙️</button>
 </header>
 
 <main class="app-main">
@@ -2846,48 +2484,21 @@ body::before {
 
 </main>
 
-<dialog id="vault-dialog" class="proj-dialog vault-dialog" aria-labelledby="vault-title">
-  <form id="vault-form" class="modal vault-modal" novalidate>
-    <div class="vault-head">
-      <span class="vault-badge" aria-hidden="true">🔒</span>
-      <div>
-        <h2 class="modal-title" id="vault-title">Unlock your portfolio</h2>
-        <p class="vault-sub" id="vault-sub"></p>
+<dialog id="folio-confirm" class="proj-dialog folio-confirm-dialog" aria-labelledby="folio-confirm-title">
+  <form method="dialog" class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="folio-confirm-title"></h2>
+      <button type="submit" value="no" class="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="folio-confirm-message" id="folio-confirm-message"></p>
+      <div class="folio-confirm-actions">
+        <button type="submit" value="no" class="folio-edit-btn" autofocus>Cancel</button>
+        <button type="submit" value="yes" class="folio-edit-btn is-danger" id="folio-confirm-yes"></button>
       </div>
     </div>
-    <div class="vault-unlock" id="vault-unlock">
-      <label class="vault-field" id="vault-passphrase-field">Passphrase
-        <input class="vault-input" id="vault-passphrase" type="password" autocomplete="current-password" spellcheck="false">
-      </label>
-      <label class="vault-check"><input type="checkbox" id="vault-remember"> Remember on this device</label>
-      <button type="submit" class="vault-primary" id="vault-unlock-btn">Unlock</button>
-    </div>
-    <p class="vault-error" id="vault-error" role="alert" hidden></p>
-    <div class="vault-actions">
-      <button type="button" class="vault-link" id="vault-open-file">Open a file&hellip;</button>
-      <button type="button" class="vault-link" id="vault-start-fresh">Start fresh</button>
-    </div>
-    <p class="vault-note">Decrypted only inside this browser &mdash; your passphrase is never stored or sent anywhere.</p>
-    <input type="file" id="vault-file-input" accept=".json,application/json" hidden>
   </form>
 </dialog>
-
-<dialog id="settings-dialog" class="proj-dialog settings-dialog" aria-labelledby="settings-title">
-  <form id="settings-form" class="modal" novalidate>
-    <div class="modal-header">
-      <h2 class="modal-title" id="settings-title">⚙️ Portfolio settings</h2>
-      <button type="button" class="modal-close" data-settings-close aria-label="Close">&times;</button>
-    </div>
-    <div class="modal-body settings-body" id="settings-body"></div>
-    <div class="settings-footer">
-      <p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>
-      <button type="button" class="settings-btn" data-settings-close>Cancel</button>
-      <button type="submit" class="settings-btn is-primary" id="settings-save">🔒 Save &amp; encrypt</button>
-    </div>
-  </form>
-</dialog>
-
-<div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
 <!-- ==================== Tab switching ==================== -->
 <script>
@@ -4958,7 +4569,7 @@ function mountGoals(root, portfolio, goals) {
     '<div class="container goal-tabs-head"><div class="fam-tablist" role="tablist" aria-label="' + escapeHtml(childName) + ' goals">' + tabsHtml + "</div></div>" +
     '<div class="fam-tabpanels">' + panelsHtml + "</div>" +
     "</div>" +
-    '<div class="container"><div class="footer">Targets are set in \u2699\ufe0f Settings &middot; parsed in your browser.</div></div>';
+    '<div class="container"><div class="footer">Targets are set in portfolio-import.js &middot; parsed in your browser.</div></div>';
   root.style.display = "";
 
   goalViews.forEach((view, index) => {
@@ -4985,7 +4596,7 @@ function renderGoalEmptyDash(goal) {
     '<div class="panel"><div class="goal-empty-dash">' +
     '<span class="goal-empty-icon">' + escapeHtml(goal.icon || "🎯") + "</span>" +
     "<span>No holdings assigned to this goal yet</span>" +
-    '<span class="goal-empty-sub">Assign folios to this goal in \u2699\ufe0f Settings</span>' +
+    '<span class="goal-empty-sub">Assign folios to this goal in portfolio-import.js</span>' +
     "</div></div>" +
     "</div>"
   );
@@ -5040,7 +4651,7 @@ function personForScheme(scheme) {
   return { id: "owner:" + (owner.toLowerCase() || "unassigned"), label: owner || "Unassigned", icon: "👤" };
 }
 
-// ---- Folio Details explorer: read-only view of the exact CAS holdings used by every dashboard ----
+// ---- Folio Details explorer: the exact CAS holdings used by every dashboard; folio assignments are edited here ----
 const folioExplorer = { records: [], coded: [], view: "Small", query: "", profile: "all" };
 
 function codedFolioEntry(entry, usedFor, codedIn) {
@@ -5079,12 +4690,15 @@ function buildFolioExplorerRecords(portfolio) {
         purpose: goalName,
         usedFor: goalName === "Portfolio" ? holder : goalName,
         isCoded: codedFolioKeys.has(scheme.folioKey) || codedFolioKeys.has(normalizeFolio(scheme.folio)),
+        personId: person.id,
+        casPersonId: (familyPeople[personIndexForOwner(scheme.owner)] || {}).id,
         invested, current, gain, pct,
       };
       record.searchText = folioExplorerSearchText(record);
       return record;
     })
-    .sort((a, b) => b.current - a.current);
+    .sort((a, b) => b.current - a.current)
+    .map((record, rowId) => Object.assign(record, { rowId }));
 }
 
 function folioExplorerSearchText(row) {
@@ -5145,7 +4759,7 @@ function folioExplorerSectionHeader(title, meta, note) {
     '<span class="folio-section-meta">' + meta + '</span></div>';
 }
 
-function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false) {
+function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, canAssign = false) {
   if (!rows.length) {
     const empty = '<div class="folio-empty">' + (emptyMessage || 'No ' + name + ' folio matches your search.') + '</div>';
     return note ? '<section class="folio-section">' + folioExplorerSectionHeader(name + ' · Folio Breakdown', '0 folios', note) + empty + '</section>' : empty;
@@ -5158,7 +4772,7 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false) {
   for (const row of rows) {
     const key = row.groupKey || row.fullName.toLowerCase();
     let item = funds.get(key);
-    if (!item) { item = { rows: [], title: row.fullName }; funds.set(key,item); }
+    if (!item) { item = { rows: [], title: row.fullName, key }; funds.set(key,item); }
     item.rows.push(row);
     if (row.fullName.length > item.title.length) item.title = row.fullName;
   }
@@ -5170,6 +4784,7 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false) {
     '<div class="folio-kpi"><span class="folio-kpi-label">Return</span><strong class="folio-kpi-value ' + (positive ? 'pos' : 'neg') + '">' + folioExplorerPct(invested ? gain/invested*100 : null) + '</strong></div>' +
     '</div>';
   const longest = Math.max(1, ...groups.map((fund) => Math.max(folioExplorerSum(fund.rows,"invested"), folioExplorerSum(fund.rows,"current"))));
+  const assignChoices = canAssign ? folioAssignChoices() : null;
   const cards = groups.map((fund) => {
     const sumInvested = folioExplorerSum(fund.rows,"invested");
     const sumCurrent = folioExplorerSum(fund.rows,"current");
@@ -5186,19 +4801,26 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false) {
       const schemeNote = row.fullName !== fund.title ? '<div class="folio-scheme-note">' + escapeHtml(row.fullName) + '</div>' : '';
       const holderNote = row.casHolder && !row.casHolder.toLowerCase().startsWith(row.holder.toLowerCase())
         ? '<div class="folio-holder-note">CAS Holder: ' + escapeHtml(row.casHolder) + '</div>' : '';
-      return '<tr>' +
+      const holderCell = assignChoices
+        ? folioAssignSelectHtml('person', assignChoices.people, assignChoices.personIds.includes(row.personId) ? row.personId : assignChoices.personIds[0], 'Holder')
+        : '<div class="folio-person">' + folioHolderBadge(row.holder) + escapeHtml(row.holder) + '</div>';
+      const usedForCell = assignChoices
+        ? folioAssignSelectHtml('bucket', assignChoices.targets, 'portfolio', 'Used for')
+        : '<div>' + folioUseTag(row.usedFor) + '</div>';
+      return '<tr data-row-id="' + row.rowId + '">' +
         '<td class="folio-num" data-label="Folio">' + (row.folio ? folioTipAnchorHtml(row.folio, row.isin) : 'Not available') + schemeNote + '</td>' +
-        '<td data-label="Holder"><div class="folio-person">' + folioHolderBadge(row.holder) + escapeHtml(row.holder) + '</div>' + holderNote + '</td>' +
-        '<td data-label="Used for"><div>' + folioUseTag(row.usedFor) + '</div></td>' +
+        '<td data-label="Holder">' + holderCell + holderNote + '</td>' +
+        '<td data-label="Used for">' + usedForCell + '</td>' +
         '<td class="folio-money folio-figure" data-label="Invested">' + folioExplorerMoney(row.invested) + '</td>' +
         '<td class="folio-figure" data-label="Gain">' + folioExplorerGain(row.invested, row.current) + '</td>' +
         '<td class="folio-money strong folio-figure" data-label="Value now">' + folioExplorerMoney(row.current) + '</td>' +
+        folioRowActionsHtml(row, Boolean(assignChoices)) +
         '</tr>';
     }).join('');
-    return '<details class="folio-fund-card"' + (isOpen || groups.length === 1 ? ' open' : '') + '>' + fundHeader +
+    return '<details class="folio-fund-card" data-fund="' + escapeHtml(fund.key) + '"' + (isOpen || groups.length === 1 ? ' open' : '') + '>' + fundHeader +
       '<div class="folio-full-name">' + escapeHtml(fund.title) + '</div>' +
-      '<table class="folio-table"><colgroup><col style="width:17%"><col style="width:16%"><col style="width:22%"><col style="width:14%"><col style="width:18%"><col style="width:13%"></colgroup>' +
-      '<thead><tr><th>Folio</th><th>Holder</th><th>Used for</th><th class="folio-figure">Invested</th><th class="folio-figure">Gain</th><th class="folio-figure">Value now</th></tr></thead><tbody>' + trs + '</tbody></table></details>';
+      '<table class="folio-table"><colgroup><col style="width:16%"><col style="width:15%"><col style="width:21%"><col style="width:12%"><col style="width:15%"><col style="width:12%"><col style="width:9%"></colgroup>' +
+      '<thead><tr><th>Folio</th><th>Holder</th><th>Used for</th><th class="folio-figure">Invested</th><th class="folio-figure">Gain</th><th class="folio-figure">Value now</th><th class="folio-actions" aria-label="Actions"></th></tr></thead><tbody>' + trs + '</tbody></table></details>';
   }).join('');
   return '<section class="folio-section">' + folioExplorerSectionHeader(name + ' · Folio Breakdown', groups.length + ' funds · ' + rows.length + ' folios', note) +
     kpis + cards + '</section>';
@@ -5207,30 +4829,32 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false) {
 function folioRemovedSection(coded, hasQuery, scope) {
   const removed = coded.filter((entry) => !entry.inCas);
   const kpis = '<div class="folio-kpi-grid">' +
-    '<div class="folio-kpi"><span class="folio-kpi-label">In \u2699\ufe0f Settings</span><strong class="folio-kpi-value">' + coded.length + '</strong></div>' +
+    '<div class="folio-kpi"><span class="folio-kpi-label">In portfolio-import.js</span><strong class="folio-kpi-value">' + coded.length + '</strong></div>' +
     '<div class="folio-kpi"><span class="folio-kpi-label">Found in CAS</span><strong class="folio-kpi-value">' + (coded.length - removed.length) + '</strong></div>' +
     '<div class="folio-kpi"><span class="folio-kpi-label">Not in CAS</span><strong class="folio-kpi-value ' + (removed.length ? 'neg' : 'pos') + '">' + removed.length + '</strong></div>' +
     '</div>';
   let body;
   if (removed.length) {
-    const trs = removed.map((entry) => '<tr>' +
+    const trs = removed.map((entry) => '<tr data-coded-key="' + escapeHtml(entry.folioKey) + '">' +
       '<td class="folio-num" data-label="Folio Number">' + folioTipAnchorHtml(entry.folio, entry.isin) + '</td>' +
       '<td data-label="Used For"><div class="folio-purpose">' + escapeHtml(entry.usedFor) + '</div></td>' +
       '<td data-label="Coded In"><div class="folio-person">' + escapeHtml(entry.codedIn) + '</div></td>' +
       '<td class="folio-profit neg" data-label="Status">Not in CAS</td>' +
+      '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action is-danger" data-folio-action="delete-coded" title="Delete" aria-label="Delete folio ' + escapeHtml(entry.folio) + '">🗑️</button></td>' +
       '</tr>').join('');
-    body = '<article class="folio-fund-card"><table class="folio-table"><colgroup><col style="width:18%"><col style="width:27%"><col style="width:37%"><col style="width:18%"></colgroup>' +
-      '<thead><tr><th>Folio Number</th><th>Used For</th><th>Coded In</th><th>Status</th></tr></thead><tbody>' + trs + '</tbody></table></article>';
+    body = '<article class="folio-fund-card"><table class="folio-table"><colgroup><col style="width:17%"><col style="width:26%"><col style="width:35%"><col style="width:14%"><col style="width:8%"></colgroup>' +
+      '<thead><tr><th>Folio Number</th><th>Used For</th><th>Coded In</th><th>Status</th><th class="folio-actions" aria-label="Actions"></th></tr></thead><tbody>' + trs + '</tbody></table></article>';
   } else if (hasQuery) {
     body = '<div class="folio-empty">No folio to be removed matches your search.</div>';
   } else if (coded.length) {
-    body = '<div class="folio-empty">Every folio' + scope + ' in \u2699\ufe0f Settings has a holding in your uploaded CAS.</div>';
+    body = '<div class="folio-empty">Every folio' + scope + ' in portfolio-import.js has a holding in your uploaded CAS.</div>';
   } else {
-    body = '<div class="folio-empty">No folios are set' + scope + ' in \u2699\ufe0f Settings yet.</div>';
+    body = '<div class="folio-empty">No folios are set' + scope + ' in portfolio-import.js yet.</div>';
   }
   return '<section class="folio-section">' +
-    folioExplorerSectionHeader('Need to be Removed · Not in CAS', removed.length + ' coded folio' + (removed.length === 1 ? '' : 's'),
-      'In \u2699\ufe0f Settings but with no holding in the uploaded CAS \u2014 redeemed, or from a CAS that wasn\u2019t uploaded.') +
+    folioExplorerSectionHeader('Need to be Removed · Not in CAS', removed.length + ' coded folio' + (removed.length === 1 ? '' : 's') +
+      (removed.length ? '<button type="button" class="folio-edit-btn folio-delete-all" data-folio-action="delete-all-coded">🗑️ Delete all</button>' : ''),
+      'In portfolio-import.js but with no holding in the uploaded CAS \u2014 redeemed, or from a CAS that wasn\u2019t uploaded.') +
     kpis + body + '</section>';
 }
 
@@ -5278,8 +4902,8 @@ function refreshFolioExplorer() {
   if (isCheckView) {
     countText = untracked.length + ' not tracked · ' + removedCount + ' need to be removed';
     results.innerHTML = '<div class="folio-check-block">' + folioExplorerSection(untracked, 'Not Tracked',
-      'Holdings in your uploaded CAS (all fund categories) whose folio isn\u2019t in \u2699\ufe0f Settings \u203a Folios yet.',
-      query ? 'No untracked folio matches your search.' : 'Every holding in your CAS is in \u2699\ufe0f Settings.', true) + '</div>' +
+      'Holdings in your uploaded CAS (all fund categories) whose folio isn\u2019t in portfolio-import.js \u2014 pick the person and target, then \u2713 Assign.',
+      query ? 'No untracked folio matches your search.' : 'Every holding in your CAS is in portfolio-import.js.', true, true) + '</div>' +
       folioRemovedSection(coded, Boolean(query), '');
   } else {
     // Search is global: matched folios from BOTH Small and Mid cap remain findable.
@@ -5313,8 +4937,9 @@ function mountFolioExplorer(portfolio) {
     '<button type="button" class="folio-profile-card" role="tab" aria-selected="false" data-profile="' + escapeHtml(profile.value) + '">' +
     '<span aria-hidden="true">' + escapeHtml(profile.icon) + '</span><span>' + escapeHtml(profile.label) + '</span><span class="folio-profile-count">0</span></button>').join('');
   root.innerHTML = '<div class="folio-page-header"><div><h1 class="folio-page-title">Folio Details</h1>' +
-    '<p class="folio-page-lead">Every folio, who holds it and what it is used for. Select a fund to see its folios.</p></div>' +
+    '<p class="folio-page-lead">Every folio, who holds it and what it is used for. Select a fund to see its folios — 🗑️ removes a folio, then assign it again under “not tracked”.</p></div>' +
     '<span class="folio-count" id="folio-explorer-count"></span></div>' +
+    folioEditBarHtml() +
     '<div class="folio-filters"><div class="folio-tools"><div class="folio-search-wrap">' +
     '<svg class="folio-search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' +
     '<input id="folio-explorer-search" type="search" class="folio-search" autocomplete="off" aria-label="Search all folio details" placeholder="Search folio, fund, profile, invested amount, returns…">' +
@@ -5323,7 +4948,7 @@ function mountFolioExplorer(portfolio) {
     '<button type="button" class="folio-cap-tab" role="tab" data-view="Small" aria-selected="true">Small Cap <em>0</em></button>' +
     '<button type="button" class="folio-cap-tab" role="tab" data-view="Mid" aria-selected="false">Mid Cap <em>0</em></button></div></div>' +
     '<div class="folio-profile-cards" role="tablist" aria-label="Profile">' + profileTabs +
-    '<button type="button" class="folio-check-card" role="tab" aria-selected="false" title="Not tracked: in your CAS, not in Settings · To remove: in Settings, not in your CAS">' +
+    '<button type="button" class="folio-check-card" role="tab" aria-selected="false" title="Not tracked: in your CAS, not in portfolio-import.js · To remove: in portfolio-import.js, not in your CAS">' +
     '<span><span data-check="untracked">0</span> not tracked · <span data-check="removed">0</span> to remove</span></button></div></div>' +
     '<div id="folio-explorer-results" aria-live="polite"></div>';
   root.querySelectorAll('.folio-profile-card').forEach((tab) => tab.addEventListener('click', () => {
@@ -5352,8 +4977,164 @@ function mountFolioExplorer(portfolio) {
     refreshFolioExplorer();
   }));
   refreshFolioExplorer();
+  showFolioEditStatus('', false);
   root.style.display = '';
 }
+
+function folioRowActionsHtml(row, canAssign) {
+  const folioLabel = escapeHtml(row.folio || row.folioKey);
+  if (canAssign) {
+    return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action is-save" data-folio-action="assign" title="Assign" aria-label="Assign folio ' + folioLabel + '">✓ Assign</button></td>';
+  }
+  if (!row.isCoded) {
+    return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-untracked-chip" data-folio-action="show-untracked" title="Assign it under not tracked">Not tracked</button></td>';
+  }
+  return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action is-danger" data-folio-action="delete" title="Remove" aria-label="Remove folio ' + folioLabel + '">🗑️</button></td>';
+}
+
+function folioEditBarHtml() {
+  return '<div class="folio-edit-bar" id="folio-edit-bar" hidden>' +
+    '<span class="folio-edit-status" id="folio-edit-status" role="status"></span>' +
+    '<button type="button" class="folio-edit-btn is-primary" data-folio-action="download">⬇ Download ' + escapeHtml(window.PortfolioSettings.fileName) + '</button>' +
+    '<button type="button" class="folio-edit-btn" data-folio-action="discard">Discard changes</button>' +
+    '</div>';
+}
+
+function showFolioEditStatus(message, isError) {
+  const bar = document.getElementById('folio-edit-bar');
+  if (!bar) return;
+  const hasEdits = window.PortfolioSettings.hasEdits();
+  bar.hidden = !hasEdits && !message;
+  bar.classList.toggle('is-error', Boolean(isError));
+  bar.querySelector('#folio-edit-status').textContent = message || 'Your folio changes are saved in this browser. Download ' +
+    window.PortfolioSettings.fileName + ' and replace the file next to index.html (and on GitHub) to keep them everywhere.';
+  bar.querySelectorAll('.folio-edit-btn').forEach((button) => { button.hidden = !hasEdits; });
+}
+
+function folioAssignSelectHtml(field, options, selectedValue, label) {
+  return '<select class="folio-edit-select" data-folio-field="' + field + '" aria-label="' + escapeHtml(label) + '">' +
+    options.map((option) => '<option value="' + escapeHtml(option.value) + '"' + (option.value === selectedValue ? ' selected' : '') + '>' + escapeHtml(option.label) + '</option>').join('') +
+    '</select>';
+}
+
+function folioAssignChoices() {
+  const settings = window.PortfolioSettings.current();
+  return {
+    personIds: settings.people.map((person) => person.id),
+    people: settings.people.map((person) => ({ value: person.id, label: person.icon + ' ' + person.label })),
+    targets: [{ value: 'portfolio', label: '💼 Portfolio' }]
+      .concat(settings.goals.map((goal) => ({ value: goal.id, label: settings.child.icon + ' ' + settings.child.name + ' · ' + goal.icon + ' ' + goal.label })))
+      .concat(settings.purposes.map((purpose) => ({ value: purpose.id, label: purpose.icon + ' ' + purpose.label }))),
+  };
+}
+
+function assignedFolioSettings(row, record) {
+  const settings = window.PortfolioSettings.current();
+  const person = row.querySelector('[data-folio-field="person"]').value;
+  const existing = settings.folios.find((folio) => configFolioKey(folio.key) === record.folioKey);
+  const updated = {
+    key: existing ? existing.key : window.PortfolioSettings.normalizeFolioKey(record.folio + (record.isin ? '_' + record.isin : '')),
+    person,
+    bucket: row.querySelector('[data-folio-field="bucket"]').value,
+    forceOwner: person !== record.casPersonId,
+    fund: record.fullName,
+  };
+  return existing ? settings.folios.map((folio) => (folio === existing ? updated : folio)) : settings.folios.concat(updated);
+}
+
+function foliosWithout(matchKeys) {
+  return window.PortfolioSettings.current().folios.filter((folio) => !matchKeys.has(configFolioKey(folio.key)));
+}
+
+function recordMatchKey(record) {
+  const hasOwnEntry = window.PortfolioSettings.current().folios.some((folio) => configFolioKey(folio.key) === record.folioKey);
+  return hasOwnEntry ? record.folioKey : normalizeFolio(record.folio);
+}
+
+function rerenderFolioExplorerKeepingView(changeSettings) {
+  const root = document.getElementById('folio-details-dashboard');
+  const openFunds = new Set(Array.from(root.querySelectorAll('.folio-fund-card[open][data-fund]'), (card) => card.dataset.fund));
+  const viewState = { view: folioExplorer.view, query: folioExplorer.query, profile: folioExplorer.profile };
+  const scrollTop = document.scrollingElement.scrollTop;
+  try {
+    changeSettings();
+  } catch (error) {
+    showFolioEditStatus((error && error.message) || String(error), true);
+    return;
+  }
+  Object.assign(folioExplorer, viewState);
+  root.querySelector('#folio-explorer-search').value = viewState.query;
+  refreshFolioExplorer();
+  root.querySelectorAll('.folio-fund-card[data-fund]').forEach((card) => {
+    card.open = card.open || openFunds.has(card.dataset.fund);
+  });
+  document.scrollingElement.scrollTop = scrollTop;
+}
+
+function confirmFolioDeletion(title, message, confirmLabel) {
+  const dialog = document.getElementById('folio-confirm');
+  dialog.querySelector('#folio-confirm-title').textContent = title;
+  dialog.querySelector('#folio-confirm-message').textContent = message;
+  dialog.querySelector('#folio-confirm-yes').textContent = confirmLabel;
+  dialog.returnValue = '';
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
+  });
+}
+
+async function handleFolioAction(event) {
+  const button = event.target.closest('[data-folio-action]');
+  if (!button) return;
+  const action = button.dataset.folioAction;
+  const row = button.closest('tr');
+  const record = row && row.dataset.rowId !== undefined ? folioExplorer.records[Number(row.dataset.rowId)] : null;
+  const fileName = window.PortfolioSettings.fileName;
+  const saveFoliosTask = (folios) => () => window.PortfolioSettings.saveFolios(folios);
+  if (action === 'assign' && record) {
+    rerenderFolioExplorerKeepingView(saveFoliosTask(assignedFolioSettings(row, record)));
+  } else if (action === 'show-untracked') {
+    folioExplorer.view = 'Check';
+    refreshFolioExplorer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (action === 'delete' && record) {
+    const isConfirmed = await confirmFolioDeletion('Remove this folio?',
+      'Folio ' + record.folio + ' · ' + shortFundName(record.fullName) + ' will be removed from ' + fileName +
+      ' and move to “not tracked”, where you can assign it again.', '🗑️ Remove');
+    if (isConfirmed) {
+      rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(new Set([recordMatchKey(record)]))));
+    }
+  } else if (action === 'delete-coded' && row) {
+    const codedKey = row.dataset.codedKey;
+    const codedEntry = folioExplorer.coded.find((entry) => entry.folioKey === codedKey);
+    const isConfirmed = await confirmFolioDeletion('Delete this folio?',
+      'Folio ' + (codedEntry ? codedEntry.folio + ' · ' + codedEntry.usedFor : codedKey) + ' isn\u2019t in your uploaded CAS. It will be deleted from ' + fileName + '.',
+      '🗑️ Delete');
+    if (isConfirmed) {
+      rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(new Set([codedKey]))));
+    }
+  } else if (action === 'delete-all-coded') {
+    const codedKeys = new Set(Array.from(button.closest('.folio-section').querySelectorAll('tr[data-coded-key]'), (codedRow) => codedRow.dataset.codedKey));
+    const folioCount = codedKeys.size + ' folio' + (codedKeys.size === 1 ? '' : 's');
+    const isConfirmed = await confirmFolioDeletion('Delete ' + folioCount + '?',
+      'These ' + folioCount + ' aren\u2019t in your uploaded CAS. They will be deleted from ' + fileName + '.', '🗑️ Delete all');
+    if (isConfirmed) {
+      rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(codedKeys)));
+    }
+  } else if (action === 'discard') {
+    rerenderFolioExplorerKeepingView(() => window.PortfolioSettings.discardEdits());
+  } else if (action === 'download') {
+    window.PortfolioSettings.download();
+    showFolioEditStatus('Downloaded ' + window.PortfolioSettings.fileName + ' — replace the one next to index.html (and on GitHub) with it.', false);
+  }
+}
+
+document.getElementById('folio-details-dashboard').addEventListener('click', handleFolioAction);
+document.getElementById('folio-confirm').addEventListener('click', (event) => {
+  if (event.target === event.currentTarget) {
+    event.currentTarget.close('no');
+  }
+});
 
 function groupSchemesByFund(schemes) {
   const groups = {};
@@ -5425,7 +5206,7 @@ function rebuildConfigLookups() {
     }
   }
 
-  const settingsPath = "\u2699\ufe0f Settings \u203a Folios \u203a ";
+  const settingsPath = "portfolio-import.js \u203a folios \u203a ";
   codedFolioEntries = [
     ...Object.entries(portfolioConfig.folios || {}).flatMap(([personId, folios]) => {
       const person = familyPeople.find((member) => member.id === personId);
@@ -5838,7 +5619,7 @@ function mountFamily(root, portfolio) {
   root.innerHTML =
     (overviewSlot ? "" : overviewHtml) +
     '<div class="fam-cards">' + cardsHtml + "</div>" +
-    '<div class="footer">People &amp; purposes are set in \u2699\ufe0f Settings &middot; parsed in your browser.</div>';
+    '<div class="footer">People &amp; purposes are set in portfolio-import.js &middot; parsed in your browser.</div>';
   root.style.display = "";
   root.querySelectorAll("[data-goto-tab]").forEach((card) => {
     card.addEventListener("click", () => {
@@ -6157,7 +5938,6 @@ async function parseFiles(files, password) {
 }
 
 let lastParsedStatements = null;
-let lastRenderedPortfolio = null;
 
 async function renderDashboards(files, password) {
   const statements = await parseFiles(files, password);
@@ -6170,7 +5950,6 @@ function renderParsedStatements(statements) {
   if (!portfolio.schemes.length) {
     throw new Error("No holdings found. Upload DETAILED CAS PDFs from CAMS or KFintech.");
   }
-  lastRenderedPortfolio = portfolio;
   // Liquid funds were already excluded by scheme NAME inside buildPortfolio.
   // All dashboard totals and allocations now use the same filtered portfolio.
   const mainSchemes = portfolio.schemes.filter((scheme) => !isEducationScheme(scheme));
@@ -6251,7 +6030,6 @@ async function restoreSavedCas() {
   if (!savedCasHandles.length) {
     return;
   }
-  await window.PortfolioVault.unlocked;
   const files = await reopenSavedCas(false);
   if (!files || window.__groupUploaded || casInput.files.length) {
     return;
@@ -6268,441 +6046,6 @@ async function restoreSavedCas() {
   }
 }
 
-const settingsDialog = document.getElementById("settings-dialog");
-const settingsForm = document.getElementById("settings-form");
-const settingsBody = document.getElementById("settings-body");
-const settingsStatus = document.getElementById("settings-status");
-const settingsSaveButton = document.getElementById("settings-save");
-const appToast = document.getElementById("app-toast");
-const RETIREMENT_CORPUS_OPTIONS = Array.from(document.getElementById("initialCorpus").options, (option) => ({ value: Number(option.value), label: option.textContent }));
-let isSettingsSetup = false;
-let appToastTimer = 0;
-
-function showAppToast(message) {
-  appToast.textContent = message;
-  appToast.hidden = false;
-  clearTimeout(appToastTimer);
-  appToastTimer = setTimeout(() => { appToast.hidden = true; }, 7000);
-}
-
-function showSettingsStatus(message, isError) {
-  settingsStatus.textContent = message;
-  settingsStatus.classList.toggle("is-error", Boolean(isError));
-}
-
-function settingsField(label, controlHtml, hint) {
-  return '<label class="settings-field"><span>' + escapeHtml(label) + "</span>" + controlHtml +
-    (hint ? '<small class="settings-hint">' + escapeHtml(hint) + "</small>" : "") + "</label>";
-}
-
-function settingsTextInput(field, value, attributes) {
-  return '<input class="settings-input" type="text" data-field="' + field + '" value="' + escapeHtml(value || "") + '"' + (attributes || "") + ">";
-}
-
-function settingsNumberInput(field, value, min, max, step, ariaLabel) {
-  return '<input class="settings-input" type="number" data-field="' + field + '" value="' + escapeHtml(String(value)) + '" min="' + min + '" max="' + max + '" step="' + step + '"' +
-    (ariaLabel ? ' aria-label="' + escapeHtml(ariaLabel) + '"' : "") + ">";
-}
-
-function settingsDateInput(field, value) {
-  return '<input class="settings-input" type="date" data-field="' + field + '" value="' + escapeHtml(value || "") + '">';
-}
-
-function settingsSelect(field, options, selectedValue, attributes) {
-  return '<select class="settings-input" data-field="' + field + '"' + (attributes || "") + ">" + options.map((option) =>
-    '<option value="' + escapeHtml(String(option.value)) + '"' + (String(option.value) === String(selectedValue) ? " selected" : "") + ">" + escapeHtml(option.label) + "</option>").join("") + "</select>";
-}
-
-function ageOptions(range) {
-  const options = [];
-  for (let age = range[0]; age <= range[1]; age += 1) {
-    options.push({ value: age, label: String(age) });
-  }
-  return options;
-}
-
-function settingsFamilyHtml(settings) {
-  const peopleRows = settings.people.map((person) =>
-    '<div class="settings-row" data-person="' + escapeHtml(person.id) + '">' +
-    settingsTextInput("icon", person.icon, ' maxlength="8" aria-label="Icon"') +
-    settingsTextInput("label", person.label, ' maxlength="40" aria-label="Name"') +
-    settingsTextInput("aliases", person.aliases.join(", "), ' aria-label="Other spellings in the CAS" placeholder="Other spellings in the CAS, comma separated"') +
-    "</div>").join("");
-  return '<section class="settings-section"><h3 class="settings-heading">\ud83d\udc6a Family</h3>' +
-    '<p class="settings-hint">People are matched from the CAS holder name \u2014 add other spellings of a name as aliases.</p>' + peopleRows +
-    '<div class="settings-grid">' +
-    settingsField("Your label in projections", settingsTextInput("me.label", settings.me.label, ' maxlength="40"')) +
-    settingsField("Your date of birth", settingsDateInput("me.dob", settings.me.dob)) +
-    settingsField("Child\u2019s name", settingsTextInput("child.name", settings.child.name, ' maxlength="40"')) +
-    settingsField("Child\u2019s icon", settingsTextInput("child.icon", settings.child.icon, ' maxlength="8"')) +
-    settingsField("Child\u2019s date of birth", settingsDateInput("child.dob", settings.child.dob)) +
-    "</div></section>";
-}
-
-function settingsTargetRowHtml(kind, target) {
-  return '<div class="settings-row" data-' + kind + '="' + escapeHtml(target.id) + '">' +
-    settingsTextInput("icon", target.icon, ' maxlength="8" aria-label="Icon"') +
-    settingsTextInput("label", target.label, ' maxlength="40" aria-label="Name"') +
-    settingsNumberInput("target", target.target, 0, 1e12, 1000, target.label + " target (\u20b9)") +
-    "</div>";
-}
-
-function settingsTargetsHtml(settings) {
-  return '<section class="settings-section"><h3 class="settings-heading">\ud83c\udfaf Targets (\u20b9)</h3>' +
-    '<div class="settings-grid">' +
-    settingsField("\ud83d\udcbc Portfolio target", settingsNumberInput("portfolioTarget", settings.portfolioTarget, 0, 1e12, 1000)) +
-    settingsField("Mid Cap share of each target (%)", settingsNumberInput("midCapTargetPercent", settings.midCapTargetPercent, 1, 99, 1)) +
-    "</div>" +
-    '<p class="settings-hint">Goals and purposes \u2014 icon, name and target amount.</p>' +
-    settings.goals.map((goal) => settingsTargetRowHtml("goal", goal)).join("") +
-    settings.purposes.map((purpose) => settingsTargetRowHtml("purpose", purpose)).join("") +
-    "</section>";
-}
-
-function settingsBucketOptions(settings) {
-  return [{ value: "portfolio", label: "\ud83d\udcbc Portfolio" }]
-    .concat(settings.goals.map((goal) => ({ value: goal.id, label: settings.child.icon + " " + settings.child.name + " \u00b7 " + goal.icon + " " + goal.label })))
-    .concat(settings.purposes.map((purpose) => ({ value: purpose.id, label: purpose.icon + " " + purpose.label })));
-}
-
-function casSchemesByMatchKey() {
-  const schemesByKey = new Map();
-  for (const scheme of lastRenderedPortfolio ? lastRenderedPortfolio.schemes : []) {
-    schemesByKey.set(scheme.folioKey, scheme);
-    if (!schemesByKey.has(normalizeFolio(scheme.folio))) {
-      schemesByKey.set(normalizeFolio(scheme.folio), scheme);
-    }
-  }
-  return schemesByKey;
-}
-
-function settingsFolioRowHtml(folio, settings, casSchemes) {
-  const scheme = folio.key ? casSchemes.get(configFolioKey(folio.key)) : undefined;
-  const fundName = scheme ? scheme.name : folio.fund;
-  const missingBadge = lastRenderedPortfolio && folio.key && !scheme ? '<span class="settings-badge">Not in CAS</span>' : "";
-  return '<tr data-folio-row data-fund="' + escapeHtml(fundName || "") + '">' +
-    "<td>" + settingsTextInput("key", folio.key, ' placeholder="folio_ISIN" spellcheck="false" aria-label="Folio"') + "</td>" +
-    '<td class="settings-fund">' + escapeHtml(fundName || "\u2014") + missingBadge + "</td>" +
-    "<td>" + settingsSelect("person", settings.people.map((person) => ({ value: person.id, label: person.icon + " " + person.label })), folio.person, ' aria-label="Person"') + "</td>" +
-    "<td>" + settingsSelect("bucket", settingsBucketOptions(settings), folio.bucket, ' aria-label="Used for"') + "</td>" +
-    '<td class="settings-center"><input type="checkbox" data-field="forceOwner"' + (folio.forceOwner ? " checked" : "") + ' aria-label="Owner lock"></td>' +
-    '<td class="settings-center"><button type="button" class="settings-remove" data-remove-folio aria-label="Delete this folio" title="Delete">\u2715</button></td>' +
-    "</tr>";
-}
-
-function untrackedCasFolios(settings, listedKeys) {
-  if (!lastRenderedPortfolio) {
-    return [];
-  }
-  const seenKeys = new Set();
-  return lastRenderedPortfolio.schemes
-    .filter((scheme) => {
-      const isListed = listedKeys.has(scheme.folioKey) || listedKeys.has(normalizeFolio(scheme.folio));
-      if (isListed || seenKeys.has(scheme.folioKey)) {
-        return false;
-      }
-      seenKeys.add(scheme.folioKey);
-      return true;
-    })
-    .map((scheme) => {
-      const person = personForScheme(scheme);
-      return {
-        key: window.PortfolioVault.normalizeFolioKey(String(scheme.folio || "") + (scheme.isin ? "_" + scheme.isin : "")),
-        person: settings.people.some((candidate) => candidate.id === person.id) ? person.id : settings.people[0].id,
-        bucket: "portfolio",
-        forceOwner: false,
-        fund: scheme.name,
-      };
-    });
-}
-
-function settingsFoliosHtml(settings) {
-  const casSchemes = casSchemesByMatchKey();
-  const listedKeys = new Set(settings.folios.map((folio) => configFolioKey(folio.key)));
-  const untrackedCount = untrackedCasFolios(settings, listedKeys).length;
-  return '<section class="settings-section">' +
-    '<div class="settings-heading-row"><h3 class="settings-heading">\ud83d\udcd1 Folios<span class="settings-count" id="settings-folio-count">' + settings.folios.length + "</span></h3>" +
-    '<input type="search" class="settings-input settings-search" id="settings-folio-search" placeholder="Search folio, fund, person, use\u2026" aria-label="Search folios">' +
-    '<button type="button" class="settings-btn" id="settings-add-folio">+ Add folio</button>' +
-    (untrackedCount ? '<button type="button" class="settings-btn" id="settings-add-untracked">+ Add ' + untrackedCount + " untracked from CAS</button>" : "") +
-    "</div>" +
-    '<p class="settings-hint">Folio as <code>folio_ISIN</code>, e.g. <code>12345678/90_INF000A01AB2</code> (ISIN optional). \ud83d\udd12 Owner lock keeps the person even when the CAS holder name differs.</p>' +
-    '<div class="settings-table-wrap"><table class="settings-table"><thead><tr><th>Folio</th><th>Fund</th><th>Person</th><th>Used for</th>' +
-    '<th class="settings-center" title="Owner lock">\ud83d\udd12</th><th aria-label="Delete"></th></tr></thead>' +
-    '<tbody id="settings-folio-rows">' + settings.folios.map((folio) => settingsFolioRowHtml(folio, settings, casSchemes)).join("") + "</tbody></table></div>" +
-    "</section>";
-}
-
-function settingsPlanHtml(settings) {
-  const projectionConfig = window.APP_CONFIG.projection;
-  const returnRates = projectionConfig.returnOptions.indexOf(settings.projection.annualReturn) === -1
-    ? projectionConfig.returnOptions.concat(settings.projection.annualReturn).sort((first, second) => first - second)
-    : projectionConfig.returnOptions;
-  return '<section class="settings-section"><h3 class="settings-heading">\ud83d\udcc8 Retirement &amp; projections</h3><div class="settings-grid">' +
-    settingsField("Plan base year", settingsNumberInput("retirement.baseYear", settings.retirement.baseYear, 2000, 2100, 1)) +
-    settingsField("Retire at age", settingsNumberInput("retirement.retirementAge", settings.retirement.retirementAge, 30, 80, 1)) +
-    settingsField("Monthly expense (\u20b9, base-year value)", settingsNumberInput("retirement.monthlyExpense", settings.retirement.monthlyExpense, 0, 1e9, 500)) +
-    settingsField("Retirement corpus", settingsSelect("retirement.initialCorpusLakhs", RETIREMENT_CORPUS_OPTIONS, settings.retirement.initialCorpusLakhs)) +
-    settingsField("Inflation (%)", settingsNumberInput("retirement.inflation", settings.retirement.inflation, 0, 30, 0.1)) +
-    settingsField("Return on corpus (%)", settingsNumberInput("retirement.growth", settings.retirement.growth, 0, 40, 0.1)) +
-    settingsField("Projection return (%)", settingsSelect("projection.annualReturn", returnRates.map((rate) => ({ value: rate, label: rate + "%" })), settings.projection.annualReturn)) +
-    settingsField("Your target age", settingsSelect("projection.portfolioAge", ageOptions(projectionConfig.portfolio.ageRange), settings.projection.portfolioAge)) +
-    projectionConfig.child.goals.map((goal) => settingsField(settings.child.name + "\u2019s age \u00b7 " + goal.label,
-      settingsSelect("projection.goalAges." + goal.id, ageOptions(goal.ageRange), settings.projection.goalAges[goal.id]))).join("") +
-    "</div></section>";
-}
-
-function settingsSecurityHtml(settings) {
-  const needsPassphrase = isSettingsSetup || !window.PortfolioVault.hasKey();
-  return '<section class="settings-section"><h3 class="settings-heading">\ud83d\udd10 Security</h3><div class="settings-grid">' +
-    settingsField("CAS PDF password (optional)", '<input class="settings-input" type="password" data-field="casPassword" value="' + escapeHtml(settings.casPassword) + '" autocomplete="off">',
-      "Pre-fills the upload form after you unlock.") +
-    settingsField(needsPassphrase ? "Passphrase" : "New passphrase", '<input class="settings-input" type="password" data-field="passphrase" autocomplete="new-password" spellcheck="false">',
-      needsPassphrase
-        ? "At least " + window.PortfolioVault.minPassphraseLength + " characters, e.g. 4\u20135 random words. It can\u2019t be recovered if you forget it."
-        : "Leave empty to keep your current passphrase.") +
-    settingsField("Confirm passphrase", '<input class="settings-input" type="password" data-field="passphraseConfirm" autocomplete="new-password" spellcheck="false">') +
-    "</div>" +
-    '<label class="settings-check"><input type="checkbox" data-field="remember"' + (window.PortfolioVault.isRemembered() ? " checked" : "") + "> Remember on this device \u2014 unlocks automatically in this browser</label>" +
-    "</section>";
-}
-
-function settingsDangerHtml() {
-  return '<section class="settings-section settings-danger"><h3 class="settings-heading">\ud83d\uddd1\ufe0f Delete all data</h3>' +
-    '<p class="settings-hint">Empties ' + escapeHtml(window.PortfolioVault.dataFileName) + " and forgets this device\u2019s saved unlock and CAS files. This can\u2019t be undone.</p>" +
-    '<div class="settings-danger-actions"><button type="button" class="settings-btn is-danger" id="settings-delete-start">Delete all data\u2026</button>' +
-    '<span id="settings-delete-confirm" hidden>Are you sure? <button type="button" class="settings-btn is-danger" id="settings-delete-confirm-btn">Yes, delete everything</button> ' +
-    '<button type="button" class="settings-btn" id="settings-delete-cancel">Keep my data</button></span></div>' +
-    "</section>";
-}
-
-function openSettings(options) {
-  isSettingsSetup = Boolean(options.setup);
-  const settings = window.PortfolioVault.current();
-  settingsBody.innerHTML =
-    (options.message ? '<p class="settings-banner">' + escapeHtml(options.message) + "</p>" : "") +
-    settingsFamilyHtml(settings) + settingsTargetsHtml(settings) + settingsFoliosHtml(settings) +
-    settingsPlanHtml(settings) + settingsSecurityHtml(settings) + (isSettingsSetup ? "" : settingsDangerHtml());
-  showSettingsStatus("", false);
-  if (!settingsDialog.open) {
-    settingsDialog.showModal();
-  }
-  settingsBody.scrollTop = 0;
-}
-
-function settingsFolioRows() {
-  return Array.from(settingsBody.querySelectorAll("[data-folio-row]"));
-}
-
-function updateSettingsFolioCount() {
-  settingsBody.querySelector("#settings-folio-count").textContent = settingsFolioRows().length;
-}
-
-function addSettingsFolioRows(folios, placeFirst) {
-  const settings = window.PortfolioVault.current();
-  const casSchemes = casSchemesByMatchKey();
-  settingsBody.querySelector("#settings-folio-rows")
-    .insertAdjacentHTML(placeFirst ? "afterbegin" : "beforeend", folios.map((folio) => settingsFolioRowHtml(folio, settings, casSchemes)).join(""));
-  updateSettingsFolioCount();
-}
-
-function filterSettingsFolioRows(query) {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  settingsFolioRows().forEach((row) => {
-    const rowText = [row.querySelector('[data-field="key"]').value, row.dataset.fund]
-      .concat(Array.from(row.querySelectorAll("select"), (select) => (select.selectedOptions[0] ? select.selectedOptions[0].textContent : "")))
-      .join(" ").toLowerCase();
-    row.hidden = !terms.every((term) => rowText.includes(term));
-  });
-}
-
-function untrackedFromSettingsForm() {
-  const listedKeys = new Set(settingsFolioRows().map((row) =>
-    configFolioKey(window.PortfolioVault.normalizeFolioKey(row.querySelector('[data-field="key"]').value))));
-  return untrackedCasFolios(window.PortfolioVault.current(), listedKeys);
-}
-
-function readSettingsForm() {
-  const invalidControls = [];
-  const control = (root, field) => root.querySelector('[data-field="' + field + '"]');
-  const readText = (root, field, isRequired) => {
-    const input = control(root, field);
-    const value = input.value.trim();
-    if (isRequired && !value) {
-      invalidControls.push(input);
-    }
-    return value;
-  };
-  const readNumber = (root, field) => {
-    const input = control(root, field);
-    const value = Number(input.value);
-    const isValid = input.value.trim() !== "" && Number.isFinite(value) && value >= Number(input.min) && value <= Number(input.max);
-    if (!isValid) {
-      invalidControls.push(input);
-    }
-    return value;
-  };
-  const readDate = (root, field) => {
-    const input = control(root, field);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.value)) {
-      invalidControls.push(input);
-    }
-    return input.value;
-  };
-  const rowsWith = (attribute) => Array.from(settingsBody.querySelectorAll("[data-" + attribute + "]"));
-  const readTargets = (attribute) => rowsWith(attribute).map((row) => ({
-    id: row.getAttribute("data-" + attribute),
-    icon: readText(row, "icon", false) || "\ud83c\udfaf",
-    label: readText(row, "label", true),
-    target: readNumber(row, "target"),
-  }));
-  const seenFolioKeys = new Set();
-  const folios = settingsFolioRows().map((row) => {
-    const input = control(row, "key");
-    const key = window.PortfolioVault.normalizeFolioKey(input.value);
-    const matchKey = configFolioKey(key);
-    if (!window.PortfolioVault.isValidFolioKey(key) || seenFolioKeys.has(matchKey)) {
-      invalidControls.push(input);
-    }
-    seenFolioKeys.add(matchKey);
-    return { key, person: control(row, "person").value, bucket: control(row, "bucket").value, forceOwner: control(row, "forceOwner").checked, fund: row.dataset.fund || "" };
-  });
-  const settings = {
-    version: 1,
-    casPassword: control(settingsBody, "casPassword").value,
-    me: { label: readText(settingsBody, "me.label", true), dob: readDate(settingsBody, "me.dob") },
-    child: { name: readText(settingsBody, "child.name", true), icon: readText(settingsBody, "child.icon", false) || "\ud83d\udc66", dob: readDate(settingsBody, "child.dob") },
-    people: rowsWith("person").map((row) => ({
-      id: row.getAttribute("data-person"),
-      icon: readText(row, "icon", false) || "\ud83e\uddd1",
-      label: readText(row, "label", true),
-      aliases: readText(row, "aliases", false).split(",").map((alias) => alias.trim()).filter(Boolean),
-    })),
-    goals: readTargets("goal"),
-    purposes: readTargets("purpose"),
-    portfolioTarget: readNumber(settingsBody, "portfolioTarget"),
-    midCapTargetPercent: readNumber(settingsBody, "midCapTargetPercent"),
-    retirement: {
-      baseYear: readNumber(settingsBody, "retirement.baseYear"),
-      retirementAge: readNumber(settingsBody, "retirement.retirementAge"),
-      monthlyExpense: readNumber(settingsBody, "retirement.monthlyExpense"),
-      initialCorpusLakhs: Number(control(settingsBody, "retirement.initialCorpusLakhs").value),
-      inflation: readNumber(settingsBody, "retirement.inflation"),
-      growth: readNumber(settingsBody, "retirement.growth"),
-    },
-    projection: {
-      annualReturn: Number(control(settingsBody, "projection.annualReturn").value),
-      portfolioAge: Number(control(settingsBody, "projection.portfolioAge").value),
-      goalAges: Object.fromEntries(window.APP_CONFIG.projection.child.goals.map((goal) => [goal.id, Number(control(settingsBody, "projection.goalAges." + goal.id).value)])),
-    },
-    folios,
-  };
-  const passphraseInput = control(settingsBody, "passphrase");
-  const confirmInput = control(settingsBody, "passphraseConfirm");
-  const needsPassphrase = isSettingsSetup || !window.PortfolioVault.hasKey();
-  let passphraseProblem = "";
-  if ((needsPassphrase || passphraseInput.value) && passphraseInput.value.length < window.PortfolioVault.minPassphraseLength) {
-    passphraseProblem = "Use a passphrase of at least " + window.PortfolioVault.minPassphraseLength + " characters.";
-    invalidControls.push(passphraseInput);
-  } else if (passphraseInput.value !== confirmInput.value) {
-    passphraseProblem = "The two passphrases don\u2019t match.";
-    invalidControls.push(confirmInput);
-  }
-  return { settings, passphrase: passphraseInput.value, remember: control(settingsBody, "remember").checked, invalidControls, passphraseProblem };
-}
-
-async function deleteAllPortfolioData(button) {
-  button.disabled = true;
-  showSettingsStatus("Deleting\u2026", false);
-  try {
-    const outcome = await window.PortfolioVault.deleteAll();
-    await forgetSavedCas();
-    const fileName = window.PortfolioVault.dataFileName;
-    showSettingsStatus("All data deleted" +
-      (outcome === "downloaded" ? " \u2014 replace your " + fileName + " with the downloaded empty file" : "") +
-      (window.PortfolioVault.isServed() ? ". Also delete " + fileName + " from your GitHub repo" : "") + ". Reloading\u2026", false);
-    setTimeout(() => location.reload(), 3500);
-  } catch (error) {
-    button.disabled = false;
-    showSettingsStatus(error && error.name === "AbortError" ? "Nothing was deleted." : "Couldn\u2019t delete: " + ((error && error.message) || String(error)), true);
-  }
-}
-
-settingsBody.addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (!button) {
-    return;
-  }
-  if (button.hasAttribute("data-remove-folio")) {
-    button.closest("[data-folio-row]").remove();
-    updateSettingsFolioCount();
-  } else if (button.id === "settings-add-folio") {
-    addSettingsFolioRows([{ key: "", person: window.PortfolioVault.current().people[0].id, bucket: "portfolio", forceOwner: false, fund: "" }], true);
-    settingsBody.querySelector('[data-folio-row] [data-field="key"]').focus();
-  } else if (button.id === "settings-add-untracked") {
-    addSettingsFolioRows(untrackedFromSettingsForm(), false);
-    button.remove();
-  } else if (button.id === "settings-delete-start" || button.id === "settings-delete-cancel") {
-    const isConfirming = button.id === "settings-delete-start";
-    settingsBody.querySelector("#settings-delete-confirm").hidden = !isConfirming;
-    settingsBody.querySelector("#settings-delete-start").hidden = isConfirming;
-  } else if (button.id === "settings-delete-confirm-btn") {
-    deleteAllPortfolioData(button);
-  }
-});
-
-settingsBody.addEventListener("input", (event) => {
-  event.target.classList.remove("is-invalid");
-  if (event.target.id === "settings-folio-search") {
-    filterSettingsFolioRows(event.target.value);
-  }
-});
-
-settingsForm.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
-    event.preventDefault();
-  }
-});
-
-settingsDialog.querySelectorAll("[data-settings-close]").forEach((button) => button.addEventListener("click", () => settingsDialog.close()));
-
-settingsForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  settingsBody.querySelectorAll(".is-invalid").forEach((input) => input.classList.remove("is-invalid"));
-  const { settings, passphrase, remember, invalidControls, passphraseProblem } = readSettingsForm();
-  if (invalidControls.length) {
-    invalidControls.forEach((input) => {
-      input.classList.add("is-invalid");
-      const row = input.closest("[data-folio-row]");
-      if (row) {
-        row.hidden = false;
-      }
-    });
-    invalidControls[0].focus();
-    const fieldCount = invalidControls.length + " highlighted field" + (invalidControls.length === 1 ? "" : "s");
-    showSettingsStatus(passphraseProblem && invalidControls.length === 1 ? passphraseProblem : "Please fix the " + fieldCount + "." + (passphraseProblem ? " " + passphraseProblem : ""), true);
-    return;
-  }
-  settingsSaveButton.disabled = true;
-  showSettingsStatus("Encrypting and saving\u2026", false);
-  try {
-    const outcome = await window.PortfolioVault.save(settings, { passphrase, remember });
-    settingsDialog.close();
-    const fileName = window.PortfolioVault.dataFileName;
-    showAppToast(outcome === "downloaded"
-      ? "Saved \u2014 move the downloaded " + fileName + " next to index.html."
-      : window.PortfolioVault.isServed()
-        ? "Saved & encrypted \u2713 Upload " + fileName + " to GitHub to update the live site."
-        : "Saved & encrypted \u2713");
-  } catch (error) {
-    showSettingsStatus(error && error.name === "AbortError" ? "Not saved \u2014 no file was chosen." : "Couldn\u2019t save: " + ((error && error.message) || String(error)), true);
-  } finally {
-    settingsSaveButton.disabled = false;
-  }
-});
-
-document.getElementById("settings-open").addEventListener("click", () => openSettings({}));
-window.addEventListener("portfolio-open-settings", (event) => openSettings(event.detail || {}));
 window.addEventListener("portfolio-config", () => {
   rebuildConfigLookups();
   if (portfolioConfig.defaultPassword) {
