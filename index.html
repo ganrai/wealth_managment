@@ -367,6 +367,18 @@ window.APP_CONFIG = {
     window.dispatchEvent(new CustomEvent("portfolio-config", { detail: settings }));
   }
 
+  function downloadDataFile() {
+    const content = "window.PORTFOLIO_IMPORT = " + JSON.stringify({ ...window.PORTFOLIO_IMPORT, folios: settings.folios }, null, 2) + ";\n";
+    const url = URL.createObjectURL(new Blob([content], { type: "text/javascript" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = DATA_FILE_NAME;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
   if (!loadProblem) {
     restoreFolioEdits();
   }
@@ -377,6 +389,7 @@ window.APP_CONFIG = {
     current: () => structuredClone(settings),
     hasEdits: hasFolioEdits,
     saveFolios,
+    downloadDataFile,
     normalizeFolioKey,
   };
 
@@ -5343,6 +5356,7 @@ function mountFolioExplorer(portfolio) {
     '<p class="folio-page-lead">Review and assign folios across profiles and funds.</p></div>' +
     '<span class="folio-count" id="folio-explorer-count"></span></div>' +
     folioEditBarHtml() +
+    folioDownloadBarHtml() +
     '<div class="folio-filters"><div class="folio-tools"><div class="folio-search-wrap">' +
     '<svg class="folio-search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' +
     '<input id="folio-explorer-search" type="search" class="folio-search" autocomplete="off" aria-label="Search folios" placeholder="Search folio, fund or profile…">' +
@@ -5394,6 +5408,14 @@ function folioRowActionsHtml(row, canAssign, isEditing) {
 function folioEditBarHtml() {
   return '<div class="folio-edit-bar is-error" id="folio-edit-bar" hidden>' +
     '<span class="folio-edit-status" id="folio-edit-status" role="alert"></span>' +
+    '</div>';
+}
+
+function folioDownloadBarHtml() {
+  if (!window.PortfolioSettings.tracksFolios || !window.PortfolioSettings.hasEdits()) return '';
+  return '<div class="folio-edit-bar">' +
+    '<span class="folio-edit-status">Your folio changes are only in this browser. Download the file and replace portfolio-import.js in your GitHub repo to see them on every device.</span>' +
+    '<button type="button" class="folio-edit-btn is-primary" data-folio-action="download">⬇️ Download portfolio-import.js</button>' +
     '</div>';
 }
 
@@ -5560,6 +5582,8 @@ async function handleFolioAction(event) {
     if (isConfirmed) {
       rerenderFolioExplorerKeepingView(saveFoliosTask(assignedFolioSettings(row, record)));
     }
+  } else if (action === 'download') {
+    window.PortfolioSettings.downloadDataFile();
   } else if (action === 'open-fund') {
     folioExplorer.openFund = button.dataset.fund;
     syncFundDialog();
