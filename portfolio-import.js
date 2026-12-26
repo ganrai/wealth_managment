@@ -339,13 +339,6 @@ window.PORTFOLIO_IMPORT = {
       "fund": "Bank of India Small Cap Fund - Direct Plan - Growth (Non Demat)"
     },
     {
-      "key": "10436514/21_INF194KB1AL4",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
-    },
-    {
       "key": "3109119204/0_INF00XX01747",
       "person": "riya",
       "bucket": "marriage",
@@ -365,6 +358,13 @@ window.PORTFOLIO_IMPORT = {
       "bucket": "coaching",
       "forceOwner": false,
       "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "10436514/21_INF194KB1AL4",
+      "person": "sandeep",
+      "bucket": "coaching",
+      "forceOwner": false,
+      "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
     }
   ]
 };
