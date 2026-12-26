@@ -516,6 +516,8 @@ body {
 .tab-btn { appearance: none; border: 1px solid transparent; background: transparent; color: #475569; font-family: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
 .tab-btn:hover { background: rgba(79, 124, 255, 0.1); color: #1e293b; }
 .tab-btn.is-active { background: #4f7cff; color: #fff; box-shadow: 0 8px 18px -10px rgba(79, 124, 255, 0.85); }
+.tab-btn.is-complete { background: #fef3c7; color: #78350f; }
+.tab-btn.is-complete.is-active { background: linear-gradient(135deg, #fde68a, #f5b301); color: #451a03; box-shadow: 0 8px 18px -10px rgba(217, 119, 6, 0.85); }
 .sync-btn { appearance: none; border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 10px; background: #fff; color: #1e293b; font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; white-space: nowrap; cursor: pointer; }
 .sync-btn:hover { border-color: #4f7cff; color: #1d4ed8; }
 .sync-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
@@ -1090,14 +1092,22 @@ td.col-gain { font-weight: 700; }
   .goal-tab-bar { grid-column: 1 / -1; height: 7px; margin-top: 12px; border-radius: 999px; background: #e4e9f5; overflow: hidden; }
   .goal-tab-fill { display: block; height: 100%; border-radius: 999px; background: #3b63e6; }
   .goal-tab-left { grid-column: 1 / -1; margin-top: 7px; color: #475569; font-size: 12px; font-weight: 600; }
-  .is-reached .goal-tab-fill { background: #16a34a; }
-  .is-reached .fam-tab-pct, .is-reached .goal-tab-left { color: #15803d; }
+  .is-reached .goal-tab-fill { background: #d97706; }
+  .is-reached .fam-tab-pct, .is-reached .goal-tab-left { color: #92400e; }
   .fam-tab.is-active { margin-bottom: 0; padding-bottom: 30px; border-color: transparent; border-radius: 16px 16px 0 0; background: linear-gradient(135deg, #3b63e6, #5b21b6) border-box; color: #fff; box-shadow: none; }
   .is-active .fam-tab-amt, .is-active .fam-tab-pct, .is-active .goal-tab-left { color: #fff; }
   .is-active .goal-tab-bar { background: rgba(255, 255, 255, 0.28); }
   .is-active .goal-tab-fill { background: #fff; }
+  .fam-tab.is-reached { border-color: #f3c64f; background: #fffbeb; }
+  .fam-tab.is-reached:hover { border-color: #d97706; }
+  .fam-tab.is-reached .goal-tab-bar { background: #fdecc0; }
+  .fam-tab.is-reached.is-active { border-color: transparent; background: linear-gradient(135deg, #fde68a, #f5b301) border-box; color: #451a03; }
+  .fam-tab.is-reached.is-active :is(.fam-tab-amt, .fam-tab-pct, .goal-tab-left) { color: #451a03; }
+  .fam-tab.is-reached.is-active .goal-tab-bar { background: rgba(69, 26, 3, 0.2); }
+  .fam-tab.is-reached.is-active .goal-tab-fill { background: #78350f; }
   .goal-dash-slot > .container { padding-top: 0; }
   .goal-dash-slot .header, .joined-header { align-items: center; margin-bottom: 0; padding: 14px 22px; border-top: 4px solid #3b63e6; background: #fff; }
+  .goal-tabs:has(.goal-tabs-head .is-active.is-reached) .goal-dash-slot .header, .fam-tablist:has(.is-active.is-reached) + .joined-header { border-top-color: #f5b301; }
   .goal-dash-slot .header h1, .joined-header h1 { font-size: 17px; }
   .goal-dash-slot .header .sub, .joined-header .sub { color: #475569; font-size: 13px; }
   .goal-dash-slot .header + .panel { border-radius: 0 0 16px 16px; background: #fff; }
@@ -1742,8 +1752,8 @@ body::before {
 .folio-profile-fill{display:block;height:100%;border-radius:999px;background:#3b63e6}
 .folio-profile-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#475569;font-size:11.5px;font-weight:600}
 .folio-profile-foot b{color:#1d4ed8;font-weight:800}
-.folio-profile-card.is-reached .folio-profile-fill{background:#16a34a}
-.folio-profile-card.is-reached .folio-profile-foot,.folio-profile-card.is-reached .folio-profile-foot b{color:#15803d}
+.folio-profile-card.is-reached .folio-profile-fill{background:#d97706}
+.folio-profile-card.is-reached .folio-profile-foot,.folio-profile-card.is-reached .folio-profile-foot b{color:#92400e}
 .folio-profile-card.is-active{border-color:transparent;background:linear-gradient(135deg,#3b63e6,#5b21b6) border-box;color:#fff}
 .folio-profile-card.is-active :is(.folio-profile-amount,.folio-profile-foot,.folio-profile-foot b){color:#fff}
 .folio-profile-card.is-active :is(.folio-profile-bar,.folio-profile-count){background:rgba(255,255,255,.28);color:#fff}
@@ -1890,6 +1900,7 @@ body::before {
 .folio-action.is-save{padding:0 10px;border-color:#15803d;background:#15803d;color:#fff;white-space:nowrap}
 .folio-action.is-save:hover{border-color:#166534;background:#166534}
 .folio-untracked-chip{padding:3px 9px;border:1px solid #f3c78a;border-radius:999px;background:#fdeedd;color:#7c2d12;font-family:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.folio-lock-chip{display:inline-block;flex-shrink:0;padding:3px 9px;border:1px solid #f3c64f;border-radius:999px;background:#fffbeb;color:#78350f;font-size:11.5px;font-weight:700;white-space:nowrap}
 .folio-untracked-chip:hover{border-color:#ea580c}
 .folio-action:focus-visible,.folio-edit-btn:focus-visible,.folio-untracked-chip:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .folio-edit-select{width:100%;min-height:34px;padding:4px 8px;border:1px solid #cfdaec;border-radius:8px;background:#fff;color:#0f172a;font-family:inherit;font-size:13px;font-weight:600}
@@ -3629,7 +3640,7 @@ function buildProgressTab({ icon, label, current, target, note = "" }) {
   return (
     '<span class="goal-icon">' + escapeHtml(icon) + '</span><span class="goal-tab-name">' + escapeHtml(label) + "</span>" +
     (target > 0
-      ? '<span class="fam-tab-amt">\u20B9' + formatAmount(current) + " of \u20B9" + formatAmount(target) + '</span><span class="fam-tab-pct">' + progressPct + "%</span>" +
+      ? '<span class="fam-tab-amt">\u20B9' + formatAmount(current) + " of \u20B9" + formatAmount(target) + '</span><span class="fam-tab-pct">' + (isReached ? "\u{1F3C6} " : "") + progressPct + "%</span>" +
         '<span class="goal-tab-bar"><span class="goal-tab-fill" style="width:' + progressPct + '%"></span></span>' +
         '<span class="goal-tab-left">' + (isReached ? "Goal reached \u2713" : "\u20B9" + formatAmount(target - current) + " to go") + noteHtml + "</span>"
       : '<span class="fam-tab-amt">\u20B9' + formatAmount(current) + noteHtml + "</span>")
@@ -4426,7 +4437,7 @@ function trackedRecordFor({ folio, isin }) {
     return undefined;
   }
   const matchKey = folioIsinKey(folio, isin);
-  return folioExplorer.records.find((record) => record.isCoded && record.folioKey === matchKey);
+  return isLockedFolio({ folio, isin }) ? undefined : folioExplorer.records.find((record) => record.isCoded && record.folioKey === matchKey);
 }
 
 function folioRemoveButton(value) {
@@ -4527,6 +4538,7 @@ function holdingFolioHtml(folio, shownInvested) {
     '<section class="holding-folio" data-folio="' + escapeHtml(folio.folio) + '" data-isin="' + escapeHtml(folio.isin || "") + '">' +
     (folio.folio ? folioTipRow(folioValue, false) : "No folio") +
     '<div class="holding-folio-figures">' + folioTotalsHtml([folio], shownInvested) +
+    (isLockedFolio(folio) ? FOLIO_LOCK_CHIP : "") +
     (folio.folio && trackedRecordFor(folio) ? folioRemoveButton(folioValue) : "") + "</div>" +
     "</section>"
   );
@@ -4670,6 +4682,13 @@ function isEducationScheme(scheme) {
   return Boolean(goalIdForScheme(scheme));
 }
 
+const FOLIO_LOCK_CHIP = '<span class="folio-lock-chip" title="All goals are reached. Raise a target to unlock.">\u{1F512} Locked</span>';
+let areChildGoalsLocked = false;
+
+function isLockedFolio({ folio, isin }) {
+  return areChildGoalsLocked && isEducationScheme({ folio, folioKey: folioIsinKey(folio, isin) });
+}
+
 function targetStatus(current, target) {
   if (target > 0 && current >= target) {
     return "Funded";
@@ -4792,8 +4811,15 @@ function mountGoals(root, portfolio, goals) {
     const schemes = portfolio.schemes.filter((scheme) => goalIdForScheme(scheme) === goal.id);
     const subset = portfolioFromSchemes(portfolio, schemes);
     subset.investor = Object.assign({}, subset.investor, { name: (goal.icon ? goal.icon + " " : "") + (goal.label || goal.id) });
-    return { goal, subset };
+    return { goal, subset, progress: investedTargetProgress(subset.total_invested, goal.target) };
   });
+  areChildGoalsLocked = goalViews.length > 0 && goalViews.every((view) => view.progress.isReached);
+  const childTab = document.querySelector('.tab-btn[data-tab="education"]');
+  childTab.textContent = window.APP_CONFIG.education.childTabLabel + (areChildGoalsLocked ? " \u00b7 Done \u{1F512}" : "");
+  childTab.classList.toggle("is-complete", areChildGoalsLocked);
+  const introText = areChildGoalsLocked
+    ? "\u{1F3C6} All " + goalViews.length + " goals reached &middot; \u{1F512} folios locked &middot; raise a target to unlock"
+    : goalViews.length + " goals &middot; select one to see its portfolio";
 
   let defaultIndex = goalViews.findIndex((view) => view.subset.schemes.length > 0);
   if (defaultIndex < 0) {
@@ -4804,9 +4830,9 @@ function mountGoals(root, portfolio, goals) {
     const goal = view.goal;
     const isActive = index === defaultIndex;
     const target = goal.target > 0 ? goal.target : 0;
-    const { invested, isReached, progressPct } = investedTargetProgress(view.subset.total_invested, target);
+    const { invested, isReached, progressPct } = view.progress;
     const progressHtml = target > 0
-      ? '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + " of \u20B9" + formatAmount(target) + '</span><span class="fam-tab-pct">' + progressPct + "%</span>" +
+      ? '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + " of \u20B9" + formatAmount(target) + '</span><span class="fam-tab-pct">' + (isReached ? "\u{1F3C6} " : "") + progressPct + "%</span>" +
         '<span class="goal-tab-bar"><span class="goal-tab-fill" style="width:' + progressPct + '%"></span></span>' +
         '<span class="goal-tab-left">' + (isReached ? "Goal reached \u2713" : "\u20B9" + formatAmount(target - invested) + " to go") + "</span>"
       : '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + "</span>";
@@ -4830,7 +4856,7 @@ function mountGoals(root, portfolio, goals) {
 
   root.innerHTML =
     '<div class="container goals-intro"><div class="header"><div class="header-titles"><h1>' + escapeHtml(childName) + "</h1>" +
-    '<div class="sub">' + goalViews.length + " goals &middot; select one to see its portfolio</div></div></div></div>" +
+    '<div class="sub">' + introText + "</div></div></div></div>" +
     '<div class="fam-tabs goal-tabs">' +
     '<div class="container goal-tabs-head"><div class="fam-tablist" role="tablist" aria-label="' + escapeHtml(childName) + ' goals">' + tabsHtml + "</div></div>" +
     '<div class="fam-tabpanels">' + panelsHtml + "</div>" +
@@ -5338,6 +5364,7 @@ function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, ca
 
 function folioRemovedSection(coded, hasQuery, scope) {
   const removed = coded.filter((entry) => !entry.inCas);
+  const hasDeletable = removed.some((entry) => !isLockedFolio(entry));
   const kpis = '<div class="folio-kpi-grid">' +
     '<div class="folio-kpi"><span class="folio-kpi-label">In portfolio-import.js</span><strong class="folio-kpi-value">' + coded.length + '</strong></div>' +
     '<div class="folio-kpi"><span class="folio-kpi-label">Found in CAS</span><strong class="folio-kpi-value">' + (coded.length - removed.length) + '</strong></div>' +
@@ -5345,12 +5372,12 @@ function folioRemovedSection(coded, hasQuery, scope) {
     '</div>';
   let body;
   if (removed.length) {
-    const trs = removed.map((entry) => '<tr data-coded-key="' + escapeHtml(entry.folioKey) + '">' +
+    const trs = removed.map((entry) => '<tr' + (isLockedFolio(entry) ? '' : ' data-coded-key="' + escapeHtml(entry.folioKey) + '"') + '>' +
       '<td class="folio-num" data-label="Folio Number">' + folioTipAnchorHtml(entry.folio, entry.isin) + '</td>' +
       '<td data-label="Used For"><div class="folio-purpose">' + escapeHtml(entry.usedFor) + '</div></td>' +
       '<td data-label="Coded In"><div class="folio-person">' + escapeHtml(entry.codedIn) + '</div></td>' +
       '<td class="folio-profit neg" data-label="Status">Not in CAS</td>' +
-      '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action is-danger" data-folio-action="delete-coded" title="Delete" aria-label="Delete folio ' + escapeHtml(entry.folio) + '">🗑️</button></td>' +
+      '<td class="folio-actions" data-label="Actions">' + (isLockedFolio(entry) ? FOLIO_LOCK_CHIP : '<button type="button" class="folio-action is-danger" data-folio-action="delete-coded" title="Delete" aria-label="Delete folio ' + escapeHtml(entry.folio) + '">🗑️</button>') + '</td>' +
       '</tr>').join('');
     body = '<article class="folio-fund-card"><table class="folio-table"><colgroup><col style="width:17%"><col style="width:26%"><col style="width:35%"><col style="width:14%"><col style="width:8%"></colgroup>' +
       '<thead><tr><th>Folio Number</th><th>Used For</th><th>Coded In</th><th>Status</th><th class="folio-actions" aria-label="Actions"></th></tr></thead><tbody>' + trs + '</tbody></table></article>';
@@ -5363,7 +5390,7 @@ function folioRemovedSection(coded, hasQuery, scope) {
   }
   return '<section class="folio-section">' +
     folioExplorerSectionHeader('Need to be Removed · Not in CAS', removed.length + ' coded folio' + (removed.length === 1 ? '' : 's') +
-      (removed.length ? '<button type="button" class="folio-edit-btn folio-delete-all" data-folio-action="delete-all-coded">🗑️ Delete all</button>' : ''),
+      (hasDeletable ? '<button type="button" class="folio-edit-btn folio-delete-all" data-folio-action="delete-all-coded">🗑️ Delete all</button>' : ''),
       'In portfolio-import.js but with no holding in the uploaded CAS \u2014 redeemed, or from a CAS that wasn\u2019t uploaded.') +
     kpis + body + '</section>';
 }
@@ -5504,7 +5531,11 @@ function folioRowActionsHtml(row, canAssign, isEditing) {
   if (!row.isCoded) {
     return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-untracked-chip" data-folio-action="show-untracked" title="Assign it under not tracked">Not tracked</button></td>';
   }
-  return '<td class="folio-actions" data-label="Actions"><button type="button" class="folio-action" data-folio-action="edit" title="Change what it is used for" aria-label="Edit folio ' + folioLabel + '">✏️</button>' +
+  if (isLockedFolio(row)) {
+    return '<td class="folio-actions" data-label="Actions">' + FOLIO_LOCK_CHIP + '</td>';
+  }
+  return '<td class="folio-actions" data-label="Actions">' +
+    (areChildGoalsLocked ? '' : '<button type="button" class="folio-action" data-folio-action="edit" title="Change what it is used for" aria-label="Edit folio ' + folioLabel + '">✏️</button>') +
     '<button type="button" class="folio-action is-danger" data-folio-action="delete" title="Remove" aria-label="Remove folio ' + folioLabel + '">🗑️</button></td>';
 }
 
@@ -5538,7 +5569,7 @@ function folioAssignSelectHtml(field, options, selectedValue, label) {
 function folioAssignTargets() {
   const settings = window.PortfolioSettings.current();
   return [{ value: 'portfolio', label: '💼 Portfolio' }]
-    .concat(settings.goals.map((goal) => ({ value: goal.id, label: settings.child.icon + ' ' + settings.child.name + ' · ' + goal.icon + ' ' + goal.label })));
+    .concat(areChildGoalsLocked ? [] : settings.goals.map((goal) => ({ value: goal.id, label: settings.child.icon + ' ' + settings.child.name + ' · ' + goal.icon + ' ' + goal.label })));
 }
 
 function assignedFolioSettings(row, record) {
