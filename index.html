@@ -113,9 +113,9 @@ window.APP_CONFIG = {
     childIcon: "👦",
     childTabLabel: "👦 Child",
     goals: [
-      { id: "coaching", label: "Coaching", icon: "📚", target: 0, folios: [] },
-      { id: "engineering", label: "Engineering", icon: "🎓", target: 0, folios: [] },
-      { id: "marriage", label: "Marriage", icon: "💍", target: 0, folios: [] },
+      { id: "coaching", label: "Coaching", icon: "📚", target: 200000, folios: [] },
+      { id: "engineering", label: "Engineering", icon: "🎓", target: 700000, folios: [] },
+      { id: "marriage", label: "Marriage", icon: "💍", target: 100000, folios: [] },
     ],
   },
 
@@ -141,6 +141,18 @@ window.APP_CONFIG = {
     // goal or purpose. Set to 0 to hide its target chip and progress bar.
     portfolioTarget: 0,
   },
+
+  // Folio sync across devices. Paste the web config from Firebase › Project settings › Your apps.
+  // These values are public identifiers; the Firestore rules decide who can read or save. Empty = sync off.
+  sync: {
+    sdkUrl: "https://www.gstatic.com/firebasejs/13.5.1",
+    firebase: {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      appId: "",
+    },
+  },
 };
 </script>
 
@@ -150,6 +162,7 @@ window.APP_CONFIG = {
 (function () {
   const DATA_FILE_NAME = "portfolio-import.js";
   const FOLIO_EDITS_STORAGE_KEY = "wealth-dashboard-folio-edits";
+  const CLOUD_CACHE_STORAGE_KEY = "wealth-dashboard-cloud-settings";
   const FOLIO_KEY_PATTERN = /^[0-9A-Za-z]+(?:\/[0-9A-Za-z]+)?(?:_[A-Z0-9]{12})?$/;
   const PERSON_ID_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
   const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -379,13 +392,62 @@ window.APP_CONFIG = {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  if (!loadProblem) {
+  // Google sign-in needs http(s), so a page opened straight from disk stays local-only.
+  const isCloudConfigured = location.protocol.startsWith("http") && Object.values(window.APP_CONFIG.sync.firebase).every(Boolean);
+  let isCloudLoaded = false;
+
+  function restoreCloudCache() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(CLOUD_CACHE_STORAGE_KEY) || "null");
+      if (cached) {
+        settings = normalizeSettings(cached);
+        isCloudLoaded = true;
+        loadProblem = "";
+      }
+    } catch (error) {
+      console.warn("Could not read the synced settings kept in this browser.", error);
+    }
+  }
+
+  function isShowingCloudSettings(cloudSettings) {
+    return isCloudLoaded && JSON.stringify(cloudSettings) === JSON.stringify(settings);
+  }
+
+  function adoptCloudSettings(cloudSettings) {
+    settings = cloudSettings;
+    isCloudLoaded = true;
+    loadProblem = "";
+    try {
+      localStorage.setItem(CLOUD_CACHE_STORAGE_KEY, JSON.stringify(settings));
+    } catch (error) {
+      console.warn("Could not keep the synced settings in this browser.", error);
+    }
+    applySettings(settings);
+    window.dispatchEvent(new CustomEvent("portfolio-config", { detail: settings }));
+  }
+
+  function forgetCloudSettings() {
+    const hadCloudSettings = isCloudLoaded;
+    localStorage.removeItem(CLOUD_CACHE_STORAGE_KEY);
+    return hadCloudSettings;
+  }
+
+  if (isCloudConfigured) {
+    restoreCloudCache();
+  }
+  if (!loadProblem && !isCloudLoaded) {
     restoreFolioEdits();
   }
   applySettings(settings);
 
   window.PortfolioSettings = {
-    tracksFolios: !loadProblem,
+    get tracksFolios() { return !loadProblem; },
+    get isCloudLoaded() { return isCloudLoaded; },
+    isCloudConfigured,
+    normalizeSettings,
+    isShowingCloudSettings,
+    adoptCloudSettings,
+    forgetCloudSettings,
     current: () => structuredClone(settings),
     hasEdits: hasFolioEdits,
     saveFolios,
@@ -397,7 +459,7 @@ window.APP_CONFIG = {
     window.dispatchEvent(new CustomEvent("portfolio-config", { detail: settings }));
     if (loadProblem) {
       const errorBox = document.getElementById("error");
-      errorBox.textContent = loadProblem;
+      errorBox.textContent = isCloudConfigured ? "Sign in at the top of the page to load your folios and settings." : loadProblem;
       errorBox.style.display = "";
     }
   });
@@ -454,6 +516,11 @@ body {
 .tab-btn { appearance: none; border: 1px solid transparent; background: transparent; color: #475569; font-family: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
 .tab-btn:hover { background: rgba(79, 124, 255, 0.1); color: #1e293b; }
 .tab-btn.is-active { background: #4f7cff; color: #fff; box-shadow: 0 8px 18px -10px rgba(79, 124, 255, 0.85); }
+.sync-btn { appearance: none; border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 10px; background: #fff; color: #1e293b; font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; white-space: nowrap; cursor: pointer; }
+.sync-btn:hover { border-color: #4f7cff; color: #1d4ed8; }
+.sync-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.sync-btn.is-problem { border-color: #f3a5a5; background: #fdecec; color: #b91c1c; }
+.sync-btn[hidden] { display: none; }
 .app-main { width: 100%; }
 .tab-panel[hidden] { display: none; }
 
@@ -796,10 +863,10 @@ td.col-gain { font-weight: 700; }
 .share-tip.folio-tip { width: max-content; max-width: calc(var(--share-tip-vw) - 1rem); padding: 0.5rem 0.625rem; pointer-events: auto; }
 .folio-tip-row { display: flex; align-items: center; gap: 0.5rem; }
 .folio-tip-value { flex: 1 1 auto; font-weight: 700; font-variant-numeric: tabular-nums; user-select: all; }
-.folio-tip .folio-tip-copy { flex-shrink: 0; padding: 0.125rem 0.5rem; border: 1px solid var(--border); border-radius: 0.375rem; background: #f8fafc; color: var(--accent); font: inherit; font-size: 0.6875rem; font-weight: 700; cursor: pointer; }
-.folio-tip .folio-tip-copy:hover { background: rgba(79, 124, 255, 0.12); }
-.folio-tip .folio-tip-remove { flex-shrink: 0; padding: 0.125rem 0.5rem; border: 1px solid #f3a5a5; border-radius: 0.375rem; background: #fff; color: #b91c1c; font: inherit; font-size: 0.6875rem; font-weight: 700; cursor: pointer; }
-.folio-tip .folio-tip-remove:hover { background: #fdecec; }
+:is(.folio-tip, .holding-dialog) .folio-tip-copy { flex-shrink: 0; padding: 0.125rem 0.5rem; border: 1px solid var(--border); border-radius: 0.375rem; background: #f8fafc; color: var(--accent); font: inherit; font-size: 0.6875rem; font-weight: 700; cursor: pointer; }
+:is(.folio-tip, .holding-dialog) .folio-tip-copy:hover { background: rgba(79, 124, 255, 0.12); }
+:is(.folio-tip, .holding-dialog) .folio-tip-remove { flex-shrink: 0; padding: 0.125rem 0.5rem; border: 1px solid #f3a5a5; border-radius: 0.375rem; background: #fff; color: #b91c1c; font: inherit; font-size: 0.6875rem; font-weight: 700; cursor: pointer; }
+:is(.folio-tip, .holding-dialog) .folio-tip-remove:hover { background: #fdecec; }
 .folio-tip-anchor { cursor: help; }
 .folio-num .folio-tip-anchor { text-decoration: underline dotted transparent; text-decoration-thickness: 0.125rem; text-underline-offset: 0.25rem; transition: text-decoration-color 0.15s ease; }
 .folio-num .folio-tip-anchor:hover { text-decoration-color: currentColor; }
@@ -822,10 +889,13 @@ td.col-gain { font-weight: 700; }
 .person-figures b { color: #0f172a; font-size: 16px; font-weight: 800; }
 .person-head .person-figures b { font-size: 20px; }
 .person-funds { margin: 0; padding: 0; list-style: none; }
-.person-fund { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #e2e8f5; }
-.person-fund:last-child { padding-bottom: 0; }
+.person-fund { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #e2e8f5; cursor: pointer; }
+.person-fund:hover { background: #f3f6ff; box-shadow: -10px 0 #f3f6ff, 10px 0 #f3f6ff; }
+.person-fund:last-child { margin-bottom: -12px; }
 .person-fund-info { min-width: 0; }
-.person-fund-info strong { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.person-fund button { border: 0; font-family: inherit; cursor: pointer; }
+.person-fund button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.person-fund-name { padding: 0; background: none; color: inherit; font-size: 15px; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
 .person-fund-tags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
 .cap-tag { padding: 2px 8px; border-radius: 6px; background: #eef2f7; color: #334155; font-size: 11px; font-weight: 700; }
 .cap-tag--small { background: #e8eeff; color: #2747a8; }
@@ -1753,6 +1823,15 @@ body::before {
 .fund-dialog .modal-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .fund-dialog .modal-body{padding:18px 20px 20px}
 .fund-dialog-summary{margin:3px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.holding-dialog{width:760px}
+.holding-folio{padding:14px 18px;border:1px solid #d5def5;border-radius:16px;font-size:14px}
+.holding-folio+.holding-folio{margin-top:12px}
+.holding-folio .folio-tip-value{flex:0 1 auto;overflow-wrap:anywhere}
+.holding-folio-figures{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f5}
+.holding-dialog .folio-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.holding-folio .folio-kpi-grid{flex:1;min-width:0;margin:0;padding:0;border:0;border-radius:0}
+.holding-folio .folio-kpi{padding-right:8px}
+.holding-folio .folio-kpi-value{font-size:17px}
 .cas-theme .fund-grid-panel .folio-table th{background:#dfe7ff;color:#1e3a8a}
 .cas-theme .folio-table td.has-box{padding:5px 1px 5px 8px}
 .cas-theme .folio-table tr.is-empty-profile td{background:#f8fafc;color:#64748b;font-size:13px}
@@ -1916,6 +1995,7 @@ button.fund-split-item:hover{background:#f3f6ff}
     <span class="tab-divider" aria-hidden="true"></span>
     <button type="button" class="tab-btn" data-tab="retirement" role="tab" aria-selected="false" aria-controls="tab-retirement">📈 Retirement Planner</button>
   </nav>
+  <button type="button" class="sync-btn" id="sync-btn" aria-live="polite" hidden></button>
 </header>
 
 <main class="app-main">
@@ -2611,6 +2691,19 @@ button.fund-split-item:hover{background:#f3f6ff}
   </div>
 </dialog>
 
+<dialog id="holding-dialog" class="proj-dialog fund-dialog holding-dialog" aria-labelledby="holding-dialog-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="holding-dialog-title"></h2>
+        <p class="fund-dialog-summary" id="holding-dialog-summary"></p>
+      </div>
+      <form method="dialog"><button type="submit" class="modal-close" aria-label="Close">&times;</button></form>
+    </div>
+    <div class="modal-body cas-theme" id="holding-dialog-body"></div>
+  </div>
+</dialog>
+
 <dialog id="folio-confirm" class="proj-dialog folio-confirm-dialog" aria-labelledby="folio-confirm-title">
   <form method="dialog" class="modal">
     <div class="modal-header">
@@ -3184,15 +3277,8 @@ function formatInvestedRound(amount) {
 }
 
 // Splits a total into parts rounded to the nearest 100 like formatInvested, handing the leftover
-// hundreds to the largest remainders so the shown parts always add up to the shown total. A pinned
-// part keeps its own formatInvested value so it matches the amount shown next to the tooltip.
-function roundInvestedParts(amounts, total = Math.round(amounts.reduce((sum, amount) => sum + amount, 0) / 100) * 100, pinnedIndex = -1) {
-  if (pinnedIndex >= 0) {
-    const pinned = Math.round(amounts[pinnedIndex] / 100) * 100;
-    const rest = roundInvestedParts(amounts.filter((amount, index) => index !== pinnedIndex), total - pinned);
-    rest.splice(pinnedIndex, 0, pinned);
-    return rest;
-  }
+// hundreds to the largest remainders so the shown parts always add up to the shown total.
+function roundInvestedParts(amounts, total = Math.round(amounts.reduce((sum, amount) => sum + amount, 0) / 100) * 100) {
   const hundreds = amounts.map((amount) => Math.floor(amount / 100));
   let leftover = Math.round(total / 100) - hundreds.reduce((sum, value) => sum + value, 0);
   amounts
@@ -3243,25 +3329,6 @@ function shortFundName(name) {
   let trimmed = name.replace(PLAN_SUFFIX_PATTERN, "");
   trimmed = trimmed.replace(DEMAT_SUFFIX_PATTERN, "").replace(EDGE_TRIM_PATTERN, "");
   return trimmed || name;
-}
-
-const FUND_HOUSE_NOISE = /\b(asset management|mutual fund|amc|company|limited|ltd|private|pvt)\b\.?/gi;
-const FUND_HOUSE_STOP = /\s*(-|\b(small|mid|midcap|large|largecap|flexi|multi|liquid|focused|growth|equity|index|elss|balanced|hybrid|debt|overnight|nifty|fund)\b)/i;
-
-function fundHouse(amc, fundName) {
-  let house = String(amc || "").replace(FUND_HOUSE_NOISE, " ").replace(/[^\p{L}\p{N}&' -]+/gu, " ").replace(/\s+/g, " ").trim();
-  if (/^(unknown|n\/?a|none|null|undefined)$/i.test(house)) {
-    house = "";
-  }
-  if (!house) {
-    const name = String(fundName || "").trim();
-    const cut = name.search(FUND_HOUSE_STOP);
-    house = (cut > 0 ? name.slice(0, cut) : name).trim();
-  }
-  if (!house) {
-    return "Other";
-  }
-  return house === house.toUpperCase() && house.length > 5 ? titleCase(house) : house;
 }
 
 function isExcludedLiquidFund(scheme) {
@@ -3394,7 +3461,6 @@ function folioRowsOf(schemes) {
     group.current += scheme.current;
     group.rows.push({
       name,
-      amc: scheme.amc || "",
       owner: scheme.owner || "Unknown",
       folio: String(scheme.folio || "").trim(),
       isin: scheme.isin,
@@ -3679,7 +3745,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
         return;
       }
       if (!Object.prototype.hasOwnProperty.call(byName, row.name)) {
-        byName[row.name] = { name: row.name, cap: classifyCap(row.name), house: fundHouse(row.amc, row.name), invested: 0, current: 0, gain: 0, parts: [] };
+        byName[row.name] = { name: row.name, cap: classifyCap(row.name), invested: 0, current: 0, gain: 0, parts: [] };
         order.push(row.name);
       }
       const holding = byName[row.name];
@@ -3717,22 +3783,6 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
       colors[label] = colorFor(index);
     });
     return colors;
-  }
-
-  function fundStyleOf(holdings) {
-    const totals = {};
-    const houseCount = {};
-    holdings.forEach((holding) => {
-      totals[holding.name] = holding.invested;
-      houseCount[holding.house] = (houseCount[holding.house] || 0) + 1;
-    });
-    const labels = {};
-    holdings.forEach((holding) => {
-      labels[holding.name] = houseCount[holding.house] > 1
-        ? holding.house + " (" + holding.cap.replace(/ Cap$/, "") + ")"
-        : holding.house;
-    });
-    return { colors: colorsFor(totals), labels };
   }
 
   function groupItems(holdings, field, colors) {
@@ -3854,11 +3904,10 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     );
   }
 
-  function buildInvestTip(title, color, parts, ownerColors, personOwner) {
+  function buildInvestTip(title, color, parts, ownerColors) {
     const owners = breakupByOwner(parts);
     const invested = owners.reduce((sum, entry) => sum + entry.invested, 0);
-    const pinnedIndex = personOwner ? owners.findIndex((entry) => entry.owner === personOwner) : -1;
-    const shownAmounts = roundInvestedParts(owners.map((entry) => entry.invested), undefined, pinnedIndex);
+    const shownAmounts = roundInvestedParts(owners.map((entry) => entry.invested));
     const colorOf = (owner) => ownerColors[owner] || "var(--muted)";
     const percentOfTotal = (amount) => (invested ? amount / invested * 100 : 0);
     const people = owners.map((entry, index) => (
@@ -3871,7 +3920,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
       owners.length,
       title,
       color,
-      formatInvested(invested) + (personOwner ? " invested in portfolio" : " invested"),
+      formatInvested(invested) + " invested",
       buildTipStack(owners, colorOf, percentOfTotal) + '<div class="share-tip-people">' + people + "</div>",
     );
   }
@@ -3983,23 +4032,19 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     );
   }
 
-  function buildFundRow(holding, personInvested, owner, allParts, fundStyle) {
-    const color = fundStyle.colors[holding.name];
-    const isShared = new Set(allParts.map((part) => part.owner)).size >= 2;
-    const investedHtml = isShared
-      ? buildInvestedAnchor(holding.invested, buildInvestTip(holding.name, color, allParts, fundStyle.ownerColors, owner))
-      : "\u20B9" + formatInvested(holding.invested);
+  function buildFundRow(holding, personInvested, owner) {
     const folioParts = [...new Map(holding.parts.filter((part) => part.folio).map((part) => [folioIsinKey(part.folio, part.isin), part])).values()];
     const folioChips = folioParts.map((part) => (
-      '<span class="folio-chip folio-tip-anchor"' + folioTipAttributes(part.folio, part.isin) + ">Folio " + escapeText(part.folio) + "</span>"
+      '<button type="button" class="folio-chip" aria-haspopup="dialog" data-folio="' + escapeHtml(part.folio) + '" data-isin="' + escapeHtml(part.isin || "") + '">Folio ' + escapeText(part.folio) + "</button>"
     )).join("");
     const capClass = { "Small Cap": " cap-tag--small", "Mid Cap": " cap-tag--mid" }[holding.cap] || "";
     const share = personInvested ? holding.invested / personInvested * 100 : 0;
     return (
-      '<li class="person-fund"><div class="person-fund-info"><strong>' + escapeText(holding.name) + "</strong>" +
+      '<li class="person-fund" data-owner="' + escapeHtml(owner) + '" data-fund="' + escapeHtml(holding.name) + '"><div class="person-fund-info">' +
+      '<button type="button" class="person-fund-name" aria-haspopup="dialog">' + escapeText(holding.name) + "</button>" +
       '<div class="person-fund-tags"><span class="cap-tag' + capClass + '">' + escapeText(holding.cap) + "</span>" + folioChips + "</div></div>" +
       '<div class="person-figures"><b>\u20B9' + formatAmount(holding.current) + "</b>" + buildGain(holding.current, holding.invested) +
-      '<span class="person-note">Invested ' + investedHtml + " &middot; " + share.toFixed(1) + "%</span></div></li>"
+      '<span class="person-note">Invested \u20B9' + formatInvested(holding.invested) + " &middot; " + share.toFixed(1) + "%</span></div></li>"
     );
   }
 
@@ -4017,21 +4062,19 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     return order.map((owner) => ({ owner, rows: groups[owner] })).sort(byPersonOrder((group) => group.owner));
   }
 
-  function buildOwnerCards(rows, fundStyle) {
+  function buildOwnerCards(rows, ownerColors) {
     const isShown = (holding) => activeCap === "All" || holding.cap === activeCap;
-    const portfolioShown = holdingsFromRows(rows).filter(isShown);
-    const totalInvested = sumHoldings(portfolioShown).invested;
-    const partsByFund = new Map(portfolioShown.map((holding) => [holding.name, holding.parts]));
+    const totalInvested = sumHoldings(holdingsFromRows(rows).filter(isShown)).invested;
     return groupRowsByOwner(rows).map(({ owner, rows: ownerRows }) => {
       const shown = holdingsFromRows(ownerRows).filter(isShown);
       const { invested, current } = sumHoldings(shown);
       const percent = totalInvested ? invested / totalInvested * 100 : 0;
       const funds = shown.length
-        ? '<ul class="person-funds">' + shown.map((holding) => buildFundRow(holding, invested, owner, partsByFund.get(holding.name), fundStyle)).join("") + "</ul>"
+        ? '<ul class="person-funds">' + shown.map((holding) => buildFundRow(holding, invested, owner)).join("") + "</ul>"
         : '<p class="muted">No ' + (activeCap === "All" ? "" : escapeText(activeCap) + " ") + "holdings.</p>";
       return (
         '<div class="person-card"><div class="person-head">' +
-        '<span class="owner-badge" style="background:' + fundStyle.ownerColors[owner] + '">' + escapeText(ownerInitial(owner)) + "</span>" +
+        '<span class="owner-badge" style="background:' + ownerColors[owner] + '">' + escapeText(ownerInitial(owner)) + "</span>" +
         '<div class="person-title"><h3>' + escapeText(owner) + '</h3><span class="person-note">Invested \u20B9' + formatInvested(invested) + " &middot; " + percent.toFixed(1) + "% of total</span></div>" +
         '<div class="person-figures"><b>\u20B9' + formatAmount(current) + "</b>" + buildGain(current, invested) + "</div></div>" +
         funds +
@@ -4169,7 +4212,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     const capTotals = totalsBy(holdings, "cap");
     const capOrder = Object.keys(capTotals).sort((first, second) => capTotals[second] - capTotals[first]);
     const capColors = colorsFor(capTotals);
-    const fundStyle = { ...fundStyleOf(holdings), ownerColors: ownerColorsOf(rows) };
+    const ownerColors = ownerColorsOf(rows);
     if (activeCap !== "All" && !capTotals[activeCap]) {
       activeCap = "All";
     }
@@ -4178,7 +4221,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
       topTitle.textContent = (activeCap === "All" ? "Holdings" : "Holdings (" + activeCap + ")") + " \u00b7 " + shown.length;
     }
     if (topHoldings) {
-      topHoldings.innerHTML = buildHoldingsGraph(shown, sumHoldings(holdings).invested, fundStyle.ownerColors);
+      topHoldings.innerHTML = buildHoldingsGraph(shown, sumHoldings(holdings).invested, ownerColors);
     }
     if (capPills) {
       capPills.innerHTML = buildCapPills(holdings, capOrder);
@@ -4187,7 +4230,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
       refreshCapView(holdings, shown);
     }
     if (ownerPies) {
-      ownerPies.innerHTML = buildOwnerCards(rows, fundStyle);
+      ownerPies.innerHTML = buildOwnerCards(rows, ownerColors);
     }
     if (capSection) {
       capSection.innerHTML = buildCapSection(rows, holdings, capColors);
@@ -4202,8 +4245,19 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     activeCap = capButton.getAttribute("data-cap");
     refreshOverview();
   });
+  if (ownerPies) {
+    ownerPies.addEventListener("click", (event) => {
+      const fundRow = event.target.closest(".person-fund");
+      if (!fundRow) {
+        return;
+      }
+      const { owner, fund } = fundRow.dataset;
+      const [holding] = holdingsFromRows(rows.filter((row) => row.owner === owner && row.name === fund));
+      const folioChip = event.target.closest("[data-folio]");
+      openHoldingDialog(holding, owner, folioChip ? folioIsinKey(folioChip.dataset.folio, folioChip.dataset.isin) : "");
+    });
+  }
   wireShareTips(topHoldings);
-  wireShareTips(ownerPies);
   wireShareTips(capSection);
 
   wireShareTips(summaryRow);
@@ -4367,12 +4421,16 @@ function savedFolioKey(folio, isin) {
   return saved ? saved.key : window.PortfolioSettings.normalizeFolioKey(folio + (isin ? FOLIO_ISIN_SEPARATOR + isin : ""));
 }
 
-function trackedRecordForAnchor(anchor) {
+function trackedRecordFor({ folio, isin }) {
   if (!window.PortfolioSettings.tracksFolios) {
     return undefined;
   }
-  const matchKey = folioIsinKey(anchor.dataset.folio, anchor.dataset.isin);
+  const matchKey = folioIsinKey(folio, isin);
   return folioExplorer.records.find((record) => record.isCoded && record.folioKey === matchKey);
+}
+
+function folioRemoveButton(value) {
+  return '<button type="button" class="folio-tip-remove" title="Move to not tracked" aria-label="Remove folio ' + escapeHtml(value) + '">Remove</button>';
 }
 
 function folioTipRow(value, canRemove) {
@@ -4380,7 +4438,7 @@ function folioTipRow(value, canRemove) {
     '<div class="folio-tip-row">' +
     '<span class="folio-tip-value">' + escapeHtml(value) + "</span>" +
     '<button type="button" class="folio-tip-copy" data-copy="' + escapeHtml(value) + '">Copy</button>' +
-    (canRemove ? '<button type="button" class="folio-tip-remove" title="Move to not tracked" aria-label="Remove folio ' + escapeHtml(value) + '">Remove</button>' : "") +
+    (canRemove ? folioRemoveButton(value) : "") +
     "</div>"
   );
 }
@@ -4407,7 +4465,7 @@ function showFolioTip(anchor) {
     tipParent.appendChild(tip);
   }
   if (folioTipAnchor !== anchor) {
-    tip.innerHTML = folioTipRow(savedFolioKey(anchor.dataset.folio, anchor.dataset.isin), Boolean(trackedRecordForAnchor(anchor)));
+    tip.innerHTML = folioTipRow(savedFolioKey(anchor.dataset.folio, anchor.dataset.isin), Boolean(trackedRecordFor(anchor.dataset)));
     folioTipAnchor = anchor;
   }
   placeShareTip(tip, anchor);
@@ -4456,12 +4514,57 @@ function removeFolioFromTip(event) {
   if (!folioTipAnchor || !(event.target instanceof Element) || !event.target.closest(".folio-tip-remove")) {
     return;
   }
-  const record = trackedRecordForAnchor(folioTipAnchor);
+  const record = trackedRecordFor(folioTipAnchor.dataset);
   hideFolioTip();
   if (record) {
     confirmAndRemoveFolio(record);
   }
 }
+
+function holdingFolioHtml(folio, shownInvested) {
+  const folioValue = savedFolioKey(folio.folio, folio.isin);
+  return (
+    '<section class="holding-folio" data-folio="' + escapeHtml(folio.folio) + '" data-isin="' + escapeHtml(folio.isin || "") + '">' +
+    (folio.folio ? folioTipRow(folioValue, false) : "No folio") +
+    '<div class="holding-folio-figures">' + folioTotalsHtml([folio], shownInvested) +
+    (folio.folio && trackedRecordFor(folio) ? folioRemoveButton(folioValue) : "") + "</div>" +
+    "</section>"
+  );
+}
+
+function openHoldingDialog(holding, owner, folioKey) {
+  const folios = new Map();
+  holding.parts.forEach((part) => {
+    const key = folioIsinKey(part.folio, part.isin);
+    const folio = folios.get(key) || { ...part, invested: 0, current: 0 };
+    folio.invested += part.invested;
+    folio.current += part.current;
+    folios.set(key, folio);
+  });
+  const shownInvested = roundInvestedParts(Array.from(folios.values(), (folio) => folio.invested));
+  const folioCards = Array.from(folios.entries(), ([key, folio], index) => ({ key, html: holdingFolioHtml(folio, shownInvested[index]) }))
+    .filter(({ key }) => !folioKey || key === folioKey);
+  const totals = folioCards.length > 1 ? folioTotalsHtml([holding], Math.round(holding.invested / 100) * 100) : "";
+  const dialog = document.getElementById("holding-dialog");
+  dialog.querySelector("#holding-dialog-title").textContent = holding.name;
+  dialog.querySelector("#holding-dialog-summary").textContent = owner + " \u00b7 " + folioCards.length + (folioCards.length === 1 ? " folio" : " folios");
+  dialog.querySelector("#holding-dialog-body").innerHTML = totals + folioCards.map(({ html }) => html).join("");
+  dialog.showModal();
+}
+
+document.getElementById("holding-dialog").addEventListener("click", (event) => {
+  const dialog = event.currentTarget;
+  if (event.target === dialog) {
+    dialog.close();
+    return;
+  }
+  copyFolioTipValue(event);
+  if (event.target.closest(".folio-tip-remove")) {
+    const record = trackedRecordFor(event.target.closest(".holding-folio").dataset);
+    dialog.close();
+    confirmAndRemoveFolio(record);
+  }
+});
 
 function folioTipAnchorOf(node) {
   return node instanceof Element ? node.closest(".folio-tip-anchor") : null;
@@ -4930,14 +5033,14 @@ function folioExplorerSectionHeader(title, meta, note) {
     '<span class="folio-section-meta">' + meta + '</span></div>';
 }
 
-function folioTotalsHtml(rows) {
+function folioTotalsHtml(rows, shownInvested = folioExplorerSum(rows, "invested")) {
   const invested = folioExplorerSum(rows, "invested");
   const current = folioExplorerSum(rows, "current");
   const gain = current - invested;
   const gainClass = gain >= 0 ? 'pos' : 'neg';
   return '<div class="folio-kpi-grid">' +
     '<div class="folio-kpi"><span class="folio-kpi-label">Current value</span><strong class="folio-kpi-value">' + folioExplorerMoney(current) + '</strong></div>' +
-    '<div class="folio-kpi"><span class="folio-kpi-label">Invested</span><strong class="folio-kpi-value">' + folioExplorerMoney(invested) + '</strong></div>' +
+    '<div class="folio-kpi"><span class="folio-kpi-label">Invested</span><strong class="folio-kpi-value">' + folioExplorerMoney(shownInvested) + '</strong></div>' +
     '<div class="folio-kpi"><span class="folio-kpi-label">Total gain</span><strong class="folio-kpi-value ' + gainClass + '">' + folioExplorerProfit(gain) + '</strong></div>' +
     '<div class="folio-kpi"><span class="folio-kpi-label">Return</span><strong class="folio-kpi-value ' + gainClass + '">' + folioExplorerPct(invested ? gain / invested * 100 : null) + '</strong></div>' +
     '</div>';
@@ -5412,7 +5515,7 @@ function folioEditBarHtml() {
 }
 
 function folioDownloadBarHtml() {
-  if (!window.PortfolioSettings.tracksFolios || !window.PortfolioSettings.hasEdits()) return '';
+  if (window.PortfolioSettings.isCloudLoaded || !window.PortfolioSettings.tracksFolios || !window.PortfolioSettings.hasEdits()) return '';
   return '<div class="folio-edit-bar">' +
     '<span class="folio-edit-status">Your folio changes are only in this browser. Download the file and replace portfolio-import.js in your GitHub repo to see them on every device.</span>' +
     '<button type="button" class="folio-edit-btn is-primary" data-folio-action="download">⬇️ Download portfolio-import.js</button>' +
@@ -5549,17 +5652,41 @@ function codedFolioSummary(codedKey) {
   return { folio: folio.key.split('_')[0], fund: folio.fund, holder: person ? person.label : folio.person, usedFor };
 }
 
+function folioSavePlace() {
+  return window.PortfolioSettings.isCloudConfigured ? 'on all your devices' : 'in this browser';
+}
+
+async function saveFolioChange(buildFolios) {
+  if (!window.PortfolioSettings.isCloudConfigured) {
+    rerenderFolioExplorerKeepingView(() => window.PortfolioSettings.saveFolios(buildFolios()));
+    return;
+  }
+  try {
+    await saveCloudSettings(window.PortfolioSettings.normalizeSettings({ ...window.PortfolioSettings.current(), folios: buildFolios() }));
+  } catch (error) {
+    const shouldRetry = await confirmFolioAction({
+      title: 'This change wasn\u2019t saved',
+      details: [],
+      message: readableSyncError(error),
+      confirmLabel: 'Try again',
+      isDanger: false,
+    });
+    if (shouldRetry) {
+      await saveFolioChange(buildFolios);
+    }
+  }
+}
+
 async function confirmAndRemoveFolio(record) {
   const isConfirmed = await confirmFolioAction({
     title: 'Remove this folio?',
     details: folioRecordDetails(record).concat([['Used for', record.purpose]]),
-    message: 'It will move to \u201cnot tracked\u201d in this browser, where you can assign it again.',
+    message: 'It will move to \u201cnot tracked\u201d ' + folioSavePlace() + ', where you can assign it again.',
     confirmLabel: '🗑️ Remove',
     isDanger: true,
   });
   if (isConfirmed) {
-    const remainingFolios = foliosWithout(new Set([recordMatchKey(record)]));
-    rerenderFolioExplorerKeepingView(() => window.PortfolioSettings.saveFolios(remainingFolios));
+    await saveFolioChange(() => foliosWithout(new Set([recordMatchKey(record)])));
   }
 }
 
@@ -5569,18 +5696,17 @@ async function handleFolioAction(event) {
   const action = button.dataset.folioAction;
   const row = button.closest('tr');
   const record = row && row.dataset.rowId !== undefined ? folioExplorer.records[Number(row.dataset.rowId)] : null;
-  const saveFoliosTask = (folios) => () => window.PortfolioSettings.saveFolios(folios);
   if (action === 'assign' && record) {
     const targetLabel = row.querySelector('[data-folio-field="bucket"]').selectedOptions[0].textContent;
     const isConfirmed = await confirmFolioAction({
       title: 'Assign this folio?',
       details: folioRecordDetails(record).concat([['Used for', targetLabel]]),
-      message: 'It will be added to your tracked folios in this browser.',
+      message: 'It will be added to your tracked folios ' + folioSavePlace() + '.',
       confirmLabel: '\u2713 Assign',
       isDanger: false,
     });
     if (isConfirmed) {
-      rerenderFolioExplorerKeepingView(saveFoliosTask(assignedFolioSettings(row, record)));
+      await saveFolioChange(() => assignedFolioSettings(row, record));
     }
   } else if (action === 'download') {
     window.PortfolioSettings.downloadDataFile();
@@ -5609,12 +5735,12 @@ async function handleFolioAction(event) {
     const isConfirmed = await confirmFolioAction({
       title: 'Change this folio?',
       details: folioRecordDetails(record).concat([['Used for now', record.purpose], ['Change to', select.selectedOptions[0].textContent]]),
-      message: 'The change is saved in this browser.',
+      message: 'The change is saved ' + folioSavePlace() + '.',
       confirmLabel: '\u2713 Save change',
       isDanger: false,
     });
     if (isConfirmed) {
-      rerenderFolioExplorerKeepingView(saveFoliosTask(window.PortfolioSettings.current().folios.map((folio) => (folio.key === saved.key ? { ...folio, bucket } : folio))));
+      await saveFolioChange(() => window.PortfolioSettings.current().folios.map((folio) => (folio.key === saved.key ? { ...folio, bucket } : folio)));
     }
   } else if (action === 'show-untracked') {
     folioExplorer.view = 'Check';
@@ -5628,12 +5754,12 @@ async function handleFolioAction(event) {
     const isConfirmed = await confirmFolioAction({
       title: 'Delete this folio?',
       details: [['Folio', summary.folio], ['Fund', summary.fund], ['Holder', summary.holder], ['Used for', summary.usedFor]].filter(([, value]) => value),
-      message: 'It isn\u2019t in your uploaded CAS and will be deleted from your tracked folios in this browser.',
+      message: 'It isn\u2019t in your uploaded CAS and will be deleted from your tracked folios ' + folioSavePlace() + '.',
       confirmLabel: '🗑️ Delete',
       isDanger: true,
     });
     if (isConfirmed) {
-      rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(new Set([codedKey]))));
+      await saveFolioChange(() => foliosWithout(new Set([codedKey])));
     }
   } else if (action === 'delete-all-coded') {
     const codedKeys = new Set(Array.from(button.closest('.folio-section').querySelectorAll('tr[data-coded-key]'), (codedRow) => codedRow.dataset.codedKey));
@@ -5644,12 +5770,12 @@ async function handleFolioAction(event) {
         const summary = codedFolioSummary(codedKey);
         return [summary.folio, [summary.holder, summary.usedFor].filter(Boolean).join(' · ')];
       }),
-      message: (isSingle ? 'This folio isn\u2019t' : 'These ' + codedKeys.size + ' folios aren\u2019t') + ' in your uploaded CAS and will be deleted from your tracked folios in this browser.',
+      message: (isSingle ? 'This folio isn\u2019t' : 'These ' + codedKeys.size + ' folios aren\u2019t') + ' in your uploaded CAS and will be deleted from your tracked folios ' + folioSavePlace() + '.',
       confirmLabel: '🗑️ Delete all',
       isDanger: true,
     });
     if (isConfirmed) {
-      rerenderFolioExplorerKeepingView(saveFoliosTask(foliosWithout(codedKeys)));
+      await saveFolioChange(() => foliosWithout(codedKeys));
     }
   }
 }
@@ -6644,6 +6770,202 @@ window.addEventListener("portfolio-config", () => {
     showError(readableError(error));
   }
 });
+
+const syncButton = document.getElementById('sync-btn');
+const SYNC_DOCUMENT_PATH = ['dashboards', 'family'];
+const SYNC_STATUS_LABELS = {
+  loading: '🔄 Connecting…',
+  'signed-out': '🔐 Sign in to sync',
+  empty: '☁️ Save folios online',
+  saving: '🔄 Saving…',
+  synced: '✅ Synced',
+  offline: '📴 Offline',
+  problem: '⚠️ Sync problem',
+};
+const SYNC_ERROR_MESSAGES = {
+  'permission-denied': 'This Google account isn’t allowed by your Firestore rules. Add its email there, then reload this page.',
+  unavailable: 'Firebase can’t be reached. Check your internet connection and try again.',
+  'auth/network-request-failed': 'Firebase can’t be reached. Check your internet connection and try again.',
+  'auth/unauthorized-domain': location.hostname + ' isn’t allowed yet. Add it in Firebase under Authentication › Settings › Authorized domains.',
+  'auth/operation-not-allowed': 'Google sign-in is off. Turn it on in Firebase under Authentication › Sign-in method.',
+  'auth/popup-blocked': 'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',
+};
+const DISMISSED_SIGN_IN_CODES = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
+const cloudSync = { status: '', problem: '', user: null, revision: 0, auth: null, authSdk: null, firestoreSdk: null, firestore: null, stopListening: null, hasOfferedUpload: false };
+
+function readableSyncError(error) {
+  return SYNC_ERROR_MESSAGES[error.code] || error.message || String(error);
+}
+
+function setSyncStatus(status, problem = '') {
+  cloudSync.status = status;
+  cloudSync.problem = problem;
+  syncButton.textContent = SYNC_STATUS_LABELS[status];
+  syncButton.title = problem;
+  syncButton.classList.toggle('is-problem', status === 'problem');
+}
+
+function syncDocument() {
+  return cloudSync.firestoreSdk.doc(cloudSync.firestore, ...SYNC_DOCUMENT_PATH);
+}
+
+function showCloudSettings(savedSettings) {
+  const cloudSettings = window.PortfolioSettings.normalizeSettings(savedSettings);
+  if (window.PortfolioSettings.isShowingCloudSettings(cloudSettings)) return;
+  if (!window.PortfolioSettings.tracksFolios) hideError();
+  const adopt = () => window.PortfolioSettings.adoptCloudSettings(cloudSettings);
+  if (lastParsedStatements) {
+    rerenderFolioExplorerKeepingView(adopt);
+  } else {
+    adopt();
+  }
+}
+
+async function saveCloudSettings(nextSettings) {
+  if (!cloudSync.user) {
+    throw new Error('Sign in with the button at the top of the page first, so the change reaches all your devices.');
+  }
+  const { runTransaction, serverTimestamp } = cloudSync.firestoreSdk;
+  const previousStatus = cloudSync.status;
+  setSyncStatus('saving');
+  try {
+    const savedRevision = await runTransaction(cloudSync.firestore, async (transaction) => {
+      const snapshot = await transaction.get(syncDocument());
+      const onlineRevision = snapshot.exists() ? snapshot.data().revision : 0;
+      if (onlineRevision !== cloudSync.revision) {
+        throw new Error('Your folios were just changed on another device. The latest version is loading, so check it and try again.');
+      }
+      transaction.set(syncDocument(), { settings: nextSettings, revision: onlineRevision + 1, updatedAt: serverTimestamp(), updatedBy: cloudSync.user.email });
+      return onlineRevision + 1;
+    });
+    // A newer revision from another device may already be on screen.
+    if (cloudSync.revision <= savedRevision) {
+      cloudSync.revision = savedRevision;
+      showCloudSettings(nextSettings);
+    }
+    setSyncStatus('synced');
+  } catch (error) {
+    if (cloudSync.status === 'saving') setSyncStatus(previousStatus);
+    throw error;
+  }
+}
+
+async function offerFirstUpload() {
+  if (!window.PortfolioSettings.tracksFolios) {
+    setSyncStatus('problem', 'Nothing is saved online yet, and portfolio-import.js isn’t loaded here. Sign in on a device that shows your folios first.');
+    return;
+  }
+  const isConfirmed = await confirmFolioAction({
+    title: 'Save your folios online?',
+    details: [
+      ['Folios', String(window.PortfolioSettings.current().folios.length)],
+      ['Also saved', 'Names, dates of birth, targets, retirement settings and CAS password'],
+      ['Account', cloudSync.user.email],
+    ],
+    message: 'This copies what this device shows now, including edits made here, to your Firebase database. Your other devices use it once they sign in.',
+    confirmLabel: '☁️ Save online',
+    isDanger: false,
+  });
+  if (isConfirmed) {
+    await saveFolioChange(() => window.PortfolioSettings.current().folios);
+  }
+}
+
+function handleCloudSnapshot(snapshot) {
+  const isFromCache = snapshot.metadata.fromCache;
+  if (!snapshot.exists()) {
+    if (isFromCache) {
+      setSyncStatus('offline');
+      return;
+    }
+    cloudSync.revision = 0;
+    if (cloudSync.status === 'saving') return;
+    setSyncStatus('empty');
+    if (!cloudSync.hasOfferedUpload && !document.querySelector('dialog[open]')) {
+      cloudSync.hasOfferedUpload = true;
+      offerFirstUpload();
+    }
+    return;
+  }
+  const { settings, revision } = snapshot.data();
+  if (revision < cloudSync.revision) return;
+  try {
+    showCloudSettings(settings);
+    cloudSync.revision = revision;
+    setSyncStatus(isFromCache ? 'offline' : 'synced');
+  } catch (error) {
+    setSyncStatus('problem', readableSyncError(error));
+  }
+}
+
+function handleSyncUser(user) {
+  if (cloudSync.stopListening) cloudSync.stopListening();
+  cloudSync.stopListening = null;
+  cloudSync.user = user;
+  cloudSync.revision = 0;
+  if (!user) {
+    setSyncStatus('signed-out');
+    if (window.PortfolioSettings.forgetCloudSettings()) location.reload();
+    return;
+  }
+  setSyncStatus('loading');
+  cloudSync.stopListening = cloudSync.firestoreSdk.onSnapshot(syncDocument(), { includeMetadataChanges: true }, handleCloudSnapshot, (error) => {
+    if (error.code === 'permission-denied') window.PortfolioSettings.forgetCloudSettings();
+    setSyncStatus('problem', readableSyncError(error));
+  });
+}
+
+async function startCloudSync() {
+  syncButton.hidden = false;
+  setSyncStatus('loading');
+  try {
+    const { sdkUrl, firebase } = window.APP_CONFIG.sync;
+    const [appSdk, authSdk, firestoreSdk] = await Promise.all(['app', 'auth', 'firestore'].map((name) => import(sdkUrl + '/firebase-' + name + '.js')));
+    const app = appSdk.initializeApp(firebase);
+    Object.assign(cloudSync, { authSdk, firestoreSdk, auth: authSdk.getAuth(app), firestore: firestoreSdk.getFirestore(app) });
+    authSdk.onAuthStateChanged(cloudSync.auth, handleSyncUser);
+  } catch (error) {
+    setSyncStatus('problem', 'Sync couldn’t start. Reload the page to try again. (' + readableSyncError(error) + ')');
+  }
+}
+
+async function signInToSync() {
+  const { GoogleAuthProvider, signInWithPopup } = cloudSync.authSdk;
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    await signInWithPopup(cloudSync.auth, provider);
+  } catch (error) {
+    if (DISMISSED_SIGN_IN_CODES.includes(error.code)) return;
+    const shouldRetry = await confirmFolioAction({ title: 'Couldn’t sign in', details: [], message: readableSyncError(error), confirmLabel: 'Try again', isDanger: false });
+    if (shouldRetry) await signInToSync();
+  }
+}
+
+async function handleSyncClick() {
+  if (cloudSync.status === 'signed-out') {
+    await signInToSync();
+  } else if (cloudSync.status === 'empty') {
+    await offerFirstUpload();
+  } else if (cloudSync.user) {
+    const shouldSignOut = await confirmFolioAction({
+      title: 'Folio sync',
+      details: [['Account', cloudSync.user.email], ['Status', SYNC_STATUS_LABELS[cloudSync.status]]],
+      message: cloudSync.problem || 'Folio changes are saved online and shown on every device signed in to an allowed account. Signing out removes the synced copy from this browser.',
+      confirmLabel: 'Sign out',
+      isDanger: true,
+    });
+    if (shouldSignOut) await cloudSync.authSdk.signOut(cloudSync.auth);
+  } else if (cloudSync.problem) {
+    const shouldReload = await confirmFolioAction({ title: 'Folio sync', details: [], message: cloudSync.problem, confirmLabel: 'Reload', isDanger: false });
+    if (shouldReload) location.reload();
+  }
+}
+
+if (window.PortfolioSettings.isCloudConfigured) {
+  syncButton.addEventListener('click', handleSyncClick);
+  startCloudSync();
+}
 
 restoreSavedCas();
 </script>

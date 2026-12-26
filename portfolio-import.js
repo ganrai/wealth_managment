@@ -29,19 +29,19 @@ window.PORTFOLIO_IMPORT = {
       "id": "coaching",
       "label": "Coaching",
       "icon": "📚",
-      "target": 300000
+      "target": 200000
     },
     {
       "id": "engineering",
       "label": "Engineering",
       "icon": "🎓",
-      "target": 1000000
+      "target": 700000
     },
     {
       "id": "marriage",
       "label": "Marriage",
       "icon": "💍",
-      "target": 200000
+      "target": 100000
     }
   ],
   "purposes": [
