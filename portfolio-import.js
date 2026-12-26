@@ -1,4 +1,3 @@
-
 window.PORTFOLIO_IMPORT = {
   "version": 1,
   "casPassword": "sandy@S123",
@@ -270,13 +269,6 @@ window.PORTFOLIO_IMPORT = {
       "fund": "Invesco India Mid Cap Fund - Direct Plan Growth (Non Demat)"
     },
     {
-      "key": "3108582443/0_INF00XX01747",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
-    },
-    {
       "key": "5563696/90_INF194KB1AL4",
       "person": "sandeep",
       "bucket": "portfolio",
@@ -296,13 +288,6 @@ window.PORTFOLIO_IMPORT = {
       "bucket": "marriage",
       "forceOwner": false,
       "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "3109119204/0_INF00XX01747",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
     },
     {
       "key": "31043936464_INF205K01MV6",
@@ -333,20 +318,6 @@ window.PORTFOLIO_IMPORT = {
       "fund": "Groww Small Cap Fund - Direct -Growth (Non Demat)"
     },
     {
-      "key": "31060522903_INF205K013T3",
-      "person": "riya",
-      "bucket": "coaching",
-      "forceOwner": false,
-      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "10436514/21_INF194KB1AL4",
-      "person": "sandeep",
-      "bucket": "coaching",
-      "forceOwner": false,
-      "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
-    },
-    {
       "key": "51022869212_INF666M01NJ8",
       "person": "riya",
       "bucket": "coaching",
@@ -354,18 +325,46 @@ window.PORTFOLIO_IMPORT = {
       "fund": "Groww Small Cap Fund - Direct -Growth (Non Demat)"
     },
     {
+      "key": "3108582443/0_INF00XX01747",
+      "person": "riya",
+      "bucket": "coaching",
+      "forceOwner": false,
+      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
+    },
+    {
       "key": "91014764571_INF761K01EP7",
       "person": "sandeep",
-      "bucket": "coaching",
+      "bucket": "marriage",
       "forceOwner": false,
       "fund": "Bank of India Small Cap Fund - Direct Plan - Growth (Non Demat)"
     },
     {
+      "key": "10436514/21_INF194KB1AL4",
+      "person": "sandeep",
+      "bucket": "portfolio",
+      "forceOwner": false,
+      "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
+    },
+    {
+      "key": "3109119204/0_INF00XX01747",
+      "person": "riya",
+      "bucket": "marriage",
+      "forceOwner": false,
+      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
+    },
+    {
       "key": "3107751004/0_INF0GCD01800",
+      "person": "riya",
+      "bucket": "marriage",
+      "forceOwner": false,
+      "fund": "TRUSTMF SMALL CAP FUND - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "31060522903_INF205K013T3",
       "person": "riya",
       "bucket": "coaching",
       "forceOwner": false,
-      "fund": "TRUSTMF SMALL CAP FUND - Direct Plan Growth (Non Demat)"
+      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
     }
   ]
 };
