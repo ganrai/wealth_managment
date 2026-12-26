@@ -1,3 +1,4 @@
+
 window.PORTFOLIO_IMPORT = {
   "version": 1,
   "casPassword": "sandy@S123",
@@ -73,36 +74,8 @@ window.PORTFOLIO_IMPORT = {
   },
   "folios": [
     {
-      "key": "30816678/84_INF179K01XQ0",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "HDFC Mid Cap Fund - Direct Plan - Growth Option (Non-Demat)"
-    },
-    {
-      "key": "5563696/90_INF194KB1AL4",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
-    },
-    {
       "key": "91042157213_INF247L01BY3",
       "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Motilal Oswal Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "31042086816_INF205K013T3",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "91039543756_INF247L01BY3",
-      "person": "sandeep",
       "bucket": "portfolio",
       "forceOwner": false,
       "fund": "Motilal Oswal Small Cap Fund - Direct Plan Growth (Non Demat)"
@@ -115,13 +88,6 @@ window.PORTFOLIO_IMPORT = {
       "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
     },
     {
-      "key": "1001507427_INF03VN01597",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "WhiteOak Capital - Mid Cap Fund - Direct Plan Growth (Non-Demat)"
-    },
-    {
       "key": "3108635534/0_INF00XX01747",
       "person": "sandeep",
       "bucket": "portfolio",
@@ -129,39 +95,11 @@ window.PORTFOLIO_IMPORT = {
       "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
     },
     {
-      "key": "31043936464_INF205K013T3",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "91044986884_INF843K01AO4",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Edelweiss Mid Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "91014681523_INF761K01EP7",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Bank of India Small Cap Fund - Direct Plan - Growth (Non Demat)"
-    },
-    {
       "key": "477273285644_INF204K01E54",
       "person": "sandeep",
       "bucket": "portfolio",
       "forceOwner": false,
       "fund": "NIPPON INDIA GROWTH MID CAP FUND - DIRECT GROWTH PLAN GROWTH OPTION (Non Demat)"
-    },
-    {
-      "key": "3108635545/0_INF00XX01747",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
     },
     {
       "key": "3107460051/0_INF0GCD01800",
@@ -178,25 +116,11 @@ window.PORTFOLIO_IMPORT = {
       "fund": "HSBC Midcap Fund - Direct Growth (Formerly known as L&T Midcap Fund Direct Plan - Growth ) (Non-Demat)"
     },
     {
-      "key": "1001432977_INF174V01BK7",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Mahindra Manulife Small Cap Fund - Direct - Growth (Non-Demat)"
-    },
-    {
       "key": "1001507819_INF03VN01597",
       "person": "riya",
       "bucket": "portfolio",
       "forceOwner": false,
       "fund": "WhiteOak Capital - Mid Cap Fund - Direct Plan Growth (Non-Demat)"
-    },
-    {
-      "key": "51022608571_INF666M01NJ8",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Groww Small Cap Fund - Direct -Growth (Non Demat)"
     },
     {
       "key": "91048410504_INF843K01AO4",
@@ -211,13 +135,6 @@ window.PORTFOLIO_IMPORT = {
       "bucket": "portfolio",
       "forceOwner": false,
       "fund": "Invesco India Mid Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "91014781531_INF761K01EP7",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Bank of India Small Cap Fund - Direct Plan - Growth (Non Demat)"
     },
     {
       "key": "477322371651_INF204K01E54",
@@ -241,6 +158,118 @@ window.PORTFOLIO_IMPORT = {
       "fund": "HSBC Midcap Fund - Direct Growth (Formerly known as L&T Midcap Fund Direct Plan - Growth ) (Non-Demat)"
     },
     {
+      "key": "31042086816_INF205K013T3",
+      "person": "sandeep",
+      "bucket": "portfolio",
+      "forceOwner": false,
+      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "91039543756_INF247L01BY3",
+      "person": "sandeep",
+      "bucket": "engineering",
+      "forceOwner": false,
+      "fund": "Motilal Oswal Small Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "31043936464_INF205K013T3",
+      "person": "riya",
+      "bucket": "engineering",
+      "forceOwner": false,
+      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "1001507427_INF03VN01597",
+      "person": "sandeep",
+      "bucket": "engineering",
+      "forceOwner": false,
+      "fund": "WhiteOak Capital - Mid Cap Fund - Direct Plan Growth (Non-Demat)"
+    },
+    {
+      "key": "91014681523_INF761K01EP7",
+      "person": "riya",
+      "bucket": "engineering",
+      "forceOwner": false,
+      "fund": "Bank of India Small Cap Fund - Direct Plan - Growth (Non Demat)"
+    },
+    {
+      "key": "91044986884_INF843K01AO4",
+      "person": "riya",
+      "bucket": "engineering",
+      "forceOwner": false,
+      "fund": "Edelweiss Mid Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "31053408156_INF205K013T3",
+      "person": "sandeep",
+      "bucket": "engineering",
+      "forceOwner": false,
+      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "3108582256/0_INF00XX01747",
+      "person": "sandeep",
+      "bucket": "engineering",
+      "forceOwner": false,
+      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
+    },
+    {
+      "key": "3108927855/0_INF00XX01747",
+      "person": "sandeep",
+      "bucket": "engineering",
+      "forceOwner": false,
+      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
+    },
+    {
+      "key": "910173588622_INF247L01BY3",
+      "person": "riya",
+      "bucket": "marriage",
+      "forceOwner": false,
+      "fund": "Motilal Oswal Small Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "10541177/21_INF194KB1AL4",
+      "person": "riya",
+      "bucket": "marriage",
+      "forceOwner": false,
+      "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
+    },
+    {
+      "key": "1001432977_INF174V01BK7",
+      "person": "riya",
+      "bucket": "portfolio",
+      "forceOwner": false,
+      "fund": "Mahindra Manulife Small Cap Fund - Direct - Growth (Non-Demat)"
+    },
+    {
+      "key": "51022869171_INF666M01NJ8",
+      "person": "sandeep",
+      "bucket": "marriage",
+      "forceOwner": false,
+      "fund": "Groww Small Cap Fund - Direct -Growth (Non Demat)"
+    },
+    {
+      "key": "910173588532_INF247L01BY3",
+      "person": "sandeep",
+      "bucket": "marriage",
+      "forceOwner": false,
+      "fund": "Motilal Oswal Small Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "21616641/09_INF917K01FZ1",
+      "person": "sandeep",
+      "bucket": "marriage",
+      "forceOwner": false,
+      "fund": "HSBC Midcap Fund - Direct Growth (Formerly known as L&T Midcap Fund Direct Plan - Growth ) (Non-Demat)"
+    },
+    {
+      "key": "31060522903_INF205K01MV6",
+      "person": "riya",
+      "bucket": "marriage",
+      "forceOwner": false,
+      "fund": "Invesco India Mid Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
       "key": "3108582443/0_INF00XX01747",
       "person": "riya",
       "bucket": "portfolio",
@@ -248,39 +277,25 @@ window.PORTFOLIO_IMPORT = {
       "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
     },
     {
-      "key": "31043936464_INF205K01MV6",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Invesco India Mid Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "51022869212_INF666M01NJ8",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Groww Small Cap Fund - Direct -Growth (Non Demat)"
-    },
-    {
-      "key": "3108582256/0_INF00XX01747",
+      "key": "5563696/90_INF194KB1AL4",
       "person": "sandeep",
       "bucket": "portfolio",
       "forceOwner": false,
-      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
+      "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
     },
     {
-      "key": "31053408156_INF205K013T3",
+      "key": "91014781531_INF761K01EP7",
       "person": "sandeep",
       "bucket": "portfolio",
+      "forceOwner": false,
+      "fund": "Bank of India Small Cap Fund - Direct Plan - Growth (Non Demat)"
+    },
+    {
+      "key": "31053433806_INF205K013T3",
+      "person": "riya",
+      "bucket": "marriage",
       "forceOwner": false,
       "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "910173588622_INF247L01BY3",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Motilal Oswal Small Cap Fund - Direct Plan Growth (Non Demat)"
     },
     {
       "key": "3109119204/0_INF00XX01747",
@@ -290,81 +305,67 @@ window.PORTFOLIO_IMPORT = {
       "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
     },
     {
-      "key": "51022869171_INF666M01NJ8",
+      "key": "31043936464_INF205K01MV6",
+      "person": "riya",
+      "bucket": "coaching",
+      "forceOwner": false,
+      "fund": "Invesco India Mid Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
+      "key": "30816678/84_INF179K01XQ0",
+      "person": "sandeep",
+      "bucket": "coaching",
+      "forceOwner": false,
+      "fund": "HDFC Mid Cap Fund - Direct Plan - Growth Option (Non-Demat)"
+    },
+    {
+      "key": "3108635545/0_INF00XX01747",
+      "person": "riya",
+      "bucket": "portfolio",
+      "forceOwner": false,
+      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
+    },
+    {
+      "key": "51022608571_INF666M01NJ8",
       "person": "sandeep",
       "bucket": "portfolio",
       "forceOwner": false,
       "fund": "Groww Small Cap Fund - Direct -Growth (Non Demat)"
     },
     {
+      "key": "31060522903_INF205K013T3",
+      "person": "riya",
+      "bucket": "coaching",
+      "forceOwner": false,
+      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
+    },
+    {
       "key": "10436514/21_INF194KB1AL4",
       "person": "sandeep",
-      "bucket": "portfolio",
+      "bucket": "coaching",
       "forceOwner": false,
       "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
+    },
+    {
+      "key": "51022869212_INF666M01NJ8",
+      "person": "riya",
+      "bucket": "coaching",
+      "forceOwner": false,
+      "fund": "Groww Small Cap Fund - Direct -Growth (Non Demat)"
     },
     {
       "key": "91014764571_INF761K01EP7",
       "person": "sandeep",
-      "bucket": "portfolio",
+      "bucket": "coaching",
       "forceOwner": false,
       "fund": "Bank of India Small Cap Fund - Direct Plan - Growth (Non Demat)"
     },
     {
-      "key": "31053433806_INF205K013T3",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "3108927855/0_INF00XX01747",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "ITI Small Cap Fund Direct Plan- Growth (Non Demat)"
-    },
-    {
       "key": "3107751004/0_INF0GCD01800",
       "person": "riya",
-      "bucket": "portfolio",
+      "bucket": "coaching",
       "forceOwner": false,
       "fund": "TRUSTMF SMALL CAP FUND - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "21616641/09_INF917K01FZ1",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "HSBC Midcap Fund - Direct Growth (Formerly known as L&T Midcap Fund Direct Plan - Growth ) (Non-Demat)"
-    },
-    {
-      "key": "910173588532_INF247L01BY3",
-      "person": "sandeep",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Motilal Oswal Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "10541177/21_INF194KB1AL4",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Bandhan Small Cap Fund-Direct Plan-Growth (Non-Demat)"
-    },
-    {
-      "key": "31060522903_INF205K013T3",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Invesco India Small Cap Fund - Direct Plan Growth (Non Demat)"
-    },
-    {
-      "key": "31060522903_INF205K01MV6",
-      "person": "riya",
-      "bucket": "portfolio",
-      "forceOwner": false,
-      "fund": "Invesco India Mid Cap Fund - Direct Plan Growth (Non Demat)"
     }
   ]
 };
