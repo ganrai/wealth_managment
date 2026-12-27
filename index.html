@@ -39,8 +39,8 @@ window.APP_CONFIG = {
     // Other schemes in the same folio/owner remain visible in every dashboard.
     excludeLiquidFundsByName: true,
     // "Market cap split" target: Mid Cap share of each child goal's target (split equally per person),
-    // or of family.portfolioTarget on the Portfolio tab. 30 means 70 : 30 (Small : Mid); use 35 for 65 : 35, etc.
-    midCapTargetPercent: 30,
+    // or of family.portfolioTarget on the Portfolio tab. 25 means 75 : 25 (Small : Mid); use 35 for 65 : 35, etc.
+    midCapTargetPercent: 25,
     // Main Portfolio folios per person id as "<folio>_<ISIN>"; a CAS holding not listed in any folios array shows in Folio Details › Not Tracked.
     folios: {},
     palette: [
@@ -3704,7 +3704,7 @@ function renderDashboard(portfolio, hasCapCards = false, today = new Date()) {
 
 const PIE_COLORS = portfolioConfig.pieColors;
 const CAP_DISPLAY_ORDER = ["Small Cap", "Mid Cap", "Large Cap", "Flexi Cap", "Multi Cap"];
-let MID_CAP_TARGET_PERCENT = 30;
+let MID_CAP_TARGET_PERCENT = 25;
 
 function wireAccordions(root) {
   root.querySelectorAll(".accordion-header").forEach((header) => {
@@ -5880,7 +5880,7 @@ function rebuildConfigLookups() {
   const config = window.APP_CONFIG;
   MID_CAP_TARGET_PERCENT = portfolioConfig.midCapTargetPercent > 0 && portfolioConfig.midCapTargetPercent < 100
     ? portfolioConfig.midCapTargetPercent
-    : 30;
+    : 25;
   educationGoals = (config.education || {}).goals || [];
   familyConfig = config.family || {};
   familyPeople = familyConfig.people || [];
