@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Portfolio cards</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+.lead{margin:0;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:38px 0 12px;font-size:14px;color:#475569}
+.option-head b{color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.rec{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+button{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+
+.hero{display:grid;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#3b63e6,#5b21b6);color:#fff}
+.all{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 12px;width:100%;padding:18px 22px 20px;border-radius:16px 16px 0 0}
+.all .icon{grid-row:1/3;font-size:30px}
+.all .name{font-size:19px;font-weight:700}
+.all .amount{grid-column:2;font-size:14px;font-weight:600}
+.all .pct{grid-column:3;grid-row:1/3;font-size:24px;font-weight:800}
+.all .bar{grid-column:1/-1;margin-top:13px}
+.all .left{grid-column:1/-1;margin-top:8px;font-size:13px;font-weight:600}
+.bar{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:#fff}
+
+.joined{padding:14px 22px 18px;border-top:4px solid #3b63e6;border-radius:0 0 16px 16px;background:#fff;box-shadow:0 18px 36px -26px rgba(30,41,99,.6)}
+.joined-head{display:flex;align-items:center;gap:10px;min-height:38px;margin-bottom:12px}
+.joined-head b{font-size:17px}
+.joined-head span{color:#475569;font-size:13px}
+.joined-head .badge{margin-left:auto;padding:4px 11px;border-radius:99px;background:#eef1f7;font-size:12px;font-weight:600}
+.figures{display:grid;grid-template-columns:repeat(4,1fr)}
+.figures div{padding:2px 20px;border-left:1px solid #dbe3f5;color:#475569;font-size:13px;font-weight:600}
+.figures div:first-child{padding-left:0;border:0}
+.figures b{display:block;color:#0f172a;font-size:21px;line-height:1.35}
+.figures .gain{color:#047857}
+
+.a .hero{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.a .caps{display:flex;gap:10px;padding-right:22px}
+.a .cap{width:178px;padding:11px 13px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.12);font-size:13px;font-weight:600}
+.a .cap:hover{background:rgba(255,255,255,.22)}
+.a .cap .top{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.a .cap .bar{height:5px;margin:8px 0 6px}
+.a .cap .value{display:block}
+.a .cap.on{background:#fff;color:#1e2a6b}
+.a .cap.on .bar{background:#dfe5f7}
+.a .cap.on .bar i{background:#3b63e6}
+
+.b .all{padding-bottom:8px}
+.b .all .bar{display:none}
+.b .all .left{margin-top:4px}
+.b .split{display:flex;height:14px;margin:2px 22px 0;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.b .split i{border-right:2px solid #4a3fce;background:#fff}
+.b .split i+i{background:#fcd34d}
+.b .split i.dim{opacity:.35}
+.b .caps{display:flex;gap:8px;padding:10px 14px 14px}
+.b .cap{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;font-size:14px;font-weight:600}
+.b .cap::before{content:"";width:11px;height:11px;border-radius:4px;background:#fff}
+.b .cap+.cap::before{background:#fcd34d}
+.b .cap .top{display:flex;gap:7px;font-weight:700}
+.b .cap .bar{display:none}
+.b .cap:hover{background:rgba(255,255,255,.16)}
+.b .cap.on{background:rgba(255,255,255,.24)}
+
+.c .caps{display:flex;gap:4px;margin-left:14px;padding:4px;border-radius:12px;background:#eef2fc}
+.c .cap{display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:9px;color:#334155;font-size:13.5px;font-weight:600}
+.c .cap small{color:#475569;font-size:12.5px;font-weight:700}
+.c .cap:hover{background:#dfe7fb}
+.c .cap.on{background:#3b63e6;color:#fff}
+.c .cap.on small{color:#fff}
+
+.d .hero{grid-template-columns:minmax(0,1fr) 370px;gap:14px;background:none}
+.d .all{border-radius:16px 16px 0 0;background:linear-gradient(135deg,#3b63e6,#5b21b6)}
+.d .caps{display:grid;gap:8px;padding-bottom:12px}
+.d .cap{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 14px;padding:8px 15px;border:1px solid #d5def5;border-radius:12px;background:#fff;color:#0f172a;font-size:13px}
+.d .cap .top{display:contents;font-size:14.5px;font-weight:700}
+.d .cap .top span:last-child{color:#1d4ed8;font-size:15px;font-weight:800;text-align:right}
+.d .cap .bar{grid-column:1/-1;height:5px;margin:4px 0;background:#e4e9f5}
+.d .cap .bar i{background:#3b63e6}
+.d .cap .value{grid-column:1/-1;color:#475569;font-weight:600}
+.d .cap:hover{border-color:#3b63e6}
+.d .cap.on{border-color:#3b63e6;background:#e6edff;box-shadow:inset 4px 0 0 #3b63e6}
+</style>
+</head>
+<body>
+<main>
+<h1>Portfolio cards</h1>
+<p class="lead">All funds stays as the one main card. Click Small Cap or Mid Cap to see only those funds; click it again, or click All funds, to go back. Then tell me the letter, for example <b>A</b>.</p>
+<div id="options"></div>
+</main>
+
+<script>
+const caps = {
+  all: { icon: '💼', name: 'All funds', current: '19,43,086', target: '30,00,000', left: '10,56,914', pct: 65, funds: 13, figures: ['₹19,43,086', '₹18,71,100', '+₹71,990', '+3.85%'] },
+  small: { icon: '🚀', name: 'Small Cap', current: '14,72,168', target: '22,50,000', left: '7,77,832', pct: 65, funds: 8, figures: ['₹14,72,168', '₹14,11,100', '+₹61,096', '+4.33%'] },
+  mid: { icon: '🌱', name: 'Mid Cap', current: '4,70,918', target: '7,50,000', left: '2,79,082', pct: 63, funds: 5, figures: ['₹4,70,918', '₹4,60,000', '+₹10,894', '+2.37%'] },
+};
+const labels = ['Current value', 'Invested', 'Total gain', 'Overall return'];
+const options = [
+  ['a', 'A', 'Small tiles inside the card', 'One full-width card. Small and Mid Cap sit on the right as two little tiles.', true],
+  ['b', 'B', 'One shared bar', 'Small and Mid Cap are two colours in the same bar, so you see how each adds up to the target.'],
+  ['c', 'C', 'Small buttons below', 'The cleanest card. Small and Mid Cap become filter buttons in the white strip.'],
+  ['d', 'D', 'Slim cards on the side', 'Closest to today: a wide main card with two slim cards stacked beside it.'],
+];
+
+const bar = (pct) => `<span class="bar"><i style="width:${pct}%"></i></span>`;
+const allCard = ({ icon, name, current, target, left, pct, funds }) => `
+  <button type="button" class="all" data-cap="all"><span class="icon" aria-hidden="true">${icon}</span><span class="name">${name}</span>
+  <span class="amount">₹${current} of ₹${target}</span><span class="pct">${pct}%</span>${bar(pct)}
+  <span class="left">₹${left} to go · ${funds} funds</span></button>`;
+const capTile = (id) => {
+  const { icon, name, current, pct, funds } = caps[id];
+  return `<button type="button" class="cap" data-cap="${id}"><span class="top"><span>${icon} ${name}</span><span>${pct}%</span></span>${bar(pct)}<span class="value">₹${current} · ${funds} funds</span></button>`;
+};
+const capPill = (id) => {
+  const { icon, name, pct, funds } = caps[id];
+  return `<button type="button" class="cap" data-cap="${id}">${icon} ${name} <small>${id === 'all' ? funds : `${pct}%`}</small></button>`;
+};
+const tiles = `<div class="caps">${capTile('small')}${capTile('mid')}</div>`;
+const pills = `<div class="caps">${['all', 'small', 'mid'].map(capPill).join('')}</div>`;
+const shareOfTarget = (current) => Number(current.replaceAll(',', '')) / 30000;
+const splitBar = `<div class="split" aria-hidden="true">${['small', 'mid'].map((id) => `<i data-part="${id}" style="width:${shareOfTarget(caps[id].current)}%"></i>`).join('')}</div>`;
+
+document.getElementById('options').innerHTML = options.map(([style, label, title, note, isRecommended]) => `
+  <section class="${style}">
+    <div class="option-head"><span class="option-id">${label}</span><b>${title}</b>${isRecommended ? '<span class="rec">Recommended</span>' : ''}${note}</div>
+    <div class="hero">${allCard(caps.all)}${style === 'b' ? splitBar : ''}${style === 'c' ? '' : tiles}</div>
+    <div class="joined">
+      <div class="joined-head"><b class="view-name"></b><span class="view-funds"></span>${style === 'c' ? pills : ''}<span class="badge">As of 25 Dec 2026</span></div>
+      <div class="figures">${labels.map((text, index) => `<div>${text}<b class="${index > 1 ? 'gain' : ''}"></b></div>`).join('')}</div>
+    </div>
+  </section>`).join('');
+
+let openCap = 'all';
+const showCap = (id) => {
+  openCap = id;
+  const { name, funds, figures } = caps[id];
+  document.querySelectorAll('.cap').forEach((button) => {
+    button.classList.toggle('on', button.dataset.cap === id);
+    button.setAttribute('aria-pressed', button.dataset.cap === id);
+  });
+  document.querySelectorAll('[data-part]').forEach((part) => part.classList.toggle('dim', id !== 'all' && part.dataset.part !== id));
+  document.querySelectorAll('.view-name').forEach((heading) => { heading.textContent = name; });
+  document.querySelectorAll('.view-funds').forEach((text) => { text.textContent = `${funds} funds`; });
+  document.querySelectorAll('.figures').forEach((row) => row.querySelectorAll('b').forEach((value, index) => { value.textContent = figures[index]; }));
+};
+
+document.getElementById('options').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-cap]');
+  if (button) showCap(button.dataset.cap === openCap ? 'all' : button.dataset.cap);
+});
+showCap('all');
+</script>
+</body>
+</html>

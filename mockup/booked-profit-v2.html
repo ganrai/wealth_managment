@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booked profit mockups v2</title>
+<style>
+:root { --own: #2563eb; --book: #16a34a; --gain: #86efac; --track: #e4e9f5; --soft: #475569; --pct: #1d4ed8; --done: #15803d; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0 28px 40px; background: linear-gradient(120deg, #eaf2ff, #f6f0ff); color: #0f172a; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+main { max-width: 1320px; margin: 0 auto; }
+header { padding-top: 28px; }
+h1 { margin: 0 0 6px; font-size: 26px; }
+h2 { margin: 36px 0 2px; font-size: 18px; }
+p { margin: 0 0 12px; color: #475569; }
+.toolbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 6px -28px 0; padding: 10px 28px; border-bottom: 1px solid #dbe3f5; background: rgba(238, 242, 255, 0.96); }
+.palettes { display: flex; flex-wrap: wrap; gap: 8px; }
+.palette, .toggle { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid #d5def5; border-radius: 999px; background: #fff; color: #0f172a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.palette[aria-pressed="true"] { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22); }
+.swatches { display: inline-flex; gap: 3px; }
+.swatches i { width: 12px; height: 12px; border-radius: 4px; }
+.rec { margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #059669; color: #fff; font-size: 12px; vertical-align: 2px; }
+.palette .rec { margin-left: 0; padding: 1px 7px; font-size: 11px; vertical-align: 0; }
+.hint { color: #475569; font-size: 13px; font-weight: 600; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 13px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.case { margin-bottom: 6px; color: #64748b; font-size: 12px; font-weight: 600; }
+.card { padding: 16px 18px; border: 1px solid #d5def5; border-radius: 16px; background: #fff; }
+.selected .card { --track: #fff; --soft: #fff; --pct: #fff; --done: #bbf7d0; border-color: transparent; background: linear-gradient(135deg, #3b63e6, #5b21b6); color: #fff; }
+.selected .card .bar { box-shadow: 0 0 0 2px #fff; }
+.selected .card .dot { box-shadow: 0 0 0 1.5px #fff; }
+.head { display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; align-items: center; }
+.icon { font-size: 28px; }
+.name { font-size: 18px; font-weight: 700; }
+.soft { color: var(--soft); font-size: 12.5px; font-weight: 600; }
+.done { color: var(--done); }
+.pct { color: var(--pct); font-size: 18px; font-weight: 800; }
+.reached .pct { color: var(--done); }
+.bar { display: flex; height: 10px; margin-top: 12px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.bar.thin { height: 7px; }
+.bar.thick { height: 18px; border-radius: 7px; }
+.bar.tight { margin-top: 4px; }
+.bar.big { height: 16px; margin-top: 0; }
+.bar i { min-width: 6px; }
+[data-case] { cursor: pointer; transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.bar[data-case]:hover, .bar[data-case]:focus-visible { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35); outline: none; }
+.ring[data-case]:hover, .ring[data-case]:focus-visible { transform: scale(1.05); outline: none; }
+.own { background: var(--own); }
+.book { background: var(--book); }
+.gain { background: var(--gain); }
+.loss { background: repeating-linear-gradient(45deg, #ef4444 0 4px, #fecaca 4px 8px); }
+.dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; }
+.row { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; font-size: 13px; }
+.row.total { padding-top: 7px; border-top: 1px dashed currentColor; font-weight: 700; }
+.row.sub { padding-top: 6px; border-top: 1px dashed #cbd5e1; font-weight: 700; }
+.row small { margin-left: 6px; color: var(--soft); font-size: 12px; font-weight: 600; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; margin-top: 12px; }
+.figs b, .sum b { display: block; font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.chip { padding: 3px 10px; border: 1px solid #d5def5; border-radius: 999px; background: #fff; color: #0f172a; font-size: 12px; font-weight: 600; }
+.pinned { position: relative; margin-top: 30px; padding-bottom: 24px; }
+.pinned .bar { margin: 0; }
+.pin { position: absolute; top: -21px; height: 31px; padding-right: 5px; border-right: 2px solid currentColor; font-size: 11.5px; font-weight: 700; white-space: nowrap; transform: translateX(-100%); pointer-events: none; }
+.pin.low { top: 0; height: 32px; padding-top: 14px; }
+.ringbox { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
+.ringbox > div:last-child { flex: 1; }
+.ring { flex: none; width: 96px; height: 96px; border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 32px, #000 33px); mask: radial-gradient(circle, transparent 32px, #000 33px); }
+.sum { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 9px; margin-top: 12px; }
+.op { font-size: 16px; font-weight: 800; }
+dialog { width: min(460px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 18px; background: #fff; color: #0f172a; box-shadow: 0 30px 70px -30px rgba(15, 23, 42, 0.6); }
+dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+.pop { padding: 20px 22px 18px; }
+.pop .head { margin-bottom: 14px; }
+.pop-close { width: 34px; height: 34px; border: 1px solid #d5def5; border-radius: 999px; background: #fff; color: #334155; font-size: 20px; line-height: 1; cursor: pointer; }
+.pop-status { display: inline-flex; margin-bottom: 32px; padding: 4px 12px; border-radius: 999px; background: #eef2ff; color: #1d4ed8; font-size: 12.5px; font-weight: 700; }
+.pop-status.is-done { background: #dcfce7; color: #15803d; }
+.pop-bar { position: relative; }
+.pop-target { position: absolute; top: -22px; height: 38px; padding-right: 5px; border-right: 2px dashed #0f172a; font-size: 11.5px; font-weight: 700; white-space: nowrap; transform: translateX(-100%); }
+.pop-rows { margin-top: 14px; }
+.pop-rows .row { font-size: 13.5px; }
+.pop-profit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f0fdf4; color: #14532d; font-size: 13px; font-weight: 600; }
+.pop-profit b { font-size: 18px; }
+.pop-profit span:last-child { flex-basis: 100%; font-weight: 500; }
+.pop-profit.is-loss { background: #fef2f2; color: #7f1d1d; }
+.pop-note { margin: 12px 0 0; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Goal card v2: invested, current total and booked profit</h1>
+<p>The same 8 layouts as the first mockup, without the golden background. Pick a colour combination, then click any bar to see the details popup. The Engineering numbers are examples.</p>
+</header>
+<div class="toolbar">
+<div class="palettes" id="palettes"></div>
+<label class="toggle"><input type="checkbox" id="selected"> Show cards as selected</label>
+<span class="hint">👆 Click any bar for details</span>
+</div>
+<div class="key"><span><span class="dot own"></span>Invested, up to the target</span><span><span class="dot book"></span>Booked profit (invested above the target)</span><span><span class="dot gain"></span>Current gain</span><span><span class="dot loss"></span>Current loss</span></div>
+<div id="options"></div>
+</main>
+<dialog id="details" aria-label="Money details"></dialog>
+<script>
+const palettes = [
+  { name: "Blue · Green · Mint", own: "#2563eb", book: "#16a34a", gain: "#86efac", recommended: true },
+  { name: "Blue · Green · Violet", own: "#3b63e6", book: "#10b981", gain: "#a78bfa" },
+  { name: "Navy · Teal · Sky", own: "#1e3a8a", book: "#0d9488", gain: "#7dd3fc" },
+  { name: "Indigo · Emerald · Pink", own: "#4f46e5", book: "#059669", gain: "#f472b6" },
+  { name: "Slate · Green · Blue", own: "#475569", book: "#16a34a", gain: "#93c5fd" },
+  { name: "Graphite · Emerald · Violet", own: "#1f2937", book: "#10b981", gain: "#a78bfa" },
+];
+
+const cases = [
+  { title: "Today: target not reached", icon: "📚", name: "Coaching", target: 200000, invested: 110000, current: 114880 },
+  { title: "Target crossed: profit booked and reinvested", icon: "🎓", name: "Engineering", target: 700000, invested: 745000, current: 810000 },
+  { title: "Target crossed: market down", icon: "🎓", name: "Engineering", target: 700000, invested: 745000, current: 720000 },
+].map((goal, index) => {
+  const reached = goal.invested >= goal.target;
+  const change = goal.current - goal.invested;
+  return {
+    ...goal,
+    index,
+    reached,
+    change,
+    own: Math.min(goal.invested, goal.target),
+    booked: Math.max(0, goal.invested - goal.target),
+    loss: Math.max(0, -change),
+    scale: Math.max(goal.target, goal.invested, goal.current),
+    pct: reached ? 100 : Math.min(99, Math.round((goal.invested / goal.target) * 100)),
+  };
+});
+
+const rupees = (amount) => "₹" + Math.abs(amount).toLocaleString("en-IN");
+const signed = (amount) => (amount < 0 ? "−" : "+") + rupees(amount);
+const percentChange = (amount, base) => (amount < 0 ? "−" : "+") + Math.abs((amount / base) * 100).toFixed(1) + "%";
+const dot = (tone) => `<span class="dot ${tone}"></span>`;
+const ownName = (goal) => (goal.reached ? "Target amount" : "Invested");
+const changeName = (goal) => (goal.change < 0 ? "Current loss" : "Current gain");
+const changeTone = (goal) => (goal.change < 0 ? "loss" : "gain");
+const status = (goal) => (goal.reached ? '<span class="done">Goal reached ✓</span>' : rupees(goal.target - goal.invested) + " to go");
+const percentOf = (amount, goal) => ((amount / goal.scale) * 100).toFixed(1);
+const detailsTrigger = (goal) => `data-case="${goal.index}" role="button" tabindex="0" title="Click for details" aria-label="Show money details for ${goal.name}"`;
+
+function segments(goal) {
+  const bookedLeft = Math.max(0, goal.booked - goal.loss);
+  const ownLeft = goal.own - Math.max(0, goal.loss - goal.booked);
+  return [["own", ownLeft], ["book", bookedLeft], ["gain", Math.max(0, goal.change)], ["loss", goal.loss]].filter(([, amount]) => amount > 0);
+}
+
+function bar(goal, { size = "", parts = segments(goal), clickable = true } = {}) {
+  const used = parts.reduce((sum, [, amount]) => sum + amount, 0);
+  const fills = parts.map(([tone, amount]) => `<i class="${tone}" style="flex:${amount} 1 0px"></i>`).join("");
+  const rest = goal.scale - used > 0 ? `<span style="flex:${goal.scale - used} 1 0px"></span>` : "";
+  return `<div class="bar ${size}" ${clickable ? detailsTrigger(goal) : ""}>${fills}${rest}</div>`;
+}
+
+function ringGradient(goal) {
+  const colours = { own: "var(--own)", book: "var(--book)", gain: "var(--gain)", loss: "#ef4444" };
+  let angle = 0;
+  const stops = segments(goal).map(([tone, amount]) => {
+    const start = angle;
+    angle += (amount / goal.scale) * 360;
+    return `${colours[tone]} ${start.toFixed(1)}deg ${angle.toFixed(1)}deg`;
+  });
+  return `conic-gradient(${stops.join(", ")}, var(--track) ${angle.toFixed(1)}deg 360deg)`;
+}
+
+const head = (goal, line = `${rupees(goal.invested)} of ${rupees(goal.target)}`) =>
+  `<div class="head"><span class="icon">${goal.icon}</span><div><div class="name">${goal.name}</div><div class="soft">${line}</div></div><span class="pct">${goal.reached ? "🏆 " : ""}${goal.pct}%</span></div>`;
+const row = (label, value, extra = "") => `<div class="row ${extra}"><span>${label}</span><b>${value}</b></div>`;
+const bookedRow = (goal) => (goal.booked ? row(dot("book") + "Booked profit", signed(goal.booked)) : "");
+const fig = (tone, label, value) => `<div><span class="soft">${tone ? dot(tone) : ""}${label}</span><b>${value}</b></div>`;
+const legendItem = (tone, label, value) => `<span>${dot(tone)}${label} <b>${value}</b></span>`;
+const chip = (tone, label, value) => `<span class="chip">${dot(tone)}${label} ${value}</span>`;
+const investedParts = (goal) => [["own", goal.own], ["book", goal.booked]].filter(([, amount]) => amount > 0);
+
+const options = [
+  {
+    name: "Three-colour bar",
+    note: "One bar adds up to the current total: invested money, then booked profit, then the gain on top.",
+    draw: (goal) =>
+      head(goal) +
+      bar(goal) +
+      `<div class="legend">${legendItem("own", ownName(goal), rupees(goal.own))}${goal.booked ? legendItem("book", "Booked profit", signed(goal.booked)) : ""}${legendItem(changeTone(goal), changeName(goal), signed(goal.change))}</div>` +
+      row(status(goal), "Current total " + rupees(goal.current), "soft"),
+  },
+  {
+    name: "Two bars",
+    note: "Invested on top and current total below, on the same scale.",
+    draw: (goal) =>
+      head(goal, status(goal)) +
+      row("Invested", rupees(goal.invested)) +
+      bar(goal, { size: "tight", parts: investedParts(goal) }) +
+      row("Current total", rupees(goal.current)) +
+      bar(goal, { size: "tight" }) +
+      bookedRow(goal),
+  },
+  {
+    name: "Bar with markers",
+    note: "Markers point to the current total above the bar and the invested amount below it.",
+    draw: (goal) =>
+      head(goal, status(goal)) +
+      `<div class="pinned"><span class="pin" style="left:${percentOf(goal.current, goal)}%">Current ${rupees(goal.current)}</span>${bar(goal)}<span class="pin low" style="left:${percentOf(goal.invested, goal)}%">Invested ${rupees(goal.invested)}</span></div>` +
+      bookedRow(goal),
+  },
+  {
+    name: "Bar and three figures",
+    badge: "Your pick",
+    note: "A slim bar with the three amounts below it, each in its bar colour.",
+    draw: (goal) =>
+      head(goal, status(goal)) +
+      bar(goal, { size: "thin" }) +
+      `<div class="figs">${fig("own", "Invested", rupees(goal.invested))}${goal.booked ? fig("book", "Booked profit", signed(goal.booked)) : ""}${fig(changeTone(goal), "Current total", rupees(goal.current))}</div>`,
+  },
+  {
+    name: "Statement",
+    note: "Reads like a bill that adds up to the current total.",
+    draw: (goal) =>
+      head(goal, status(goal)) +
+      bar(goal, { size: "thin" }) +
+      row(dot("own") + ownName(goal), rupees(goal.own)) +
+      (goal.booked ? row(dot("book") + "Booked profit", signed(goal.booked)) + row("Invested", rupees(goal.invested), "total") : "") +
+      row(dot(changeTone(goal)) + changeName(goal), signed(goal.change)) +
+      row("Current total", rupees(goal.current), "total"),
+  },
+  {
+    name: "Ring",
+    note: "The same colours as a ring, with the amounts beside it. Makes the card taller.",
+    draw: (goal) =>
+      head(goal, status(goal)) +
+      `<div class="ringbox"><div class="ring" ${detailsTrigger(goal)} style="background:${ringGradient(goal)}"></div><div>${row("Invested", rupees(goal.invested))}${bookedRow(goal)}${row("Current total", rupees(goal.current))}</div></div>`,
+  },
+  {
+    name: "Thick bar and chips",
+    note: "A bolder bar, with each amount in its own chip.",
+    draw: (goal) =>
+      head(goal, status(goal)) +
+      bar(goal, { size: "thick" }) +
+      `<div class="chips">${chip("own", "Invested", rupees(goal.invested))}${goal.booked ? chip("book", "Booked", signed(goal.booked)) : ""}${chip(changeTone(goal), "Current", rupees(goal.current))}</div>`,
+  },
+  {
+    name: "Simple sum",
+    note: "Shows how the amounts add up to the current total.",
+    draw: (goal) =>
+      head(goal) +
+      `<div class="sum">${fig("own", ownName(goal), rupees(goal.own))}${goal.booked ? `<span class="op">+</span>${fig("book", "Booked", rupees(goal.booked))}` : ""}<span class="op">${goal.change < 0 ? "−" : "+"}</span>${fig(changeTone(goal), goal.change < 0 ? "Loss" : "Gain", rupees(goal.change))}<span class="op">=</span>${fig("", "Current", rupees(goal.current))}</div>` +
+      bar(goal, { size: "thin" }),
+  },
+];
+
+const optionsRoot = document.getElementById("options");
+optionsRoot.innerHTML = options
+  .map(
+    (option, index) =>
+      `<section id="option-${index + 1}"><h2>${index + 1}. ${option.name}${option.badge ? `<span class="rec">${option.badge}</span>` : ""}</h2><p>${option.note}</p><div class="grid">${cases
+        .map((goal) => `<div><div class="case">${goal.title}</div><div class="card${goal.reached ? " reached" : ""}">${option.draw(goal)}</div></div>`)
+        .join("")}</div></section>`,
+  )
+  .join("");
+
+const dialog = document.getElementById("details");
+
+function openDetails(goal) {
+  const totalProfit = goal.current - goal.own;
+  const statusText = goal.reached
+    ? `🏆 Goal reached · target ${rupees(goal.target)}`
+    : `${goal.pct}% invested · ${rupees(goal.target - goal.invested)} to go of ${rupees(goal.target)}`;
+  const note = goal.booked
+    ? "Booked profit is profit you sold and put back into this goal, so invested is now above the target."
+    : "Booked profit shows here once the target is reached and you sell some profit and reinvest it.";
+  dialog.innerHTML =
+    '<div class="pop">' +
+    `<div class="head"><span class="icon">${goal.icon}</span><div><div class="name">${goal.name}</div><div class="soft">Money breakdown · as of 25 Dec 2026</div></div><button type="button" class="pop-close" aria-label="Close">×</button></div>` +
+    `<div class="pop-status${goal.reached ? " is-done" : ""}">${statusText}</div>` +
+    `<div class="pop-bar"><span class="pop-target" style="left:${percentOf(goal.target, goal)}%">Target ${rupees(goal.target)}</span>${bar(goal, { size: "big", clickable: false })}</div>` +
+    '<div class="pop-rows">' +
+    row(dot("own") + (goal.booked ? "Your money, up to the target" : "Invested"), rupees(goal.own)) +
+    (goal.booked ? row(dot("book") + "Booked profit, reinvested", signed(goal.booked)) + row("Invested", rupees(goal.invested), "sub") : "") +
+    row(dot(changeTone(goal)) + changeName(goal), `${signed(goal.change)}<small>${percentChange(goal.change, goal.invested)}</small>`) +
+    row("Current total", rupees(goal.current), "total") +
+    "</div>" +
+    `<div class="pop-profit${totalProfit < 0 ? " is-loss" : ""}"><span>Total profit so far</span><b>${signed(totalProfit)}</b><span>${percentChange(totalProfit, goal.own)} on your ${rupees(goal.own)}</span></div>` +
+    `<p class="pop-note">${note}</p>` +
+    "</div>";
+  dialog.showModal();
+}
+
+const openFromTrigger = (trigger) => openDetails(cases[Number(trigger.dataset.case)]);
+optionsRoot.addEventListener("click", (event) => {
+  const trigger = event.target.closest("[data-case]");
+  if (trigger) {
+    openFromTrigger(trigger);
+  }
+});
+optionsRoot.addEventListener("keydown", (event) => {
+  const trigger = event.target.closest("[data-case]");
+  if (trigger && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    openFromTrigger(trigger);
+  }
+});
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog || event.target.closest(".pop-close")) {
+    dialog.close();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && dialog.open) {
+    dialog.close();
+  }
+});
+
+const paletteBar = document.getElementById("palettes");
+paletteBar.innerHTML = palettes
+  .map(
+    (palette, index) =>
+      `<button type="button" class="palette" data-palette="${index}" aria-pressed="false"><span class="swatches"><i style="background:${palette.own}"></i><i style="background:${palette.book}"></i><i style="background:${palette.gain}"></i></span>${index + 1}. ${palette.name}${palette.recommended ? '<span class="rec">Recommended</span>' : ""}</button>`,
+  )
+  .join("");
+
+function applyPalette(index) {
+  const palette = palettes[index];
+  ["own", "book", "gain"].forEach((tone) => document.documentElement.style.setProperty("--" + tone, palette[tone]));
+  paletteBar.querySelectorAll(".palette").forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.palette) === index)));
+}
+
+paletteBar.addEventListener("click", (event) => {
+  const button = event.target.closest(".palette");
+  if (button) {
+    applyPalette(Number(button.dataset.palette));
+  }
+});
+
+const selectedToggle = document.getElementById("selected");
+selectedToggle.addEventListener("change", () => document.body.classList.toggle("selected", selectedToggle.checked));
+
+const params = new URLSearchParams(location.search);
+const paletteIndex = Number.parseInt(params.get("palette"), 10) - 1;
+applyPalette(palettes[paletteIndex] ? paletteIndex : 0);
+selectedToggle.checked = params.get("selected") === "1";
+document.body.classList.toggle("selected", selectedToggle.checked);
+const detailsCase = cases[Number.parseInt(params.get("details"), 10) - 1];
+if (detailsCase) {
+  openDetails(detailsCase);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Tab navigation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1340px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+.lead{margin:0;color:#475569;font-size:14px}
+.done-switch{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border:1px solid #d5def5;border-radius:10px;background:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:34px 0 10px;font-size:14px;color:#475569}
+.option-head b{color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.rec{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+
+.frame{border:1px solid #d5def5;border-radius:16px;background:#f5f7ff;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;padding:12px 22px;background:#fff;box-shadow:0 10px 30px -18px rgba(79,124,255,.45)}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.tabs,.pair{display:flex;align-items:center;gap:6px}
+.page{padding:22px;color:#475569;font-size:14px}
+.page b{display:block;color:#0f172a;font-size:20px}
+
+.tab{display:flex;align-items:center;gap:9px;padding:8px 14px;border:0;border-radius:14px;background:none;color:#334155;font-family:inherit;text-align:left;white-space:nowrap;cursor:pointer;transition:background .15s ease,color .15s ease,transform .15s ease}
+.tab:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.icon{display:grid;place-items:center;flex:none}
+.name{display:block;font-weight:700}
+.hint{display:block;font-weight:500}
+.family{--solid:#4f46e5;--deep:#3730a3;--soft:#e8e8ff}
+.portfolio{--solid:#2563eb;--deep:#1e40af;--soft:#e0ebff}
+.education{--solid:#0f766e;--deep:#115e59;--soft:#d9f3ee}
+.folio{--solid:#b45309;--deep:#92400e;--soft:#fdebd0}
+.projection{--solid:#be185d;--deep:#9d174d;--soft:#fce1ee}
+.retirement{--solid:#7c3aed;--deep:#5b21b6;--soft:#ede5ff}
+.tab.done{--solid:#f5b301;--deep:#92400e;--soft:#fef3c7}
+
+.now .tab{padding:8px 16px;border-radius:10px;gap:5px;color:#475569;font-size:14px}
+.now .name{font-weight:600}
+.now .hint{display:none}
+.now .pair{gap:4px;padding:3px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+.now .tab.on{background:#4f7cff;color:#fff}
+
+.a .icon{width:36px;height:36px;border-radius:11px;background:var(--soft);font-size:19px}
+.a .name{font-size:15.5px;letter-spacing:-.01em}
+.a .hint{color:#64748b;font-size:12px}
+.a .pair{border-radius:17px;background:#f1f5fd}
+.a .tab:hover{background:var(--soft)}
+.a .tab.on{background:linear-gradient(135deg,var(--solid),var(--deep));color:#fff;box-shadow:0 12px 22px -12px var(--solid)}
+.a .tab.on .hint{color:#fff}
+.a .tab.on .icon{background:#fff}
+
+.b .bar{padding-block:8px}
+.b .tab{flex-direction:column;gap:3px;min-width:104px;padding:9px 12px 11px;text-align:center;position:relative}
+.b .icon{font-size:28px;line-height:1.1;transition:transform .15s ease}
+.b .name{font-size:14px}
+.b .hint{display:none}
+.b .tab:hover .icon{transform:translateY(-3px) scale(1.12)}
+.b .tab:hover,.b .tab.on{background:var(--soft);color:var(--deep)}
+.b .tab.on::after{content:"";position:absolute;inset:auto 18px 0;height:4px;border-radius:4px 4px 0 0;background:var(--solid)}
+.b .tab.on .icon{transform:scale(1.12)}
+
+.c .bar{flex-direction:column;align-items:stretch;padding-bottom:14px}
+.c .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.c .pair{display:contents}
+.c .tab{flex-wrap:wrap;gap:4px 8px;min-height:68px;padding:10px 11px;background:var(--soft);color:var(--deep);white-space:normal}
+.c .tab>span:last-child{flex:1;min-width:0}
+.c .icon{font-size:26px}
+.c .name{font-size:15.5px;letter-spacing:-.015em;line-height:1.2}
+.c .hint{margin-top:2px;font-size:12.5px}
+.c .tab:hover{transform:translateY(-2px)}
+.c .tab.on{background:var(--solid);color:#fff;box-shadow:0 14px 24px -14px var(--solid)}
+
+.d .bar{padding-block:14px;background:linear-gradient(100deg,#111c44,#27307a 60%,#4a2380)}
+.d .brand{color:#fff}
+.d .tab{padding:12px 17px;border-radius:999px;color:#e2e8ff}
+.d .icon{font-size:20px}
+.d .name{font-size:15.5px}
+.d .hint{display:none}
+.d .pair{border-radius:999px;background:rgba(255,255,255,.12)}
+.d .tab:hover{background:rgba(255,255,255,.18);color:#fff}
+.d .tab.on{background:#fff;color:#1e2a6b;box-shadow:0 10px 24px -10px #000}
+
+.e .frame{display:grid;grid-template-columns:250px minmax(0,1fr)}
+.e .bar{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:20px 14px}
+.e .brand{padding:0 10px 6px}
+.e .tabs,.e .pair{flex-direction:column;align-items:stretch}
+.e .icon{width:38px;height:38px;border-radius:11px;background:var(--soft);font-size:20px}
+.e .name{font-size:16px}
+.e .hint{color:#64748b;font-size:12.5px}
+.e .tab:hover{background:#f1f5fd}
+.e .tab.on{background:var(--soft);color:var(--deep);box-shadow:inset 5px 0 0 var(--solid)}
+.e .tab.on .hint{color:var(--deep)}
+.e .tab.on .icon{background:#fff}
+
+:is(.now,.a,.c) .tab.done.on{color:#451a03}
+.now .tab.done{background:#fef3c7;color:#78350f}
+.now .tab.done.on{background:linear-gradient(135deg,#fde68a,#f5b301)}
+.a .tab.done.on{background:linear-gradient(135deg,#fde68a,#f5b301)}
+.a .tab.done.on .hint{color:#451a03}
+.d .tab.done{color:#fde68a}
+.d .tab.done.on{background:linear-gradient(135deg,#fde68a,#f5b301);color:#451a03}
+
+@media(max-width:1290px){
+  :is(.now,.a,.b,.d) .bar{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:1080px){
+  .bar{padding-inline:14px}
+  :is(.now,.a,.b,.d) .tabs{flex-wrap:wrap}
+  .c .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  :is(.a,.b,.c,.d) .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
+  :is(.a,.b,.c,.d) .pair{display:contents}
+  :is(.a,.b,.c,.d) .tab{flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:9px 5px;border-radius:14px;text-align:center;white-space:normal}
+  :is(.a,.b,.c,.d) .name{font-size:13px}
+  :is(.a,.c) .hint{display:none}
+  .c .tab>span:last-child{flex:none}
+  .e .frame{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.tab,.icon{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Tab navigation</h1>
+<p class="lead">Click any tab: every option follows, so you can compare them on the same page. Then tell me the letter, for example <b>A</b>.</p>
+<label class="done-switch"><input type="checkbox" id="done"> Show Aditya as done</label>
+<div id="options"></div>
+</main>
+
+<script>
+const tabs = {
+  family: ['🧭', 'Overview', 'At a glance'],
+  portfolio: ['📊', 'Portfolio', 'Our funds'],
+  education: ['👦', 'Aditya', 'His goals'],
+  folio: ['📑', 'Folio Management', 'Who owns what'],
+  projection: ['🎯', 'Projection', 'Future value'],
+  retirement: ['📈', 'Retirement Planner', 'Life after work'],
+};
+const options = [
+  ['now', 'Today', 'Current menu', 'For comparison.'],
+  ['a', 'A', 'Big tabs with a hint', 'Larger icon and name, plus a few words on what is inside. Each tab has its own colour.', true],
+  ['b', 'B', 'Icons on top', 'Large icons with the name below, like a phone app. The open tab gets a tint and a thick underline.'],
+  ['c', 'C', 'Full-width colour tiles', 'The biggest and brightest. Takes a second row, so the page starts a little lower.'],
+  ['d', 'D', 'Dark bar', 'Strong contrast with the light page. The open tab is a white pill.'],
+  ['e', 'E', 'Side menu', 'Menu on the left with room for big labels. Leaves about 250px less width for tables.'],
+];
+
+const tabHtml = (id) => {
+  const [icon, name, hint] = tabs[id];
+  return `<button type="button" class="tab ${id}" data-tab="${id}"><span class="icon" aria-hidden="true">${icon}</span><span><span class="name">${name}</span><span class="hint">${hint}</span></span></button>`;
+};
+const menuHtml = tabHtml('family')
+  + `<div class="pair">${tabHtml('portfolio')}${tabHtml('education')}</div>`
+  + ['folio', 'projection', 'retirement'].map(tabHtml).join('');
+
+document.getElementById('options').innerHTML = options.map(([style, label, title, note, isRecommended]) => `
+  <section class="${style}">
+    <div class="option-head"><span class="option-id">${label}</span><b>${title}</b>${isRecommended ? '<span class="rec">Recommended</span>' : ''}${note}</div>
+    <div class="frame">
+      <div class="bar"><div class="brand">💰 Wealth Dashboard</div><nav class="tabs" aria-label="${title}">${menuHtml}</nav></div>
+      <div class="page"><b></b>Page content starts here.</div>
+    </div>
+  </section>`).join('');
+
+const openTab = (id) => {
+  document.querySelectorAll('.tab').forEach((tab) => {
+    const isOpen = tab.dataset.tab === id;
+    tab.classList.toggle('on', isOpen);
+    if (isOpen) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.page b').forEach((heading) => { heading.textContent = tabs[id][1]; });
+};
+
+document.getElementById('options').addEventListener('click', (event) => {
+  const tab = event.target.closest('.tab');
+  if (tab) openTab(tab.dataset.tab);
+});
+document.getElementById('done').addEventListener('change', (event) => {
+  document.querySelectorAll('.tab.education').forEach((tab) => {
+    tab.classList.toggle('done', event.target.checked);
+    tab.querySelector('.name').textContent = event.target.checked ? 'Aditya 🔒' : 'Aditya';
+    tab.querySelector('.hint').textContent = event.target.checked ? 'Goals done' : 'His goals';
+  });
+});
+openTab('folio');
+</script>
+</body>
+</html>

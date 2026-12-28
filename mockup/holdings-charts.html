@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Holdings and people charts</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+h2{margin:52px 0 0;font-size:22px;letter-spacing:-.02em}
+.lead{margin:0;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:28px 0 11px;font-size:14px;color:#475569}
+.option-head b{color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.rec{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.panel{padding:16px 18px;border:1px solid #d5def5;border-radius:16px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gain{color:#047857;fill:#047857}
+.loss{color:#c81e1e;fill:#c81e1e}
+svg{display:block;width:100%;height:auto;font-family:inherit}
+svg text{font-size:12.5px;font-weight:600}
+svg .strong{font-size:13px;font-weight:800}
+svg .soft{fill:#64748b;font-size:12px}
+.key{display:flex;flex-wrap:wrap;gap:5px 18px;margin-top:8px;color:#475569;font-size:12.5px;font-weight:600}
+.key i,.item i{display:inline-block;flex:none;width:11px;height:11px;margin-right:6px;border-radius:4px}
+
+.person{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.person>span:first-child{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;line-height:34px;text-align:center}
+.person div{margin-right:auto;font-weight:700}
+.person small{display:block;color:#475569;font-size:12px;font-weight:600}
+.person strong{font-size:18px;text-align:right}
+.person strong small{font-weight:700}
+.person strong .gain{color:#047857}
+
+.donut{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:center;gap:26px}
+.two .donut{grid-template-columns:170px minmax(0,1fr);gap:16px}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+.item{display:flex;align-items:center;min-height:27px;border-bottom:1px solid #edf1f7;font-size:13px;font-weight:600}
+.item .value{margin-left:auto;font-weight:800}
+.item .pct{width:58px;font-weight:700;text-align:right}
+.title{padding:0 0 5px;color:#475569;font-size:12.5px;font-weight:700}
+
+.strip{display:flex;gap:2px;height:46px;margin-bottom:12px;border-radius:10px;overflow:hidden}
+.strip span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:0 24px}
+.two .chips{grid-template-columns:1fr 1fr;gap:0 20px}
+
+.mirror{display:grid;grid-template-columns:138px minmax(0,1fr) 150px minmax(0,1fr) 138px;align-items:center;gap:0 10px;font-size:13px}
+.mirror>*{min-height:27px;line-height:27px}
+.mirror .fund{border-radius:7px;background:#f3f6fd;font-weight:700;text-align:center}
+.mirror .bar{display:flex;align-items:center}
+.mirror .bar.s{justify-content:flex-end}
+.mirror .bar i{height:17px;border-radius:5px;background:#3b63e6}
+.mirror .bar.r i{background:#db4c8c}
+.mirror .figure{font-weight:800;white-space:nowrap}
+.mirror .figure.s{text-align:right}
+.mirror .figure small{font-size:12px;font-weight:700}
+.mirror .none{color:#94a3b8;font-weight:600}
+.mirror .head{min-height:44px;font-size:15px;font-weight:800;line-height:1.35}
+.mirror .head small{display:block;color:#475569;font-size:12px;font-weight:600}
+.mirror .head.s{grid-column:1/3;text-align:right}
+.mirror .head.r{grid-column:4/6}
+
+.map{position:relative;height:340px}
+.tile{position:absolute;padding:2px}
+.tile div{height:100%;padding:6px 6px;border-radius:9px;overflow:hidden;font-size:11.5px;font-weight:600;line-height:1.35}
+.tile b{display:block;font-size:12px;letter-spacing:-.03em;white-space:nowrap}
+.tile strong{display:block;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Holdings and people · chart styles</h1>
+<p class="lead">Pick one for each section, for example <b>1A 2A</b>. Rest the mouse on any shape to see its full figures. Your first four Holdings ideas are still in <b>holdings-list.html</b>.</p>
+<h2>1 · Holdings</h2>
+<div id="holdings"></div>
+<h2>2 · Sandeep and Riya</h2>
+<div id="people"></div>
+</main>
+
+<script>
+const toFund = ([cap, name, gain, pct, current]) => ({ cap, name, gain, pct, current });
+const holdings = [
+  ['small', 'Bandhan', 11398, 2.5, 471420], ['small', 'Invesco Small', 38450, 17.9, 253463], ['small', 'Motilal Oswal', 8813, 3.8, 238824],
+  ['small', 'ITI', 368, 0.2, 151377], ['small', 'Mahindra', -1125, -1.0, 113882], ['small', 'TRUSTMF', 4124, 3.9, 109128],
+  ['small', 'Groww', 119, 0.2, 70122], ['small', 'Bank of India', -1051, -1.6, 63952],
+  ['mid', 'Nippon', -389, -0.3, 139621], ['mid', 'HSBC', -407, -0.4, 104597], ['mid', 'WhiteOak', 7634, 8.0, 102638],
+  ['mid', 'Edelweiss', 236, 0.3, 80240], ['mid', 'Invesco Mid', 3820, 9.5, 43821],
+].map(toFund);
+const people = [
+  { id: 's', name: 'Sandeep', colour: '#3b63e6', current: 1000947, gain: 49903, pct: 5.2, invested: '₹9,51,000', funds: [
+    ['small', 'Invesco Small', 38450, 17.9, 253463], ['small', 'Bandhan', 6820, 2.8, 251832], ['small', 'ITI', -61, -0.1, 75939],
+    ['small', 'Groww', 119, 0.2, 70122], ['small', 'Bank of India', -1051, -1.6, 63952], ['small', 'TRUSTMF', 1949, 3.9, 51951],
+    ['mid', 'Edelweiss', 236, 0.3, 80240], ['mid', 'Nippon', -177, -0.3, 69828], ['mid', 'Invesco Mid', 3820, 9.5, 43821], ['mid', 'HSBC', -203, -0.5, 39798],
+  ].map(toFund) },
+  { id: 'r', name: 'Riya', colour: '#db4c8c', current: 942138, gain: 22087, pct: 2.4, invested: '₹9,20,100', funds: [
+    ['small', 'Motilal Oswal', 8813, 3.8, 238824], ['small', 'Bandhan', 4577, 2.1, 219587], ['small', 'Mahindra', -1125, -1.0, 113882],
+    ['small', 'ITI', 429, 0.6, 75438], ['small', 'TRUSTMF', 2175, 4.0, 57177],
+    ['mid', 'WhiteOak', 7634, 8.0, 102638], ['mid', 'Nippon', -212, -0.3, 69794], ['mid', 'HSBC', -204, -0.3, 64799],
+  ].map(toFund) },
+];
+const TOTAL = 1943086;
+const CAP_NAMES = { small: 'Small Cap', mid: 'Mid Cap' };
+const SHADES = { small: ['#1e40af', '#2f5be0', '#5479ea', '#86a5f5', '#a9c0f8', '#c0d1fa', '#d3dffc', '#e2eafd'], mid: ['#6d28d9', '#8450e8', '#a78bfa', '#c4b5fd', '#ddd6fe'] };
+const CAP_COLOURS = { small: '#3b63e6', mid: '#8b5cf6' };
+
+const rupees = (amount) => `₹${Math.abs(amount).toLocaleString('en-IN')}`;
+const signed = (amount) => `${amount < 0 ? '−' : '+'}${rupees(amount)}`;
+const percent = (pct) => `${pct < 0 ? '−' : '+'}${Math.abs(pct).toFixed(1)}%`;
+const tone = (amount) => (amount < 0 ? 'loss' : 'gain');
+const details = (fund) => `${fund.name}: ${rupees(fund.current)}, ${signed(fund.gain)} (${percent(fund.pct)})`;
+const inCap = (funds, cap) => funds.filter((fund) => fund.cap === cap);
+const shaded = (funds) => ['small', 'mid'].flatMap((cap) => inCap(funds, cap).map((fund, index) => ({ ...fund, shade: SHADES[cap][index], ink: index > 2 - (cap === 'mid' ? 1 : 0) ? '#0f172a' : '#fff' })));
+const item = (fund) => `<div class="item"><i style="background:${fund.shade}"></i>${fund.name}<span class="value">${rupees(fund.current)}</span><span class="pct ${tone(fund.pct)}">${percent(fund.pct)}</span></div>`;
+const capKey = `<div class="key">${Object.entries(CAP_NAMES).map(([cap, name]) => `<span><i style="background:${CAP_COLOURS[cap]}"></i>${name}</span>`).join('')}<span><i style="background:#34b27b"></i>Gain</span><span><i style="background:#e25555"></i>Loss</span></div>`;
+const personHead = ({ name, colour, current, gain, pct, invested }) => `<div class="person"><span style="background:${colour}">${name[0]}</span><div>${name}<small>Invested ${invested}</small></div><strong>${rupees(current)}<small class="gain">${signed(gain)} · ${percent(pct)}</small></strong></div>`;
+const bothPeople = (draw) => `<div class="two">${people.map((person) => `<div class="panel">${personHead(person)}${draw(person)}</div>`).join('')}</div>`;
+
+const ring = (funds, centre, note) => {
+  const total = funds.reduce((sum, fund) => sum + fund.current, 0);
+  const length = 2 * Math.PI * 78;
+  let start = 0;
+  const arcs = shaded(funds).map((fund) => {
+    const size = fund.current / total * length;
+    const arc = `<circle cx="100" cy="100" r="78" fill="none" stroke="${fund.shade}" stroke-width="34" stroke-dasharray="${Math.max(size - 1.5, 1)} ${length}" stroke-dashoffset="${-start}" transform="rotate(-90 100 100)"><title>${details(fund)}</title></circle>`;
+    start += size;
+    return arc;
+  }).join('');
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Share of each fund">${arcs}<text x="100" y="98" text-anchor="middle" style="font-size:17px;font-weight:800">${centre}</text><text x="100" y="116" text-anchor="middle" class="soft">${note}</text></svg>`;
+};
+const strip = (funds) => {
+  const total = funds.reduce((sum, fund) => sum + fund.current, 0);
+  return `<div class="strip">${shaded(funds).map((fund) => {
+    const share = fund.current / total * 100;
+    return `<span style="flex:${share};background:${fund.shade};color:${fund.ink}" title="${details(fund)}">${share >= 7 ? `${Math.round(share)}%` : ''}</span>`;
+  }).join('')}</div><div class="chips">${shaded(funds).map(item).join('')}</div>`;
+};
+
+const columnChart = () => {
+  const slot = 1200 / holdings.length;
+  const base = 262;
+  const heightOf = (amount) => Math.abs(amount) / 2150;
+  return `<div class="panel"><svg viewBox="0 0 1200 306" role="img" aria-label="Value of each fund">${holdings.map((fund, index) => {
+    const x = index * slot + slot / 2;
+    const invested = heightOf(fund.current - Math.max(fund.gain, 0));
+    const change = Math.max(heightOf(fund.gain), 2);
+    const crest = base - invested - change;
+    return `<g><title>${details(fund)}</title><rect x="${x - 25}" y="${base - invested}" width="50" height="${invested}" fill="${CAP_COLOURS[fund.cap]}"/><rect x="${x - 25}" y="${crest}" width="50" height="${change}" fill="${fund.gain < 0 ? '#e25555' : '#34b27b'}"/><text x="${x}" y="${crest - 7}" text-anchor="middle" class="strong ${tone(fund.pct)}">${percent(fund.pct)}</text><text x="${x}" y="${base + 18}" text-anchor="middle">${fund.name}</text><text x="${x}" y="${base + 35}" text-anchor="middle" class="soft">${rupees(fund.current)}</text></g>`;
+  }).join('')}<path d="M0 ${base}H1200" stroke="#cbd5e1"/></svg>${capKey}</div>`;
+};
+const donutChart = () => `<div class="panel donut">${ring(holdings, '₹19,43,086', '13 funds')}<div class="lists">${['small', 'mid'].map((cap) => `<div><div class="title">${CAP_NAMES[cap]} · ${cap === 'small' ? '76%' : '24%'} of your money</div>${shaded(holdings).filter((fund) => fund.cap === cap).map(item).join('')}</div>`).join('')}</div></div>`;
+const bubbleChart = () => {
+  const xOf = (amount) => 70 + Math.log(amount / 36000) / Math.log(560000 / 36000) * 1110;
+  const yOf = (pct) => 322 - (pct + 3) / 25 * 312;
+  const isBelow = ['Bank of India', 'Mahindra', 'Nippon'];
+  const lines = [0, 5, 10, 15].map((pct) => `<path d="M60 ${yOf(pct)}H1190" stroke="${pct ? '#e8edf7' : '#94a3b8'}"/><text x="50" y="${yOf(pct) + 4}" text-anchor="end" class="soft">${pct}%</text>`).join('');
+  const ticks = [[50000, '₹50,000'], [100000, '₹1 lakh'], [200000, '₹2 lakh'], [400000, '₹4 lakh']].map(([amount, text]) => `<text x="${xOf(amount)}" y="344" text-anchor="middle" class="soft">${text}</text>`).join('');
+  return `<div class="panel"><svg viewBox="0 0 1200 350" role="img" aria-label="Money in each fund against its return">${lines}${ticks}${holdings.map((fund) => {
+    const radius = Math.sqrt(fund.current) / 19;
+    const labelY = isBelow.includes(fund.name) ? yOf(fund.pct) + radius + 14 : yOf(fund.pct) - radius - 5;
+    return `<g><title>${details(fund)}</title><circle cx="${xOf(fund.current)}" cy="${yOf(fund.pct)}" r="${radius}" fill="${CAP_COLOURS[fund.cap]}" fill-opacity=".72" stroke="#fff"/><text x="${xOf(fund.current)}" y="${labelY}" text-anchor="middle">${fund.name}</text></g>`;
+  }).join('')}</svg><div class="key"><span>Higher = better return</span><span>Further right and bigger = more money</span><span><i style="background:#3b63e6"></i>Small Cap</span><span><i style="background:#8b5cf6"></i>Mid Cap</span></div></div>`;
+};
+const waterfallChart = () => {
+  const ordered = [...holdings].sort((first, second) => second.gain - first.gain);
+  const slot = 1200 / (ordered.length + 1);
+  const yOf = (amount) => 250 - amount / 340;
+  let running = 0;
+  const steps = ordered.map((fund, index) => {
+    const from = running;
+    running += fund.gain;
+    const x = index * slot + slot / 2;
+    const crest = yOf(Math.max(from, running));
+    return `<g><title>${details(fund)}</title><path d="M${x} ${yOf(running)}H${x + slot}" stroke="#cbd5e1" stroke-dasharray="3 3"/><rect x="${x - 25}" y="${crest}" width="50" height="${Math.max(Math.abs(fund.gain) / 340, 2)}" rx="3" fill="${fund.gain < 0 ? '#e25555' : '#34b27b'}"/><text x="${x}" y="${crest - 7}" text-anchor="middle" class="strong ${tone(fund.gain)}">${signed(fund.gain)}</text><text x="${x}" y="269" text-anchor="middle">${fund.name}</text></g>`;
+  }).join('');
+  const x = ordered.length * slot + slot / 2;
+  return `<div class="panel"><svg viewBox="0 0 1200 278" role="img" aria-label="How each fund adds to the total gain">${steps}<rect x="${x - 25}" y="${yOf(running)}" width="50" height="${running / 340}" rx="3" fill="#3b63e6"/><text x="${x}" y="${yOf(running) - 7}" text-anchor="middle" class="strong">${signed(running)}</text><text x="${x}" y="269" text-anchor="middle" class="strong">Total gain</text><path d="M0 250H1200" stroke="#cbd5e1"/></svg></div>`;
+};
+
+const mirrorChart = () => {
+  const names = [...holdings].sort((first, second) => second.current - first.current).map((fund) => fund.name);
+  const side = (person, name) => {
+    const fund = person.funds.find((candidate) => candidate.name === name);
+    if (!fund) return { figure: `<span class="figure none ${person.id}">–</span>`, bar: '<span></span>' };
+    return {
+      figure: `<span class="figure ${person.id}">${rupees(fund.current)} <small class="${tone(fund.pct)}">${percent(fund.pct)}</small></span>`,
+      bar: `<span class="bar ${person.id}" title="${details(fund)}"><i style="width:${fund.current / 2540}%"></i></span>`,
+    };
+  };
+  const head = ({ id, name, current, gain, pct }) => `<div class="head ${id}">${name} · ${rupees(current)}<small>${signed(gain)} · ${percent(pct)}</small></div>`;
+  return `<div class="panel mirror">${head(people[0])}<span></span>${head(people[1])}${names.map((name) => {
+    const [left, right] = people.map((person) => side(person, name));
+    return `${left.figure}${left.bar}<span class="fund">${name}</span>${right.bar}${right.figure}`;
+  }).join('')}</div>`;
+};
+const pairChart = () => {
+  const names = [...holdings].sort((first, second) => second.current - first.current).map((fund) => fund.name);
+  const slot = 1200 / names.length;
+  return `<div class="panel"><svg viewBox="0 0 1200 262" role="img" aria-label="Sandeep and Riya side by side for each fund">${names.map((name, index) => {
+    const x = index * slot + slot / 2;
+    const bars = people.map((person, side) => {
+      const fund = person.funds.find((candidate) => candidate.name === name);
+      if (!fund) return '';
+      const height = fund.current / 1300;
+      const left = x - 33 + side * 34;
+      return `<g><title>${person.name}, ${details(fund)}</title><rect x="${left}" y="${232 - height}" width="32" height="${height}" rx="3" fill="${person.colour}"/><text x="${left + 16}" y="${225 - height}" text-anchor="middle" style="font-size:11.5px" class="${tone(fund.pct)}">${percent(fund.pct)}</text></g>`;
+    }).join('');
+    return `${bars}<text x="${x}" y="251" text-anchor="middle">${name}</text>`;
+  }).join('')}<path d="M0 232H1200" stroke="#cbd5e1"/></svg><div class="key">${people.map(({ name, colour, current, gain, pct }) => `<span><i style="background:${colour}"></i>${name} ${rupees(current)} <span class="gain">${signed(gain)} · ${percent(pct)}</span></span>`).join('')}</div></div>`;
+};
+
+const TILE_COLOURS = [[8, '#0f7a4d', '#fff'], [2, '#7fd3a8', '#06351f'], [0, '#d6f1e2', '#0b4a2c'], [-1, '#fbd5d5', '#7f1d1d'], [-Infinity, '#ee9a9a', '#4c0b0b']];
+const layoutTiles = (funds, box) => {
+  if (funds.length === 1) return [{ fund: funds[0], box }];
+  const sum = (part) => part.reduce((total, fund) => total + fund.current, 0);
+  const half = sum(funds) / 2;
+  const cut = Math.max(1, funds.findIndex((_, index) => sum(funds.slice(0, index + 1)) >= half));
+  const ratio = sum(funds.slice(0, cut)) / sum(funds);
+  const isWide = box.width * 560 > box.height * 340;
+  const first = isWide ? { ...box, width: box.width * ratio } : { ...box, height: box.height * ratio };
+  const second = isWide ? { ...box, left: box.left + first.width, width: box.width - first.width } : { ...box, top: box.top + first.height, height: box.height - first.height };
+  return [...layoutTiles(funds.slice(0, cut), first), ...layoutTiles(funds.slice(cut), second)];
+};
+const tileMap = ({ funds }) => `<div class="map">${layoutTiles([...funds].sort((first, second) => second.current - first.current), { left: 0, top: 0, width: 1, height: 1 }).map(({ fund, box }) => {
+  const [, background, colour] = TILE_COLOURS.find(([from]) => fund.pct >= from);
+  return `<div class="tile" title="${details(fund)}" style="${Object.entries(box).map(([edge, size]) => `${edge}:${size * 100}%`).join(';')}"><div style="background:${background};color:${colour}"><b>${fund.name}</b><strong>${percent(fund.pct)}</strong>${rupees(fund.current)}</div></div>`;
+}).join('')}</div>`;
+
+const show = (target, options) => {
+  document.getElementById(target).innerHTML = options.map(([label, title, note, draw, isRecommended]) => `<section data-option="${label}">
+    <div class="option-head"><span class="option-id">${label}</span><b>${title}</b>${isRecommended ? '<span class="rec">Recommended</span>' : ''}${note}</div>${draw()}</section>`).join('');
+};
+show('holdings', [
+  ['1A', 'Column chart', 'Taller = more money. The green or red tip is the gain or loss, with the return on top.', columnChart, true],
+  ['1B', 'Donut', 'Shows how your money is divided, with the full list beside it.', donutChart],
+  ['1C', 'Bubbles', 'Shows whether your big funds are also your best ones.', bubbleChart],
+  ['1D', 'Gain steps', 'Shows which funds made your ₹71,990 gain and which pulled it down.', waterfallChart],
+  ['1E', 'One strip', 'The shortest. All your money in a single bar, with a small list below.', () => `<div class="panel">${strip(holdings)}</div>`],
+]);
+show('people', [
+  ['2A', 'Face to face', 'Sandeep on the left, Riya on the right, one line per fund. Easy to compare who holds what.', mirrorChart, true],
+  ['2B', 'Two donuts', 'One donut each, with a short list.', () => bothPeople(({ funds, current }) => `<div class="donut">${ring(funds, rupees(current), `${funds.length} funds`)}<div>${shaded(funds).map(item).join('')}</div></div>`)],
+  ['2C', 'Paired columns', 'Two columns per fund, blue for Sandeep and pink for Riya.', pairChart],
+  ['2D', 'Money maps', 'Bigger box = more money. Green = gain, red = loss.', () => bothPeople(tileMap)],
+  ['2E', 'Strip and list', 'The shortest. One bar each, with a two-column list below.', () => bothPeople(({ funds }) => strip(funds))],
+]);
+</script>
+</body>
+</html>

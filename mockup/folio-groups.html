@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Portfolio and Aditya groups</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+h2{margin:44px 0 0;font-size:21px;letter-spacing:-.02em}
+.lead{margin:0;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:26px 0 10px;font-size:14px;color:#475569}
+.option-head b{color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.rec{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+button{font-family:inherit;color:inherit;text-align:left;cursor:pointer}
+button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.portfolio{--soft:#eaf0ff;--line:#b9caf8;--ink:#1e3a8a;--solid:#3b63e6}
+.aditya{--soft:#e2f5f2;--line:#a3d9d1;--ink:#115e59;--solid:#0f766e}
+
+.panel{padding:16px;border:1px solid #d5def5;border-radius:16px;background:#fff}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,3fr);gap:12px}
+.kids{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 7px;width:100%;padding:9px 11px;border:1px solid #d5def5;border-radius:12px;background:#fff;font-size:11.5px;font-weight:600}
+.card:hover{border-color:#3b63e6}
+.card b{font-size:13.5px}
+.card .wide{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;color:#475569}
+.count{padding:1px 7px;border-radius:999px;background:#e8eeff;color:#1d4ed8;font-size:11px;font-weight:800}
+.bar{grid-column:1/-1;display:block;height:5px;margin:3px 0;border-radius:9px;background:#dfe5f3;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--solid,#3b63e6)}
+.all,.card.on{border-color:transparent;background:linear-gradient(135deg,#3b63e6,#5b21b6) border-box;color:#fff}
+:is(.all,.card.on) :is(.wide,.count){color:#fff}
+:is(.all,.card.on) :is(.bar,.count){background:rgba(255,255,255,.28)}
+:is(.all,.card.on) .bar i{background:#fff}
+
+.group{padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.group-head{display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px;width:100%;margin-bottom:9px;padding:0 3px;border:0;background:none;color:var(--ink);font-size:12.5px;font-weight:600}
+.group-head b{font-size:15px}
+.group-head .pct{margin-left:auto;font-weight:800}
+.cards-a{align-items:stretch}
+.cards-a>.card{align-content:center}
+
+.bracket{display:flex;align-items:center;gap:9px;margin-bottom:9px;color:var(--ink,#475569);font-size:12.5px;font-weight:700;white-space:nowrap}
+.bracket::before,.bracket::after{content:"";flex:1;height:9px;border:2px solid var(--solid,#94a3b8);border-bottom:0}
+.bracket::before{border-right:0;border-radius:7px 0 0}
+.bracket::after{border-left:0;border-radius:0 7px 0 0}
+
+.parents{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.parent{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.parent-top{padding:13px 15px;background:var(--solid);color:#fff}
+.parent-top div{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
+.parent-top b{font-size:17px}
+.parent-top .bar{height:6px;margin:9px 0 0;background:rgba(255,255,255,.3)}
+.parent-top .bar i{background:#fff}
+.line{display:grid;grid-template-columns:130px minmax(0,1fr) 170px 44px;align-items:center;gap:12px;width:100%;padding:10px 15px;border:0;border-top:1px solid #edf1f7;background:#fff;font-size:12.5px;font-weight:600}
+.line:hover{background:var(--soft)}
+.line .bar{grid-column:auto;margin:0}
+.line span:nth-last-child(-n+2){text-align:right}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tabs .card{padding:12px 15px}
+.tabs .card b{font-size:16px}
+.drill{margin-top:12px;padding:12px;border-radius:14px;background:#f1f4fd}
+.drill p{margin:0 0 9px;color:#475569;font-size:12.5px;font-weight:600}
+
+.table-wrap{border:1px solid #d5def5;border-radius:16px;background:#fff;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap}
+th{color:#475569;font-size:12.5px}
+tbody td{border-top:1px solid #edf1f7}
+th:first-child,td:first-child{padding-left:18px;text-align:left}
+td small{color:#64748b;font-size:12px}
+.money{background:#fef9d7}
+.strong{font-weight:800}
+.empty{color:#64748b}
+.box{display:block;padding:9px 10px;border-radius:9px;font-weight:700}
+.t0{background:#cfdafb}.t1{background:#e3cffa}.t2{background:#dcefe3}.t3{background:#f7dfbf}.t4{background:#fbdfec}
+.band{padding:9px 10px;background:var(--solid);color:#fff;font-size:13.5px;text-align:center}
+.sub{background:var(--soft);color:var(--ink)}
+.gap{border-left:10px solid #fff}
+.total{background:var(--soft);color:var(--ink);font-weight:800}
+.toggle{width:100%;border:0;background:none;color:#fff;font-size:13.5px;font-weight:700;text-align:center}
+.pill{display:inline-block;padding:4px 14px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:13px}
+.under{text-align:center;border-bottom:3px solid var(--solid)}
+.tint{background:var(--soft)}
+@media(max-width:900px){
+  .row,.parents,.tabs{grid-template-columns:1fr}
+  .kids{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+  .line{grid-template-columns:1fr auto}
+  .line .bar{grid-column:1/-1;grid-row:2}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Portfolio and Aditya groups</h1>
+<p class="lead">Pick one for the cards and one for the table, for example <b>1A 2A</b>. Figures are from your 25 Dec 2026 statements.</p>
+
+<h2>1 · Cards at the top</h2>
+<div class="option-head"><span class="option-id">1A</span><b>Group boxes</b><span class="rec">Recommended</span>Each group sits in its own tinted box with its total. Click the group name to see all its folios.</div>
+<div class="panel" id="cards-a"></div>
+<div class="option-head"><span class="option-id">1B</span><b>Bracket labels</b>Lightest change: today's cards with a bracket and name above each group.</div>
+<div class="panel" id="cards-b"></div>
+<div class="option-head"><span class="option-id">1C</span><b>Two parent cards</b>One big card per group, with its members as rows inside.</div>
+<div class="panel" id="cards-c"></div>
+<div class="option-head"><span class="option-id">1D</span><b>Group first, then members</b>Three big buttons; click one to see who is inside.</div>
+<div class="panel" id="cards-d"></div>
+
+<h2>2 · Who Owns What table</h2>
+<div class="option-head"><span class="option-id">2A</span><b>Coloured group header</b><span class="rec">Recommended</span>A second header row on top, with a gap between the groups.</div>
+<div class="table-wrap" id="table-a"></div>
+<div class="option-head"><span class="option-id">2B</span><b>Group header with totals</b>Same as 2A, plus a total column for each group.</div>
+<div class="table-wrap" id="table-b"></div>
+<div class="option-head"><span class="option-id">2C</span><b>Open and close groups</b>Starts with two totals only. Click a group name to show or hide its members.</div>
+<div class="table-wrap" id="table-c"></div>
+<div class="option-head"><span class="option-id">2D</span><b>Soft tint</b>Quietest look: a small group label with a light background down the columns.</div>
+<div class="table-wrap" id="table-d"></div>
+</main>
+
+<script>
+const groups = [
+  { id: 'portfolio', icon: '📊', name: 'Portfolio', members: [
+    { icon: '👨', name: 'Sandeep', folios: 10, invested: 951000 },
+    { icon: '👩', name: 'Riya', folios: 8, invested: 920100 },
+  ] },
+  { id: 'aditya', icon: '👦', name: 'Aditya', members: [
+    { icon: '📚', name: 'Coaching', folios: 6, invested: 110000, target: 200000 },
+    { icon: '🎓', name: 'Engineering', folios: 8, invested: 699000, target: 700000 },
+    { icon: '💍', name: 'Marriage', folios: 10, invested: 70000, target: 100000 },
+  ] },
+];
+const funds = [
+  ['Bandhan', 4, [251832, 219587, 4970, 0, 4927], 470022, 481317],
+  ['Motilal Oswal', 4, [0, 238824, 0, 215788, 15379], 450022, 469991],
+  ['Invesco India', 5, [253463, 0, 10000, 185805, 5670], 395021, 454938],
+  ['ITI', 6, [75939, 75438, 15229, 19449, 5422], 190015, 191477],
+  ['Bank of India', 3, [63952, 0, 0, 98592, 9852], 175008, 172396],
+  ['TRUSTMF', 3, [51951, 57177, 0, 0, 5316], 110004, 114444],
+];
+const money = (amount) => '₹' + Math.round(amount).toLocaleString('en-IN');
+const sum = (numbers) => numbers.reduce((total, number) => total + number, 0);
+const grandTotal = sum(groups.flatMap((group) => group.members.map((member) => member.invested)));
+
+groups.forEach((group) => {
+  group.folios = sum(group.members.map((member) => member.folios));
+  group.invested = sum(group.members.map((member) => member.invested));
+  group.target = sum(group.members.map((member) => member.target || 0));
+});
+const all = { icon: '👥', name: 'All', folios: sum(groups.map((group) => group.folios)), invested: grandTotal };
+
+const percent = (entry) => entry.target ? Math.floor(entry.invested / entry.target * 100) : Math.round(entry.invested / grandTotal * 100);
+const amountText = (entry) => money(entry.invested) + (entry.target ? ' of ' + money(entry.target) : ' invested');
+const footText = (entry) => entry.target ? money(entry.target - entry.invested) + ' to go' : 'Share of total';
+const bar = (entry) => `<span class="bar"><i style="width:${percent(entry)}%"></i></span>`;
+const card = (entry, className = '', attributes = '') => `<button type="button" class="card ${className}" ${attributes}><span>${entry.icon}</span><b>${entry.name}</b><span class="count">${entry.folios}</span><span class="wide">${amountText(entry)}</span>${bar(entry)}<span class="wide"><span>${footText(entry)}</span><b>${percent(entry)}%</b></span></button>`;
+const kids = (group) => `<div class="kids">${group.members.map((member) => card(member)).join('')}</div>`;
+const show = (id, html) => { document.getElementById(id).innerHTML = html; };
+
+show('cards-a', `<div class="row cards-a">${card(all, 'all')}${groups.map((group) => `<div class="group ${group.id}"><button type="button" class="group-head"><b>${group.icon} ${group.name}</b><span>${group.folios} folios · ${amountText(group)}</span><span class="pct">${percent(group)}%</span></button>${kids(group)}</div>`).join('')}</div>`);
+
+show('cards-b', `<div class="row"><div><div class="bracket">Everything</div>${card(all, 'all')}</div>${groups.map((group) => `<div class="${group.id}"><div class="bracket">${group.icon} ${group.name} · ${money(group.invested)}</div>${kids(group)}</div>`).join('')}</div>`);
+
+show('cards-c', `<div class="parents">${groups.map((group) => `<div class="parent ${group.id}"><div class="parent-top"><div><b>${group.icon} ${group.name}</b><b>${percent(group)}%</b></div><div><span>${amountText(group)}</span><span>${group.folios} folios</span></div>${bar(group)}</div>${group.members.map((member) => `<button type="button" class="line"><span>${member.icon} ${member.name} · ${member.folios}</span>${bar(member)}<span>${amountText(member)}</span><span>${percent(member)}%</span></button>`).join('')}</div>`).join('')}</div>`);
+
+let openGroup = 'aditya';
+function showDrill() {
+  const chosen = groups.filter((group) => openGroup === 'all' || group.id === openGroup);
+  const tab = (entry, id) => card(entry, id === openGroup ? 'on' : '', `data-group="${id}" aria-pressed="${id === openGroup}"`);
+  show('cards-d', `<div class="tabs">${tab(all, 'all')}${groups.map((group) => tab(group, group.id)).join('')}</div><div class="drill"><p>Inside ${openGroup === 'all' ? 'All' : chosen[0].name}</p><div class="kids">${chosen.flatMap((group) => group.members).map((member) => card(member)).join('')}</div></div>`);
+}
+document.getElementById('cards-d').addEventListener('click', (event) => {
+  const tab = event.target.closest('[data-group]');
+  if (!tab) return;
+  openGroup = tab.dataset.group;
+  showDrill();
+});
+showDrill();
+
+const groupStart = [0, 2];
+const openColumns = new Set();
+function showTable(id, style) {
+  const views = groups.map((group, index) => {
+    const isOpen = style !== 'c' || openColumns.has(group.id);
+    const hasTotal = style === 'b' || style === 'c';
+    return { group, start: groupStart[index], isOpen, hasTotal, span: (isOpen ? group.members.length : 0) + (hasTotal ? 1 : 0) };
+  });
+  const bandHtml = ({ group, isOpen, span }) => {
+    if (style === 'd') return `<th colspan="${span}" class="under ${group.id}"><span class="pill">${group.icon} ${group.name}</span></th>`;
+    const label = `${group.icon} ${group.name}`;
+    return `<th colspan="${span}" class="band gap ${group.id}">${style === 'c' ? `<button type="button" class="toggle" data-toggle="${group.id}" aria-expanded="${isOpen}">${isOpen ? '−' : '+'} ${label}</button>` : label}</th>`;
+  };
+  const headHtml = ({ group, isOpen, hasTotal }) => {
+    const names = isOpen ? group.members.map((member) => `${member.icon} ${member.name}`) : [];
+    if (hasTotal) names.push('Total');
+    return names.map((name, index) => `<th class="sub ${group.id}${index === 0 && style !== 'd' ? ' gap' : ''}">${name}</th>`).join('');
+  };
+  const cellsHtml = (values, { group, start, isOpen, hasTotal }) => {
+    const own = values.slice(start, start + group.members.length);
+    const cells = isOpen ? own.map((value, index) => ({ className: style === 'd' ? 'tint' : '', html: value ? `<span class="box t${start + index}">${money(value)}</span>` : '<span class="empty">–</span>' })) : [];
+    if (hasTotal) cells.push({ className: 'total', html: sum(own) ? money(sum(own)) : '–' });
+    return cells.map((cell, index) => `<td class="${group.id} ${cell.className}${index === 0 && style !== 'd' ? ' gap' : ''}">${cell.html}</td>`).join('');
+  };
+  show(id, `<table><thead><tr><th rowspan="2">Fund</th>${views.map(bandHtml).join('')}<th rowspan="2" class="money">Invested</th><th rowspan="2" class="money">Value now</th></tr><tr>${views.map(headHtml).join('')}</tr></thead><tbody>${funds.map(([name, folios, values, invested, current]) => `<tr><td><b>${name}</b> <small>Small Cap · ${folios} folios</small></td>${views.map((view) => cellsHtml(values, view)).join('')}<td class="money">${money(invested)}</td><td class="money strong">${money(current)}</td></tr>`).join('')}</tbody></table>`);
+}
+['a', 'b', 'c', 'd'].forEach((style) => showTable('table-' + style, style));
+document.getElementById('table-c').addEventListener('click', (event) => {
+  const toggle = event.target.closest('[data-toggle]');
+  if (!toggle) return;
+  const { toggle: groupId } = toggle.dataset;
+  if (!openColumns.delete(groupId)) openColumns.add(groupId);
+  showTable('table-c', 'c');
+});
+</script>
+</body>
+</html>

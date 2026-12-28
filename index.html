@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=1366">
 <meta name="robots" content="noindex, nofollow">
 <title>Wealth Dashboard</title>
 <script src="https://cdn.tailwindcss.com"></script>
@@ -21,9 +21,9 @@ window.APP_CONFIG = {
     portfolioTabLabel: "Portfolio",
     retirementTabLabel: "Retirement Planner",
     defaultTab: "family",
-    // Default page zoom applied on load (1 = 100%, 1.1 = 110%). Applied only on
-    // wider screens (>= 768px); phones stay at 100% so the mobile layout fits the
-    // viewport nicely. Your own browser zoom (Ctrl + scroll / Ctrl +/-) still
+    // Default page zoom applied on load (1 = 100%, 1.1 = 110%). Skipped only in browser
+    // windows narrower than 768px; phones show the desktop layout, so they get it too.
+    // Your own browser zoom (Ctrl + scroll / Ctrl +/-) still
     // stacks on top of this default.
     defaultZoom: 1.1,
   },
@@ -111,7 +111,6 @@ window.APP_CONFIG = {
   education: {
     child: "Child",
     childIcon: "👦",
-    childTabLabel: "👦 Child",
     goals: [
       { id: "coaching", label: "Coaching", icon: "📚", target: 200000, folios: [] },
       { id: "engineering", label: "Engineering", icon: "🎓", target: 700000, folios: [] },
@@ -307,7 +306,6 @@ window.APP_CONFIG = {
     config.portfolio.folios = Object.fromEntries(settings.people.map((person) => [person.id, keysWhere((folio) => folio.person === person.id)]));
     config.education.child = settings.child.name;
     config.education.childIcon = settings.child.icon;
-    config.education.childTabLabel = settings.child.icon + " " + settings.child.name;
     config.education.goals = settings.goals.map((goal) => ({ ...goal, folios: keysWhere((folio) => folio.bucket === goal.id) }));
     config.family.people = settings.people.map((person) => ({ ...person, aliases: person.aliases.slice(), folios: keysWhere((folio) => folio.person === person.id && folio.forceOwner) }));
     config.family.purposes = settings.purposes.map((purpose) => ({ ...purpose, folios: keysWhere((folio) => folio.bucket === purpose.id) }));
@@ -500,24 +498,37 @@ body {
 }
 
 /* Default page zoom — value comes from APP_CONFIG.meta.defaultZoom via the
-   --app-zoom variable, but is only applied on wider screens. Phones (< 768px)
-   stay at 100% so the responsive mobile layout fits the viewport cleanly. */
-:root { --app-zoom: 1; }
+   --app-zoom variable. Phones get it too: the viewport tag gives them the 1366px desktop layout. */
+:root { --app-zoom: 1; --navbar-height: 79px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (min-width: 768px) {
   :root { zoom: var(--app-zoom, 1); }
+  body { min-height: calc(100vh / var(--app-zoom, 1)); }
 }
 
-.app-navbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); color: #0f172a; padding: 12px 22px; border-bottom: 1px solid rgba(148, 163, 184, 0.22); box-shadow: 0 10px 30px -18px rgba(79, 124, 255, 0.45); }
-.app-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.app-navbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); color: #0f172a; padding: 10px 22px; border-bottom: 1px solid rgba(148, 163, 184, 0.22); box-shadow: 0 10px 30px -18px rgba(79, 124, 255, 0.45); }
+.app-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
 .app-brand .app-brand-mark { font-size: 20px; }
-.app-tabs { display: inline-flex; align-items: center; gap: 8px; }
-.tab-group { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; background: rgba(241, 245, 249, 0.6); }
-.tab-divider { width: 1px; height: 22px; background: rgba(148, 163, 184, 0.3); }
-.tab-btn { appearance: none; border: 1px solid transparent; background: transparent; color: #475569; font-family: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
-.tab-btn:hover { background: rgba(79, 124, 255, 0.1); color: #1e293b; }
-.tab-btn.is-active { background: #4f7cff; color: #fff; box-shadow: 0 8px 18px -10px rgba(79, 124, 255, 0.85); }
-.tab-btn.is-complete { background: #fef3c7; color: #78350f; }
-.tab-btn.is-complete.is-active { background: linear-gradient(135deg, #fde68a, #f5b301); color: #451a03; box-shadow: 0 8px 18px -10px rgba(217, 119, 6, 0.85); }
+.app-tabs { display: flex; align-items: center; gap: 4px; }
+.tab-group { display: flex; align-items: center; gap: 2px; border-radius: 15px; background: #f1f5fd; }
+.tab-btn { --tab-solid: #4f46e5; --tab-deep: #3730a3; --tab-soft: #e8e8ff; appearance: none; position: relative; display: flex; align-items: center; gap: 8px; padding: 8px 11px; border: 0; border-radius: 14px; background: transparent; color: #334155; font-family: inherit; text-align: left; white-space: nowrap; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
+.tab-btn[data-tab="portfolio"] { --tab-solid: #2563eb; --tab-deep: #1e40af; --tab-soft: #e0ebff; }
+.tab-btn[data-tab="education"] { --tab-solid: #3b63e6; --tab-deep: #5b21b6; --tab-soft: #e4e8ff; }
+.tab-btn[data-tab="folio"] { --tab-solid: #b45309; --tab-deep: #92400e; --tab-soft: #fdebd0; }
+.tab-btn[data-tab="projection"] { --tab-solid: #be185d; --tab-deep: #9d174d; --tab-soft: #fce1ee; }
+.tab-btn[data-tab="retirement"] { --tab-solid: #7c3aed; --tab-deep: #5b21b6; --tab-soft: #ede5ff; }
+.tab-btn-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; background: var(--tab-soft); font-size: 18px; }
+.tab-btn-name { display: block; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.tab-btn-hints { display: grid; color: #475569; font-size: 12px; font-weight: 500; }
+.tab-btn-hint { grid-area: 1 / 1; }
+.tab-btn-goal, .tab-btn.is-active .tab-btn-hint:has(+ .tab-btn-goal:not(:empty)) { visibility: hidden; }
+.tab-btn.is-active .tab-btn-goal { visibility: visible; }
+.tab-btn:hover { background: var(--tab-soft); }
+.tab-btn:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.tab-btn.is-active { background: linear-gradient(135deg, var(--tab-solid), var(--tab-deep)); color: #fff; box-shadow: 0 12px 22px -12px var(--tab-solid); }
+.tab-btn.is-active .tab-btn-hints { color: inherit; }
+.tab-btn.is-active .tab-btn-icon { background: #fff; }
+.tab-btn.is-complete { --tab-solid: #fde68a; --tab-deep: #f5b301; --tab-soft: #fef3c7; color: #78350f; }
+.tab-btn.is-complete.is-active { color: #451a03; box-shadow: 0 12px 22px -12px #d97706; }
 .sync-btn { appearance: none; border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 10px; background: #fff; color: #1e293b; font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; white-space: nowrap; cursor: pointer; }
 .sync-btn:hover { border-color: #4f7cff; color: #1d4ed8; }
 .sync-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
@@ -526,13 +537,61 @@ body {
 .app-main { width: 100%; }
 .tab-panel[hidden] { display: none; }
 
-/* On phones the tab row can't fit on one line — let it wrap below the brand
-   instead of overflowing the viewport (keeps the page free of sideways scroll). */
+@media (min-width: 1500px) {
+  :root { --navbar-height: 82px; }
+  .tab-btn { gap: 10px; padding: 9px 14px; }
+  .tab-btn-icon { width: 40px; height: 40px; font-size: 21px; }
+  .tab-btn-name { font-size: 16.5px; }
+}
+@media (min-width: 1700px) {
+  :root { --navbar-height: 88px; }
+  .tab-btn { gap: 12px; padding: 10px 16px; }
+  .tab-btn-icon { width: 46px; height: 46px; border-radius: 13px; font-size: 25px; }
+  .tab-btn-name { font-size: 18px; }
+  .tab-btn-hints { font-size: 13.5px; }
+  .app-brand { font-size: 20px; }
+}
+@media (max-width: 1919px) {
+  .app-navbar:has(.sync-btn:not([hidden])) .app-tabs { order: 1; flex: 1 1 100%; justify-content: space-between; }
+}
+@media (max-width: 1345px) {
+  :root { --navbar-height: 115px; }
+  .app-navbar { gap: 8px 16px; }
+  .app-tabs { order: 1; flex: 1 1 100%; justify-content: space-between; }
+}
+/* A phone held upright shrinks the 1366px page to about 30%, so its menu needs larger tap targets. */
+@media (min-width: 1346px) and (pointer: coarse) and (orientation: portrait) {
+  :root { --navbar-height: 159px; }
+  .app-navbar { gap: 10px 16px; }
+  .app-brand { font-size: 26px; }
+  .app-brand .app-brand-mark { font-size: 28px; }
+  .sync-btn { font-size: 18px; }
+  .app-tabs { order: 1; flex: 1 1 100%; justify-content: space-between; }
+  .tab-btn { gap: 10px; padding: 18px 10px; }
+  .tab-btn-icon { width: 50px; height: 50px; border-radius: 14px; font-size: 28px; }
+  .tab-btn-name { font-size: 18.5px; }
+  .tab-btn-hints { font-size: 14px; }
+}
+@media (max-width: 1100px) {
+  :root { --navbar-height: 136px; }
+  .app-navbar { padding-inline: 14px; }
+  .tab-btn { flex-direction: column; gap: 3px; padding: 7px 8px; text-align: center; }
+  .tab-btn-icon { width: 38px; height: 38px; font-size: 21px; }
+  .tab-btn-name { font-size: 14.5px; }
+  .tab-btn-hints { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* The negative top lets the brand row scroll away on phones, so only the tab row stays pinned. */
 @media (max-width: 720px) {
-  .app-navbar { gap: 10px 14px; padding: 10px 16px; }
-  .app-tabs { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; }
-  .tab-divider { display: none; }
-  .tab-btn { padding: 7px 12px; font-size: 13px; }
+  .app-navbar { top: -44px; gap: 6px; padding: 8px 6px 6px; }
+  .app-brand { height: 36px; padding-left: 8px; }
+  .sync-btn { height: 36px; padding-block: 0; }
+  .app-tabs { gap: 0; }
+  .tab-group { flex: 2 1 auto; gap: 0; }
+  .tab-btn { flex: 1 1 auto; padding: 6px 2px; border-radius: 12px; }
+  .tab-btn-icon { width: 36px; height: 36px; font-size: 20px; }
+  .tab-btn-name { font-size: clamp(10px, 2.9vw, 13px); letter-spacing: -0.02em; }
+  .tab-btn-more { display: none; }
+  .tab-btn-lock { position: absolute; top: 2px; left: calc(50% + 8px); }
 }
 .retirement-wrap { max-width: 80rem; margin: 0 auto; padding: 40px 16px; }
 
@@ -551,9 +610,9 @@ body {
 }
 
 /* ---- CAS upload screen: hero on the left, upload card on the right ---- */
-.upload-wrap { --upl-blue: #1f6bff; --upl-ink: #0b1533; --upl-muted: #64748b; position: relative; min-height: calc(100vh - 63px); display: flex; align-items: center; justify-content: center; padding: 40px 32px 56px; overflow: hidden; }
+.upload-wrap { --upl-blue: #1f6bff; --upl-ink: #0b1533; --upl-muted: #64748b; position: relative; min-height: calc(100vh - var(--navbar-height)); display: flex; align-items: center; justify-content: center; padding: 40px 32px 56px; overflow: hidden; }
 @media (min-width: 768px) {
-  .upload-wrap { min-height: calc(100vh / var(--app-zoom, 1) - 63px); }
+  .upload-wrap { min-height: calc(100vh / var(--app-zoom, 1) - var(--navbar-height)); }
 }
 .upload-wrap::before { content: ""; position: absolute; left: 0; bottom: 0; width: min(760px, 75%); height: 190px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 180' preserveAspectRatio='none'%3E%3Cpath d='M0 92C130 40 270 38 400 78s240 92 320 102H0Z' fill='%23c7d2fe' fill-opacity='0.28'/%3E%3Cpath d='M0 132c150-44 300-40 440-6s210 46 280 54H0Z' fill='%23a5b4fc' fill-opacity='0.2'/%3E%3C/svg%3E") no-repeat left bottom / 100% 100%; pointer-events: none; }
 .upload-layout { position: relative; width: 100%; max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); align-items: center; gap: 40px 64px; }
@@ -1106,9 +1165,39 @@ td.col-gain { font-weight: 700; }
   .fam-tab.is-reached.is-active :is(.fam-tab-amt, .fam-tab-pct, .goal-tab-left) { color: #451a03; }
   .fam-tab.is-reached.is-active .goal-tab-bar { background: rgba(69, 26, 3, 0.2); }
   .fam-tab.is-reached.is-active .goal-tab-fill { background: #78350f; }
+  .fam-tab { --seg-invested: #3b63e6; --seg-booked: #059669; --seg-gain: #a78bfa; }
+  .fam-tab.is-reached { --seg-invested: #d97706; }
+  .fam-tab.is-active { --seg-invested: #fff; --seg-gain: #c4b5fd; }
+  .fam-tab.is-reached.is-active { --seg-invested: #78350f; --seg-booked: #047857; --seg-gain: #7c3aed; }
+  .goal-tab-split { display: flex; height: 10px; cursor: pointer; }
+  .goal-tab-split:hover { box-shadow: 0 0 0 3px rgba(59, 99, 230, 0.25); }
+  .is-active .goal-tab-split:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
+  .goal-tab-legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; font-weight: 500; }
+  .goal-tab-foot { display: flex; justify-content: space-between; gap: 10px; }
+  .cap-hero { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; font-variant-numeric: tabular-nums; }
+  .cap-hero button { font-family: inherit; text-align: left; cursor: pointer; }
+  .cap-hero button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .cap-hero-all { display: grid; grid-template-columns: auto 1fr auto; align-items: center; align-content: center; gap: 0 12px; padding: 18px 22px 20px; border: 0; border-radius: 16px 16px 0 0; background: linear-gradient(135deg, #3b63e6, #5b21b6); color: #fff; }
+  .cap-hero-icon { grid-row: 1 / 3; font-size: 30px; }
+  .cap-hero-name { font-size: 19px; font-weight: 700; }
+  .cap-hero-amount { grid-column: 2; font-size: 14px; font-weight: 600; }
+  .cap-hero-pct { grid-column: 3; grid-row: 1 / 3; font-size: 24px; font-weight: 800; }
+  .cap-hero-left { grid-column: 1 / -1; margin-top: 8px; font-size: 13px; font-weight: 600; }
+  .cap-hero-bar { grid-column: 1 / -1; display: block; height: 8px; margin-top: 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
+  .cap-hero-fill { display: block; height: 100%; border-radius: 999px; background: #fff; }
+  .cap-tiles { display: grid; align-content: center; gap: 8px; padding-bottom: 12px; }
+  .cap-tile { padding: 9px 15px; border: 1px solid #d5def5; border-radius: 12px; background: #fff; color: var(--text); font-size: 13px; font-weight: 600; transition: border-color 0.15s ease, background 0.15s ease; }
+  .cap-tile:hover { border-color: #3b63e6; }
+  .cap-tile-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+  .cap-tile-top span:last-child { color: #1d4ed8; font-size: 15px; font-weight: 800; }
+  .cap-tile .cap-hero-bar { height: 5px; margin: 5px 0; background: #e4e9f5; }
+  .cap-tile .cap-hero-fill { background: #3b63e6; }
+  .cap-tile-value { display: block; color: #475569; white-space: nowrap; }
+  .cap-tile.is-active { border-color: #3b63e6; background: #e6edff; box-shadow: inset 4px 0 0 #3b63e6; }
+  .cap-tile.is-active .cap-hero-bar { background: #cfdafb; }
   .goal-dash-slot > .container { padding-top: 0; }
   .goal-dash-slot .header, .joined-header { align-items: center; margin-bottom: 0; padding: 14px 22px; border-top: 4px solid #3b63e6; background: #fff; }
-  .goal-tabs:has(.goal-tabs-head .is-active.is-reached) .goal-dash-slot .header, .fam-tablist:has(.is-active.is-reached) + .joined-header { border-top-color: #f5b301; }
+  .goal-tabs:has(.goal-tabs-head .is-active.is-reached) .goal-dash-slot .header { border-top-color: #f5b301; }
   .goal-dash-slot .header h1, .joined-header h1 { font-size: 17px; }
   .goal-dash-slot .header .sub, .joined-header .sub { color: #475569; font-size: 13px; }
   .goal-dash-slot .header + .panel { border-radius: 0 0 16px 16px; background: #fff; }
@@ -1122,6 +1211,8 @@ td.col-gain { font-weight: 700; }
   @media (max-width: 820px) {
     .fam-tablist { grid-template-columns: 1fr; }
     .fam-tab.is-active { margin-bottom: 14px; padding-bottom: 16px; border-radius: 16px; }
+    .cap-hero { grid-template-columns: minmax(0, 1fr); }
+    .cap-hero-all { border-radius: 16px; }
   }
   @media (max-width: 720px) {
     .summary-row { grid-template-columns: repeat(2, 1fr); }
@@ -1129,6 +1220,12 @@ td.col-gain { font-weight: 700; }
     .summary-row .card:nth-child(odd) { padding-left: 0; border-left: 0; }
   }
 }
+.goal-tab-seg { min-width: 6px; }
+.seg-invested { background: var(--seg-invested); }
+.seg-booked { background: var(--seg-booked); }
+.seg-gain { background: var(--seg-gain); }
+.seg-loss { background: repeating-linear-gradient(45deg, #dc2626 0 4px, #fecaca 4px 8px); }
+.goal-tab-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
 .goal-empty-dash { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 44px 20px; border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); text-align: center; }
 .goal-empty-icon { font-size: 32px; opacity: 0.7; }
 .goal-empty-sub { font-size: 12px; }
@@ -1312,7 +1409,7 @@ button.fam-card-head:hover { transform: translateY(-2px); border-color: rgba(79,
 }
 
 /* Soft light backdrop for the Overview tab so the white category cards read as clearly separated boxes */
-#tab-family { background: transparent; min-height: calc(100vh - 56px); }
+#tab-family { background: transparent; }
 #tab-family .header h1 { color: #0f172a; }
 #tab-family .header .sub { color: #475569; }
 #tab-family .footer { color: #64748b; }
@@ -1742,7 +1839,18 @@ body::before {
 .folio-count{font-size:12px;font-weight:650;color:#71809a}
 @media(max-width:600px){.folio-search-wrap{flex:1 1 100%}}
 .folio-filters{padding:14px 18px;margin-bottom:18px;border:1px solid #d5def5;border-radius:16px;background:#fff}
-.folio-profile-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+.folio-profile-cards{display:grid;grid-template-columns:minmax(0,1fr) var(--group-columns);gap:12px;margin-top:14px}
+.folio-profile-card[data-profile="all"]{align-content:center}
+.folio-group--portfolio{--group-soft:#eaf0ff;--group-line:#b9caf8;--group-ink:#1e3a8a;--group-solid:#3b63e6}
+.folio-group--child{--group-soft:#e2f5f2;--group-line:#a3d9d1;--group-ink:#115e59;--group-solid:#0f766e}
+.folio-group{min-width:0;padding:8px;border:1px solid var(--group-line);border-radius:14px;background:var(--group-soft)}
+.folio-group-head{display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px;width:100%;margin-bottom:8px;padding:5px 9px;border:0;border-radius:9px;background:none;color:var(--group-ink);font-family:inherit;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
+.folio-group-head:hover{background:#fff}
+.folio-group-head.is-active{background:var(--group-solid);color:#fff}
+.folio-group-name{font-size:15px;font-weight:800}
+.folio-group-pct{margin-left:auto;font-size:13.5px;font-weight:800}
+.folio-group-members{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.folio-group .folio-profile-fill{background:var(--group-solid)}
 .folio-profile-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:11px 13px;border:1px solid #d5def5;border-radius:14px;background:#fff;color:#0f172a;font-family:inherit;text-align:left;font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .15s ease}
 .folio-profile-card:hover{border-color:#3b63e6}
 .folio-profile-icon{font-size:19px;line-height:1.2}
@@ -1753,16 +1861,29 @@ body::before {
 .folio-profile-fill{display:block;height:100%;border-radius:999px;background:#3b63e6}
 .folio-profile-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#475569;font-size:11.5px;font-weight:600}
 .folio-profile-foot b{color:#1d4ed8;font-weight:800}
+.folio-profile-card:not([data-profile="all"]){padding:8px 11px;border-radius:12px}
+.folio-profile-card:not([data-profile="all"]) .folio-profile-icon{font-size:16px}
+.folio-profile-card:not([data-profile="all"]) .folio-profile-name{font-size:13px}
+.folio-profile-card:not([data-profile="all"]) .folio-profile-count{padding:1px 6px;font-size:11px}
+.folio-profile-card:not([data-profile="all"]) .folio-profile-amount{margin-top:3px;font-size:11.5px}
+.folio-profile-card:not([data-profile="all"]) .folio-profile-bar{height:5px;margin-top:5px}
+.folio-profile-card:not([data-profile="all"]) .folio-profile-foot{margin-top:4px;font-size:11px}
 .folio-profile-card.is-reached .folio-profile-fill{background:#d97706}
 .folio-profile-card.is-reached .folio-profile-foot,.folio-profile-card.is-reached .folio-profile-foot b{color:#92400e}
 .folio-profile-card.is-active{border-color:transparent;background:linear-gradient(135deg,#3b63e6,#5b21b6) border-box;color:#fff}
 .folio-profile-card.is-active :is(.folio-profile-amount,.folio-profile-foot,.folio-profile-foot b){color:#fff}
 .folio-profile-card.is-active :is(.folio-profile-bar,.folio-profile-count){background:rgba(255,255,255,.28);color:#fff}
 .folio-profile-card.is-active .folio-profile-fill{background:#fff}
-.folio-check-card{display:inline-flex;align-items:center;min-height:34px;padding:5px 13px;border:1px solid #a7dfbb;border-radius:999px;background:#e3f5ea;color:#14532d;font-family:inherit;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
-.folio-profile-card:focus-visible,.folio-check-card:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-.folio-check-card.has-issues{border-color:#f3c78a;background:#fdeedd;color:#7c2d12}
-.folio-check-card[aria-pressed="true"]{outline:2px solid currentColor}
+.folio-check-card{display:inline-flex;align-items:center;gap:11px;padding:8px 18px 8px 11px;border:0;border-radius:14px;background:#15803d;color:#fff;font-family:inherit;font-variant-numeric:tabular-nums;text-align:left;box-shadow:0 10px 20px -12px #15803d;cursor:pointer}
+.folio-check-card:hover{background:#166534}
+.folio-check-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#fff;color:#15803d;font-size:18px;font-weight:800}
+.folio-check-title{display:block;font-size:15px;font-weight:800;line-height:1.3}
+.folio-check-note{display:block;font-size:12px;font-weight:600;line-height:1.35}
+.folio-profile-card:focus-visible,.folio-group-head:focus-visible,.folio-check-card:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.folio-check-card.has-issues{background:#c2410c;box-shadow:0 10px 20px -12px #c2410c}
+.folio-check-card.has-issues:hover{background:#9a3412}
+.folio-check-card.has-issues .folio-check-icon{color:#c2410c}
+.folio-check-card[aria-pressed="true"]{outline:2px solid #0f172a;outline-offset:2px}
 .folio-check-block{margin-bottom:28px}
 .pdf-match{padding:18px;border:1px solid #f0e2a0;border-radius:18px;background:#fef9d7;font-variant-numeric:tabular-nums}
 .pdf-match-totals{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
@@ -1796,6 +1917,10 @@ body::before {
 .cas-theme .fund-grid>tbody>tr>td{padding:6px 10px;border-bottom:1px solid #edf1f7;font-size:13.5px;white-space:nowrap}
 .cas-theme .fund-grid>:is(thead,tbody)>tr>:first-child{padding-left:18px;text-align:left}
 .cas-theme .fund-grid>:is(thead,tbody)>tr>:last-child{padding-right:18px}
+.cas-theme .fund-grid>thead>tr>th.fund-grid-band{padding:9px 10px;background:var(--group-solid,#64748b);color:#fff;font-size:13.5px;text-align:center}
+.cas-theme .fund-grid>thead>tr>th.fund-grid-member{padding:8px 10px;background:var(--group-soft,#f1f5f9);color:var(--group-ink,#334155);text-align:right}
+.cas-theme .fund-grid>:is(thead,tbody)>tr>.fund-grid-gap{border-left:10px solid transparent;background-clip:padding-box}
+.cas-theme .fund-grid>tbody>tr.fund-grid-total>td.fund-grid-gap{background-clip:border-box}
 .fund-grid small{font-size:12px;font-weight:500}
 .cas-theme .fund-grid>tbody>tr.fund-grid-total>td{padding-block:11px;background:#e8eeff;font-weight:800}
 .fund-grid-total>td:first-child small{margin-left:7px}
@@ -1835,6 +1960,25 @@ body::before {
 .fund-dialog .modal-body{padding:18px 20px 20px}
 .fund-dialog-summary{margin:3px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .holding-dialog{width:760px}
+.fund-dialog.goal-money-dialog { width: 480px; --seg-invested: #3b63e6; --seg-booked: #059669; --seg-gain: #a78bfa; }
+.goal-money-dialog.is-reached { --seg-invested: #d97706; }
+.goal-money-dialog.is-reached .modal-header { background: linear-gradient(135deg, #fde68a, #f5b301); color: #451a03; }
+.goal-money-dialog.is-reached .modal-title { color: #451a03; }
+.goal-money-dialog.is-reached .modal-close { background: rgba(69, 26, 3, 0.12); color: #451a03; }
+.goal-money-status { display: inline-flex; margin-bottom: 32px; padding: 4px 12px; border-radius: 999px; background: #eef2ff; color: #1d4ed8; font-size: 12.5px; font-weight: 700; }
+.goal-money-dialog.is-reached .goal-money-status { background: #fef3c7; color: #92400e; }
+.goal-money-track { position: relative; }
+.goal-money-target { position: absolute; top: -22px; height: 38px; padding-right: 5px; border-right: 2px dashed #0f172a; font-size: 11.5px; font-weight: 700; white-space: nowrap; transform: translateX(-100%); }
+.goal-money-bar { display: flex; height: 16px; border-radius: 999px; background: #e4e9f5; overflow: hidden; }
+.goal-money-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 13.5px; }
+.goal-money-row small { margin-left: 6px; color: #475569; font-size: 12px; font-weight: 600; }
+.goal-money-row.is-subtotal { padding-top: 6px; border-top: 1px dashed #cbd5e1; font-weight: 700; }
+.goal-money-row.is-total { padding-top: 7px; border-top: 1px dashed #0f172a; font-weight: 700; }
+.goal-money-profit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f0fdf4; color: #14532d; font-size: 13px; font-weight: 600; }
+.goal-money-profit b { font-size: 18px; }
+.goal-money-profit span:last-child { flex-basis: 100%; font-weight: 500; }
+.goal-money-profit.is-loss { background: #fef2f2; color: #7f1d1d; }
+.goal-money-note { margin: 12px 0 0; color: #475569; font-size: 12px; }
 .holding-folio{padding:14px 18px;border:1px solid #d5def5;border-radius:16px;font-size:14px}
 .holding-folio+.holding-folio{margin-top:12px}
 .holding-folio .folio-tip-value{flex:0 1 auto;overflow-wrap:anywhere}
@@ -1966,6 +2110,9 @@ button.fund-split-item:hover{background:#f3f6ff}
 .fund-split-line b{color:#0f172a;font-size:15px;font-weight:800;overflow-wrap:anywhere}
 .fund-split-bar{display:flex;gap:2px;height:10px;margin:9px 0 8px;border-radius:5px;overflow:hidden}
 .fund-split-bar span{min-width:4px;background:rgb(var(--tint,100,116,139))}
+.fund-split-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px}
+.fund-split-group{padding:7px 10px;border-radius:9px;background:var(--group-soft,#f1f5f9)}
+.fund-split-group-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:3px;color:var(--group-ink,#334155);font-weight:800}
 .fund-split-owners{display:flex;flex-wrap:wrap;gap:4px 14px}
 .fund-split-owners>span{white-space:nowrap}
 .fund-split-dot{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:rgb(var(--tint,100,116,139))}
@@ -1978,14 +2125,17 @@ button.fund-split-item:hover{background:#f3f6ff}
   .fund-dialog .modal-body{padding:12px}
 }
 @media(max-width:1100px){
-  .folio-profile-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .folio-profile-cards{grid-template-columns:minmax(0,1fr)}
   .pdf-match-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:730px){
   .pdf-match-totals{grid-template-columns:1fr}
 }
 @media(max-width:600px){
-  .folio-profile-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .folio-check-card{flex:1 1 100%}
+  .folio-group-head>span:nth-child(2){order:1;flex-basis:100%}
+  .folio-group-members>:last-child:nth-child(odd){grid-column:1/-1}
+  .folio-group-members{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 </style>
@@ -1994,18 +2144,35 @@ button.fund-split-item:hover{background:#f3f6ff}
 <header class="app-navbar">
   <div class="app-brand"><span class="app-brand-mark">💰</span><span id="app-brand-title">Wealth Dashboard</span></div>
   <nav class="app-tabs" role="tablist">
-    <button type="button" class="tab-btn is-active" data-tab="family" role="tab" aria-selected="true" aria-controls="tab-family">🧭 Overview</button>
-    <span class="tab-divider" aria-hidden="true"></span>
+    <button type="button" class="tab-btn is-active" data-tab="family" role="tab" aria-selected="true" aria-controls="tab-family">
+      <span class="tab-btn-icon" aria-hidden="true">🧭</span>
+      <span><span class="tab-btn-name">Overview</span><span class="tab-btn-hints">At a glance</span></span>
+    </button>
     <div class="tab-group">
-      <button type="button" class="tab-btn" data-tab="portfolio" role="tab" aria-selected="false" aria-controls="tab-portfolio">📊 Portfolio</button>
-      <button type="button" class="tab-btn" data-tab="education" role="tab" aria-selected="false" aria-controls="tab-education">👦 Child</button>
+      <button type="button" class="tab-btn" data-tab="portfolio" role="tab" aria-selected="false" aria-controls="tab-portfolio">
+        <span class="tab-btn-icon" aria-hidden="true">📊</span>
+        <span><span class="tab-btn-name">Portfolio</span><span class="tab-btn-hints">Our funds</span></span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="education" role="tab" aria-selected="false" aria-controls="tab-education">
+        <span class="tab-btn-icon" id="child-tab-icon" aria-hidden="true">👦</span>
+        <span>
+          <span class="tab-btn-name"><span id="child-tab-name">Child</span><span class="tab-btn-lock" id="child-tab-lock" aria-hidden="true" hidden> 🔒</span></span>
+          <span class="tab-btn-hints"><span class="tab-btn-hint" id="child-tab-hint">His goals</span><span class="tab-btn-hint tab-btn-goal" id="child-tab-goal"></span></span>
+        </span>
+      </button>
     </div>
-    <span class="tab-divider" aria-hidden="true"></span>
-    <button type="button" class="tab-btn" data-tab="folio" role="tab" aria-selected="false" aria-controls="tab-folio">📑 Folio Management</button>
-    <span class="tab-divider" aria-hidden="true"></span>
-    <button type="button" class="tab-btn" data-tab="projection" role="tab" aria-selected="false" aria-controls="tab-projection">🎯 Projection</button>
-    <span class="tab-divider" aria-hidden="true"></span>
-    <button type="button" class="tab-btn" data-tab="retirement" role="tab" aria-selected="false" aria-controls="tab-retirement">📈 Retirement Planner</button>
+    <button type="button" class="tab-btn" data-tab="folio" role="tab" aria-selected="false" aria-controls="tab-folio">
+      <span class="tab-btn-icon" aria-hidden="true">📑</span>
+      <span><span class="tab-btn-name">Folio<span class="tab-btn-more"> Management</span></span><span class="tab-btn-hints">Who owns what</span></span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="projection" role="tab" aria-selected="false" aria-controls="tab-projection">
+      <span class="tab-btn-icon" aria-hidden="true">🎯</span>
+      <span><span class="tab-btn-name">Projection</span><span class="tab-btn-hints">Future value</span></span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="retirement" role="tab" aria-selected="false" aria-controls="tab-retirement">
+      <span class="tab-btn-icon" aria-hidden="true">📈</span>
+      <span><span class="tab-btn-name">Retirement<span class="tab-btn-more"> Planner</span></span><span class="tab-btn-hints">Life after work</span></span>
+    </button>
   </nav>
   <button type="button" class="sync-btn" id="sync-btn" aria-live="polite" hidden></button>
 </header>
@@ -2733,6 +2900,19 @@ button.fund-split-item:hover{background:#f3f6ff}
   </form>
 </dialog>
 
+<dialog id="goal-money-dialog" class="proj-dialog fund-dialog goal-money-dialog" aria-labelledby="goal-money-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="goal-money-title"></h2>
+        <p class="fund-dialog-summary" id="goal-money-summary"></p>
+      </div>
+      <form method="dialog"><button type="submit" class="modal-close" aria-label="Close">&times;</button></form>
+    </div>
+    <div class="modal-body" id="goal-money-body"></div>
+  </div>
+</dialog>
+
 <!-- ==================== Tab switching ==================== -->
 <script>
 (function () {
@@ -2776,7 +2956,8 @@ button.fund-split-item:hover{background:#f3f6ff}
   document.documentElement.style.setProperty("--app-zoom", (typeof defaultZoom === "number" ? defaultZoom : 1).toString());
   window.addEventListener("portfolio-config", function () {
     var education = window.APP_CONFIG.education;
-    document.querySelector('.tab-btn[data-tab="education"]').textContent = education.childTabLabel;
+    document.getElementById("child-tab-icon").textContent = education.childIcon;
+    document.getElementById("child-tab-name").textContent = education.child;
     document.getElementById("tab-education").setAttribute("aria-label", education.child + " goals");
   });
 })();
@@ -3634,18 +3815,16 @@ function isTargetReached(current, target) {
   return target > 0 && current >= target;
 }
 
-function buildProgressTab({ icon, label, current, target, note = "" }) {
+function buildTargetProgress(current, target) {
+  if (!(target > 0)) {
+    return { pctText: "", barHtml: "" };
+  }
   const isReached = isTargetReached(current, target);
-  const progressPct = target > 0 ? Math.min(isReached ? 100 : 99, Math.round(current / target * 100)) : 0;
-  const noteHtml = note ? " &middot; " + note : "";
-  return (
-    '<span class="goal-icon">' + escapeHtml(icon) + '</span><span class="goal-tab-name">' + escapeHtml(label) + "</span>" +
-    (target > 0
-      ? '<span class="fam-tab-amt">\u20B9' + formatAmount(current) + " of \u20B9" + formatAmount(target) + '</span><span class="fam-tab-pct">' + (isReached ? "\u{1F3C6} " : "") + progressPct + "%</span>" +
-        '<span class="goal-tab-bar"><span class="goal-tab-fill" style="width:' + progressPct + '%"></span></span>' +
-        '<span class="goal-tab-left">' + (isReached ? "Goal reached \u2713" : "\u20B9" + formatAmount(target - current) + " to go") + noteHtml + "</span>"
-      : '<span class="fam-tab-amt">\u20B9' + formatAmount(current) + noteHtml + "</span>")
-  );
+  const progressPct = Math.min(isReached ? 100 : 99, Math.round(current / target * 100));
+  return {
+    pctText: (isReached ? "\u{1F3C6} " : "") + progressPct + "%",
+    barHtml: '<span class="cap-hero-bar"><span class="cap-hero-fill" style="width:' + progressPct + '%"></span></span>',
+  };
 }
 
 function renderDashboard(portfolio, hasCapCards = false, today = new Date()) {
@@ -3675,8 +3854,8 @@ function renderDashboard(portfolio, hasCapCards = false, today = new Date()) {
 
   const capIntro = hasCapCards
     ? '<div class="header-titles portfolio-intro"><h1>' + escapeHtml(portfolio.owners.map(firstNameOf).join(" + ") || investorName) + "</h1>" +
-      '<div class="sub">Value now against target &middot; select one to see its funds</div></div>' +
-      '<div class="fam-tablist" id="cap-cards"></div>'
+      '<div class="sub">Value now against target &middot; click Small or Mid Cap to see only its funds</div></div>' +
+      '<div class="cap-hero" id="cap-cards"></div>'
     : "";
 
   return (
@@ -3977,18 +4156,35 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
   }
 
   function buildCapCards(holdings) {
-    const icons = { All: "\u{1F4BC}", "Small Cap": "\u{1F680}", "Mid Cap": "\u{1F331}" };
-    return ["All", ...new Set(holdings.map((holding) => holding.cap))].map((cap) => {
-      const funds = cap === "All" ? holdings : holdings.filter((holding) => holding.cap === cap);
-      const { current } = sumHoldings(funds);
-      const target = capTargetOf(cap);
-      const isActive = cap === activeCap;
+    const icons = { "Small Cap": "\u{1F680}", "Mid Cap": "\u{1F331}" };
+    const fundsText = (funds) => funds.length + (funds.length === 1 ? " fund" : " funds");
+    const buttonAttributes = (cap, className) => 'type="button" class="' + className + (cap === activeCap ? " is-active" : "") + '" data-cap="' + escapeText(cap) + '" aria-pressed="' + (cap === activeCap) + '"';
+    const { current } = sumHoldings(holdings);
+    const target = capTargetOf("All");
+    const { pctText, barHtml } = buildTargetProgress(current, target);
+    const leftText = target > 0 ? (isTargetReached(current, target) ? "Goal reached \u2713" : "\u20B9" + formatAmount(target - current) + " to go") + " \u00b7 " : "";
+    const tiles = [...new Set(holdings.map((holding) => holding.cap))].map((cap) => {
+      const funds = holdings.filter((holding) => holding.cap === cap);
+      const capCurrent = sumHoldings(funds).current;
+      const progress = buildTargetProgress(capCurrent, capTargetOf(cap));
       return (
-        '<button type="button" class="fam-tab' + (isActive ? " is-active" : "") + (isTargetReached(current, target) ? " is-reached" : "") + '" data-cap="' + escapeText(cap) + '" aria-pressed="' + isActive + '">' +
-        buildProgressTab({ icon: icons[cap] || "\u{1F4C1}", label: cap === "All" ? "All funds" : cap, current, target, note: funds.length + (funds.length === 1 ? " fund" : " funds") }) +
+        "<button " + buttonAttributes(cap, "cap-tile") + ">" +
+        '<span class="cap-tile-top"><span>' + (icons[cap] || "\u{1F4C1}") + " " + escapeText(cap) + "</span><span>" + progress.pctText + "</span></span>" +
+        progress.barHtml +
+        '<span class="cap-tile-value">\u20B9' + formatAmount(capCurrent) + " \u00b7 " + fundsText(funds) + "</span>" +
         "</button>"
       );
     }).join("");
+    return (
+      "<button " + buttonAttributes("All", "cap-hero-all") + ">" +
+      '<span class="cap-hero-icon" aria-hidden="true">\u{1F4BC}</span><span class="cap-hero-name">All funds</span>' +
+      '<span class="cap-hero-amount">\u20B9' + formatAmount(current) + (target > 0 ? " of \u20B9" + formatAmount(target) : "") + "</span>" +
+      '<span class="cap-hero-pct">' + pctText + "</span>" +
+      barHtml +
+      '<span class="cap-hero-left">' + leftText + fundsText(holdings) + "</span>" +
+      "</button>" +
+      '<div class="cap-tiles">' + tiles + "</div>"
+    );
   }
 
   function buildGraphGroup(cap, modifier, funds, ownerColors) {
@@ -4255,7 +4451,8 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     if (!capButton) {
       return;
     }
-    activeCap = capButton.getAttribute("data-cap");
+    const clickedCap = capButton.getAttribute("data-cap");
+    activeCap = capCards && clickedCap === activeCap ? "All" : clickedCap;
     refreshOverview();
   });
   if (ownerPies) {
@@ -4804,6 +5001,93 @@ function renderGoalDetail(goal, stats) {
   );
 }
 
+function goalMoneySplit(invested, current, target) {
+  const booked = Math.max(0, invested - target);
+  const change = current - invested;
+  const loss = Math.max(0, -change);
+  const own = invested - booked;
+  const segments = [
+    ["invested", own - Math.max(0, loss - booked)],
+    ["booked", Math.max(0, booked - loss)],
+    ["gain", Math.max(0, change)],
+    ["loss", loss],
+  ].filter(([, amount]) => amount > 0);
+  return { invested, current, target, own, booked, change, scale: Math.max(target, invested, current), segments };
+}
+
+function goalMoneyBarHtml(money, className, attributes = "") {
+  const filled = money.segments.reduce((sum, [, amount]) => sum + amount, 0);
+  return (
+    '<span class="' + className + '"' + attributes + ">" +
+    money.segments.map(([kind, amount]) => '<span class="goal-tab-seg seg-' + kind + '" style="flex-grow:' + amount.toFixed(2) + '"></span>').join("") +
+    (money.scale > filled ? '<span style="flex-grow:' + (money.scale - filled).toFixed(2) + '"></span>' : "") +
+    "</span>"
+  );
+}
+
+function goalMoneyDot(kind) {
+  return '<span class="goal-tab-dot seg-' + kind + '"></span>';
+}
+
+function goalMoneyChange(money) {
+  return money.change < 0 ? { kind: "loss", label: "Current loss" } : { kind: "gain", label: "Current gain" };
+}
+
+function goalMoneyPercent(amount, base) {
+  return base > 0 ? (amount < 0 ? "\u2212" : "+") + Math.abs(amount / base * 100).toFixed(1) + "%" : "";
+}
+
+function goalCardMoneyHtml(money, goalIndex, isReached) {
+  const change = goalMoneyChange(money);
+  const keyHtml = (kind, label, value) => "<span>" + goalMoneyDot(kind) + label + " <b>" + value + "</b></span>";
+  return (
+    goalMoneyBarHtml(money, "goal-tab-bar goal-tab-split", ' data-goal-index="' + goalIndex + '" title="Click for the money breakdown"') +
+    '<span class="goal-tab-legend">' +
+    keyHtml("invested", isReached ? "Target amount" : "Invested", folioExplorerMoney(money.own)) +
+    (money.booked > 0 ? keyHtml("booked", "Booked profit", folioExplorerProfit(money.booked)) : "") +
+    keyHtml(change.kind, change.label, folioExplorerProfit(money.change)) +
+    "</span>" +
+    '<span class="goal-tab-left goal-tab-foot"><span>' + (isReached ? "Goal reached \u2713" : folioExplorerMoney(money.target - money.invested) + " to go") + "</span><b>Current total " + folioExplorerMoney(money.current) + "</b></span>"
+  );
+}
+
+function goalMoneyDetailsHtml(money, isReached, progressPct) {
+  const change = goalMoneyChange(money);
+  const totalProfit = money.current - money.own;
+  const rowHtml = (label, value, modifier = "") => '<div class="goal-money-row' + modifier + '"><span>' + label + "</span><b>" + value + "</b></div>";
+  const status = isReached
+    ? "\u{1F3C6} Goal reached &middot; target " + folioExplorerMoney(money.target)
+    : progressPct + "% invested &middot; " + folioExplorerMoney(money.target - money.invested) + " to go of " + folioExplorerMoney(money.target);
+  return (
+    '<div class="goal-money-status">' + status + "</div>" +
+    '<div class="goal-money-track"><span class="goal-money-target" style="left:' + (money.target / money.scale * 100).toFixed(1) + '%">Target ' + folioExplorerMoney(money.target) + "</span>" + goalMoneyBarHtml(money, "goal-money-bar") + "</div>" +
+    rowHtml(goalMoneyDot("invested") + (money.booked > 0 ? "Your money, up to the target" : "Invested"), folioExplorerMoney(money.own)) +
+    (money.booked > 0 ? rowHtml(goalMoneyDot("booked") + "Booked profit, reinvested", folioExplorerProfit(money.booked)) + rowHtml("Invested", folioExplorerMoney(money.invested), " is-subtotal") : "") +
+    rowHtml(goalMoneyDot(change.kind) + change.label, folioExplorerProfit(money.change) + "<small>" + goalMoneyPercent(money.change, money.invested) + "</small>") +
+    rowHtml("Current total", folioExplorerMoney(money.current), " is-total") +
+    '<div class="goal-money-profit' + (totalProfit < 0 ? " is-loss" : "") + '"><span>Total profit so far</span><b>' + folioExplorerProfit(totalProfit) + "</b>" +
+    (money.own > 0 ? "<span>" + goalMoneyPercent(totalProfit, money.own) + " on your " + folioExplorerMoney(money.own) + "</span>" : "") + "</div>" +
+    '<p class="goal-money-note">' + (money.booked > 0
+      ? "Booked profit is profit you sold and put back into this goal, so invested is now above the target."
+      : "Booked profit shows here once the target is reached and you sell some profit and reinvest it.") + "</p>"
+  );
+}
+
+function openGoalMoneyDialog(view, asOf) {
+  const dialog = document.getElementById("goal-money-dialog");
+  dialog.classList.toggle("is-reached", view.progress.isReached);
+  dialog.querySelector("#goal-money-title").textContent = (view.goal.icon ? view.goal.icon + " " : "") + (view.goal.label || view.goal.id);
+  dialog.querySelector("#goal-money-summary").textContent = "Money breakdown \u00b7 as of " + asOf;
+  dialog.querySelector("#goal-money-body").innerHTML = goalMoneyDetailsHtml(view.money, view.progress.isReached, view.progress.progressPct);
+  dialog.showModal();
+}
+
+document.getElementById("goal-money-dialog").addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) {
+    event.currentTarget.close();
+  }
+});
+
 function mountGoals(root, portfolio, goals) {
   if (!root) {
     return;
@@ -4813,12 +5097,14 @@ function mountGoals(root, portfolio, goals) {
     const schemes = portfolio.schemes.filter((scheme) => goalIdForScheme(scheme) === goal.id);
     const subset = portfolioFromSchemes(portfolio, schemes);
     subset.investor = Object.assign({}, subset.investor, { name: (goal.icon ? goal.icon + " " : "") + (goal.label || goal.id) });
-    return { goal, subset, progress: investedTargetProgress(subset.total_invested, goal.target) };
+    const progress = investedTargetProgress(subset.total_invested, goal.target);
+    const money = goal.target > 0 ? goalMoneySplit(progress.invested, subset.total_current, goal.target) : null;
+    return { goal, subset, progress, money };
   });
   areChildGoalsLocked = goalViews.length > 0 && goalViews.every((view) => view.progress.isReached);
-  const childTab = document.querySelector('.tab-btn[data-tab="education"]');
-  childTab.textContent = window.APP_CONFIG.education.childTabLabel + (areChildGoalsLocked ? " \u00b7 Done \u{1F512}" : "");
-  childTab.classList.toggle("is-complete", areChildGoalsLocked);
+  document.querySelector('.tab-btn[data-tab="education"]').classList.toggle("is-complete", areChildGoalsLocked);
+  document.getElementById("child-tab-lock").hidden = !areChildGoalsLocked;
+  document.getElementById("child-tab-hint").textContent = areChildGoalsLocked ? "Goals done" : "His goals";
   const introText = areChildGoalsLocked
     ? "\u{1F3C6} All " + goalViews.length + " goals reached &middot; \u{1F512} folios locked &middot; raise a target to unlock"
     : goalViews.length + " goals &middot; select one to see its portfolio";
@@ -4835,8 +5121,7 @@ function mountGoals(root, portfolio, goals) {
     const { invested, isReached, progressPct } = view.progress;
     const progressHtml = target > 0
       ? '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + " of \u20B9" + formatAmount(target) + '</span><span class="fam-tab-pct">' + (isReached ? "\u{1F3C6} " : "") + progressPct + "%</span>" +
-        '<span class="goal-tab-bar"><span class="goal-tab-fill" style="width:' + progressPct + '%"></span></span>' +
-        '<span class="goal-tab-left">' + (isReached ? "Goal reached \u2713" : "\u20B9" + formatAmount(target - invested) + " to go") + "</span>"
+        goalCardMoneyHtml(view.money, index, isReached)
       : '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + "</span>";
     return (
       '<button class="fam-tab' + (isActive ? " is-active" : "") + (isReached ? " is-reached" : "") + '" type="button" role="tab" id="goal-tab-' + index + '" aria-controls="goal-panel-' + index + '" aria-selected="' + (isActive ? "true" : "false") + '">' +
@@ -4865,6 +5150,13 @@ function mountGoals(root, portfolio, goals) {
     "</div>" +
     '<div class="container"><div class="footer">Targets are set in portfolio-import.js &middot; parsed in your browser.</div></div>';
   root.style.display = "";
+  const moneyAsOf = portfolio.valuation_date ? formatDisplayDate(portfolio.valuation_date) : "latest available";
+  root.querySelector(".goal-tabs-head").addEventListener("click", (event) => {
+    const bar = event.target.closest("[data-goal-index]");
+    if (bar) {
+      openGoalMoneyDialog(goalViews[Number(bar.dataset.goalIndex)], moneyAsOf);
+    }
+  });
 
   goalViews.forEach((view, index) => {
     const slot = root.querySelector("#goal-dash-" + index);
@@ -4879,6 +5171,17 @@ function mountGoals(root, portfolio, goals) {
   });
 
   wireFamilyTabs(root);
+
+  if (goalViews.length) {
+    const activeGoalHint = document.getElementById("child-tab-goal");
+    const showActiveGoal = (goal) => {
+      activeGoalHint.textContent = (goal.icon ? goal.icon + " " : "") + (goal.label || goal.id);
+    };
+    showActiveGoal(goalViews[defaultIndex].goal);
+    goalViews.forEach((view, index) => {
+      root.querySelector("#goal-tab-" + index).addEventListener("click", () => showActiveGoal(view.goal));
+    });
+  }
 }
 
 function renderGoalEmptyDash(goal) {
@@ -4957,6 +5260,7 @@ function codedFolioEntry(entry, usedFor, codedIn) {
 let codedFolioEntries = [];
 let codedFolioKeys = new Set();
 let folioExplorerProfiles = [];
+let folioExplorerGroups = [];
 
 function isTrackedScheme(scheme) {
   return codedFolioKeys.has(scheme.folioKey) || codedFolioKeys.has(normalizeFolio(scheme.folio));
@@ -5026,9 +5330,11 @@ function folioExplorerMatches(row, query) {
   });
 }
 
-function folioExplorerProfileMatches(row) {
-  if (folioExplorer.profile === 'all') return true;
-  return String(row.usedFor || '').trim().toLowerCase() === folioExplorer.profile.toLowerCase();
+function folioExplorerProfileMatches(row, profileValue = folioExplorer.profile) {
+  if (profileValue === 'all') return true;
+  const group = folioExplorerGroups.find((candidate) => candidate.value === profileValue);
+  const usedFor = String(row.usedFor || '').trim().toLowerCase();
+  return (group ? group.members.map((member) => member.value) : [profileValue]).some((value) => value.toLowerCase() === usedFor);
 }
 
 function folioExplorerMoney(amount) { return "₹" + formatAmount(amount); }
@@ -5216,10 +5522,24 @@ function folioTableHtml(rows, fundTitle, assignTargets, valueBoxes = new Map()) 
 
 function fundGridUses(rows) {
   const usedValues = new Set(rows.map((row) => row.usedFor));
-  const profileUses = folioExplorerProfiles.slice(1).map((profile, index) => ({ value: profile.value, label: profile.icon + ' ' + profile.label, tone: index % 5 }));
+  const profileUses = folioExplorerProfiles.slice(1).map((profile, index) => ({ value: profile.value, label: profile.icon + ' ' + profile.label, tone: index % 5, groupId: profile.groupId }));
   const profileValues = new Set(profileUses.map((use) => use.value));
   const otherUses = [...usedValues].filter((value) => !profileValues.has(value)).map((value) => ({ value, label: value, tone: 'other' }));
-  return profileUses.filter((use) => usedValues.has(use.value)).concat(otherUses);
+  return profileUses.filter((use) => usedValues.has(use.value)).concat(otherUses)
+    .map((use, index, uses) => ({ ...use, gapClass: index === 0 || uses[index - 1].groupId !== use.groupId ? ' fund-grid-gap' : '' }));
+}
+
+function fundGridHeadHtml(uses) {
+  const rowSpan = uses.length ? ' rowspan="2"' : '';
+  const bands = [...new Set(uses.map((use) => use.groupId))].map((groupId) => {
+    const group = folioExplorerGroups.find((candidate) => candidate.id === groupId);
+    return '<th scope="colgroup" colspan="' + uses.filter((use) => use.groupId === groupId).length + '" class="fund-grid-band fund-grid-gap' + (group ? ' folio-group--' + group.id : '') + '">' +
+      escapeHtml(group ? group.icon + ' ' + group.label : 'Other') + '</th>';
+  }).join('');
+  const members = uses.map((use) => '<th class="fund-grid-member' + use.gapClass + (use.groupId ? ' folio-group--' + use.groupId : '') + '">' + escapeHtml(use.label) + '</th>').join('');
+  return '<thead><tr><th' + rowSpan + '>Fund</th>' + bands +
+    '<th' + rowSpan + ' class="fund-grid-money">Invested</th><th' + rowSpan + ' class="fund-grid-money">Value now</th><th' + rowSpan + '>Return</th></tr>' +
+    (members ? '<tr>' + members + '</tr>' : '') + '</thead>';
 }
 
 function fundGridUseSum(rows, use) {
@@ -5232,7 +5552,7 @@ function fundGridTotalRowHtml(label, rows, uses, className) {
   return '<tr class="' + className + '"><td>' + label + '<small>' + rows.length + ' folio' + (rows.length === 1 ? '' : 's') + '</small></td>' +
     uses.map((use) => {
       const amount = fundGridUseSum(rows, use);
-      return '<td class="' + (amount ? '' : 'is-empty') + '" data-label="' + escapeHtml(use.label) + '">' + (amount ? folioExplorerMoney(amount) : '\u2013') + '</td>';
+      return '<td class="' + (amount ? '' : 'is-empty') + use.gapClass + '" data-label="' + escapeHtml(use.label) + '">' + (amount ? folioExplorerMoney(amount) : '\u2013') + '</td>';
     }).join('') +
     '<td class="fund-grid-money" data-label="Invested">' + folioExplorerMoney(invested) + '</td><td class="fund-grid-money" data-label="Value now">' + folioExplorerMoney(current) + '</td>' +
     '<td data-label="Return">' + folioExplorerGain(invested, current) + '</td></tr>';
@@ -5257,8 +5577,8 @@ function fundGridFundHtml(fund, uses, valueBoxes) {
   const current = folioExplorerSum(fund.rows, 'current');
   const useCells = uses.map((use) => {
     const amount = fundGridUseSum(fund.rows, use);
-    if (!amount) return '<td class="is-empty" data-label="' + escapeHtml(use.label) + '">\u2013</td>';
-    return '<td class="fund-grid-use" data-label="' + escapeHtml(use.label) + '">' + valueBoxes.get(use.value)(amount) + '</td>';
+    if (!amount) return '<td class="is-empty' + use.gapClass + '" data-label="' + escapeHtml(use.label) + '">\u2013</td>';
+    return '<td class="fund-grid-use' + use.gapClass + '" data-label="' + escapeHtml(use.label) + '">' + valueBoxes.get(use.value)(amount) + '</td>';
   }).join('');
   return '<tr class="fund-grid-fund"' + openAttributes + '><td><button type="button" class="fund-grid-name"' + openAttributes + ' aria-haspopup="dialog"><b>' + escapeHtml(gridName) + '</b><small>' + fund.rows[0].cap + ' Cap · ' + fund.rows.length + ' folio' + (fund.rows.length === 1 ? '' : 's') + '</small></button></td>' +
     useCells + '<td class="fund-grid-money" data-label="Invested">' + folioExplorerMoney(invested) + '</td><td class="fund-grid-money fund-grid-value" data-label="Value now">' + folioExplorerMoney(current) + '</td>' +
@@ -5275,7 +5595,12 @@ function fundSplitItemHtml(title, rows, uses, fundKey) {
     : ' class="fund-split-item is-total"';
   const split = !shares.length ? '' :
     '<span class="fund-split-bar" aria-hidden="true">' + shares.map((share) => '<span class="fund-grid-box--' + share.tone + '" style="flex:' + share.amount.toFixed(2) + ' 0 0"></span>').join('') + '</span>' +
-    '<span class="fund-split-owners">' + shares.map((share) => '<span><span class="fund-split-dot fund-grid-box--' + share.tone + '" aria-hidden="true"></span>' + escapeHtml(share.label) + ' <b>' + folioExplorerMoney(share.amount) + '</b></span>').join('') + '</span>';
+    '<span class="fund-split-groups">' + [...new Set(shares.map((share) => share.groupId))].map((groupId) => {
+      const group = folioExplorerGroups.find((candidate) => candidate.id === groupId);
+      const groupShares = shares.filter((share) => share.groupId === groupId);
+      return '<span class="fund-split-group' + (group ? ' folio-group--' + group.id : '') + '"><span class="fund-split-group-head"><span>' + escapeHtml(group ? group.icon + ' ' + group.label : 'Other') + '</span><span>' + folioExplorerMoney(folioExplorerSum(groupShares, 'amount')) + '</span></span>' +
+        '<span class="fund-split-owners">' + groupShares.map((share) => '<span><span class="fund-split-dot fund-grid-box--' + share.tone + '" aria-hidden="true"></span>' + escapeHtml(share.label) + ' <b>' + folioExplorerMoney(share.amount) + '</b></span>').join('') + '</span></span>';
+    }).join('') + '</span>';
   return '<' + tag + attributes + '><span class="fund-split-line"><b>' + escapeHtml(title) + '</b><b>' + folioExplorerMoney(current) + '</b></span>' +
     '<span class="fund-split-line"><span>' + rows.length + ' folio' + (rows.length === 1 ? '' : 's') + ' · Invested ' + folioExplorerMoney(invested) + '</span>' + folioExplorerGain(invested, current) + '</span>' +
     split + '</' + tag + '>';
@@ -5333,8 +5658,7 @@ function fundGridHtml(small, mid) {
   return '<section class="folio-check-block">' +
     folioExplorerSectionHeader(caps.map((cap) => cap.label).join(' & ') + ' · Who Owns What', funds.length + ' fund' + (funds.length === 1 ? '' : 's') + ' · ' + rows.length + ' folio' + (rows.length === 1 ? '' : 's'),
       'Click any row to see its folios, then use ✏️ to change or 🗑️ to remove one.') +
-    '<div class="fund-grid-wrap"><table class="fund-grid"><thead><tr><th>Fund</th>' + uses.map((use) => '<th>' + escapeHtml(use.label) + '</th>').join('') +
-    '<th class="fund-grid-money">Invested</th><th class="fund-grid-money">Value now</th><th>Return</th></tr></thead><tbody>' + body + '</tbody></table>' + fundSplitHtml(caps, uses) + '</div></section>';
+    '<div class="fund-grid-wrap"><table class="fund-grid">' + fundGridHeadHtml(uses) + '<tbody>' + body + '</tbody></table>' + fundSplitHtml(caps, uses) + '</div></section>';
 }
 
 function folioExplorerSection(rows, name, note, emptyMessage, isOpen = false, canAssign = false) {
@@ -5403,32 +5727,39 @@ function refreshFolioExplorer() {
   const query = folioExplorer.query.trim();
   const isCheckView = folioExplorer.view === 'Check';
   const queryMatches = folioExplorer.records.filter((row) => folioExplorerMatches(row, query));
-  const profileCounts = new Map();
-  for (const row of queryMatches) {
-    const profileKey = String(row.usedFor || '').trim().toLowerCase();
-    profileCounts.set(profileKey, (profileCounts.get(profileKey) || 0) + 1);
-  }
-  root.querySelectorAll('.folio-profile-card').forEach((tab) => {
+  root.querySelectorAll('.folio-profile-cards [data-profile]').forEach((tab) => {
     const profile = tab.dataset.profile;
     const active = !isCheckView && profile === folioExplorer.profile;
     tab.classList.toggle('is-active', active);
     tab.setAttribute('aria-selected', String(active));
-    tab.querySelector('.folio-profile-count').textContent = profile === 'all' ? queryMatches.length : (profileCounts.get(profile.toLowerCase()) || 0);
+    tab.querySelector('[data-folio-count]').textContent = queryMatches.filter((row) => folioExplorerProfileMatches(row, profile)).length;
   });
   const untracked = queryMatches.filter((row) => !row.isCoded);
   const coded = folioExplorer.coded.filter((entry) => folioExplorerMatches(entry, query));
   const removedCount = coded.filter((entry) => !entry.inCas).length;
   const checkCard = root.querySelector('.folio-check-card');
   checkCard.setAttribute('aria-pressed', String(isCheckView));
-  checkCard.classList.toggle('has-issues', untracked.length + removedCount > 0);
-  checkCard.querySelector('[data-check="untracked"]').textContent = untracked.length;
-  checkCard.querySelector('[data-check="removed"]').textContent = removedCount;
+  // Counts ignore the search, so a query can never hide an untracked folio.
+  const totalCount = folioExplorer.records.length;
+  const untrackedTotal = folioExplorer.records.filter((row) => !row.isCoded).length;
+  const removedTotal = folioExplorer.coded.filter((entry) => !entry.inCas).length;
+  const hasIssues = untrackedTotal + removedTotal > 0;
+  let checkTitle = 'All ' + totalCount + ' folios tracked';
+  if (untrackedTotal) checkTitle = untrackedTotal + ' folio' + (untrackedTotal === 1 ? '' : 's') + ' not tracked';
+  else if (removedTotal) checkTitle = removedTotal + ' folio' + (removedTotal === 1 ? '' : 's') + ' to remove';
+  checkCard.classList.toggle('has-issues', hasIssues);
+  checkCard.querySelector('.folio-check-icon').textContent = hasIssues ? '!' : '\u2713';
+  checkCard.querySelector('.folio-check-title').textContent = checkTitle;
+  checkCard.querySelector('.folio-check-note').textContent = hasIssues
+    ? (totalCount - untrackedTotal) + ' of ' + totalCount + ' tracked · ' + removedTotal + ' to remove · Review \u203A'
+    : '0 not tracked · 0 to remove';
   const matching = queryMatches.filter((row) => folioExplorerProfileMatches(row));
   const all = matching.filter((row) => row.cap === "Small" || row.cap === "Mid");
   const small = all.filter((row) => row.cap === "Small");
   const mid = all.filter((row) => row.cap === "Mid");
   const results = root.querySelector('#folio-explorer-results');
-  const scope = folioExplorer.profile === 'all' ? '' : ' for ' + escapeHtml(folioExplorer.profile);
+  const activeGroup = folioExplorerGroups.find((group) => group.value === folioExplorer.profile);
+  const scope = folioExplorer.profile === 'all' ? '' : ' for ' + escapeHtml(activeGroup ? activeGroup.label : folioExplorer.profile);
   let countText = all.length + ' matching folio holdings';
   folioExplorer.fundViews = new Map();
   if (isCheckView) {
@@ -5467,10 +5798,24 @@ function folioProfileCardHtml(profile) {
   return '<button type="button" class="folio-profile-card' + (hasTarget && isReached ? ' is-reached' : '') + '" role="tab" aria-selected="false" data-profile="' + escapeHtml(profile.value) + '">' +
     '<span class="folio-profile-icon" aria-hidden="true">' + escapeHtml(profile.icon) + '</span>' +
     '<span class="folio-profile-name">' + escapeHtml(profile.label) + '</span>' +
-    '<span class="folio-profile-count" title="Folios">0</span>' +
+    '<span class="folio-profile-count" title="Folios" data-folio-count>0</span>' +
     '<span class="folio-profile-amount">' + folioExplorerMoney(invested) + (hasTarget ? ' of ' + folioExplorerMoney(profile.target) : ' invested') + '</span>' +
     '<span class="folio-profile-bar"><span class="folio-profile-fill" style="width:' + barPct + '%"></span></span>' +
     '<span class="folio-profile-foot"><span>' + footLabel + '</span><b>' + barPct + '%</b></span></button>';
+}
+
+function folioGroupHtml(group) {
+  const rows = folioExplorer.records.filter((row) => folioExplorerProfileMatches(row, group.value));
+  const target = group.members.reduce((sum, member) => sum + (member.target || 0), 0);
+  const { invested, progressPct } = investedTargetProgress(folioExplorerSum(rows, 'invested'), target);
+  const totalInvested = folioExplorerSum(folioExplorer.records, 'invested');
+  const sharePct = totalInvested > 0 ? Math.round(invested / totalInvested * 100) : 0;
+  return '<div class="folio-group folio-group--' + group.id + '">' +
+    '<button type="button" class="folio-group-head" role="tab" aria-selected="false" data-profile="' + escapeHtml(group.value) + '">' +
+    '<span class="folio-group-name">' + escapeHtml(group.icon + ' ' + group.label) + '</span>' +
+    '<span><span data-folio-count>0</span> folios · ' + folioExplorerMoney(invested) + (target > 0 ? ' of ' + folioExplorerMoney(target) : ' invested') + '</span>' +
+    '<span class="folio-group-pct" title="' + (target > 0 ? 'Of target' : 'Share of total') + '">' + (target > 0 ? progressPct : sharePct) + '%</span></button>' +
+    '<div class="folio-group-members">' + group.members.map(folioProfileCardHtml).join('') + '</div></div>';
 }
 
 function mountFolioExplorer(portfolio) {
@@ -5483,7 +5828,8 @@ function mountFolioExplorer(portfolio) {
   folioExplorer.query = '';
   folioExplorer.editingKey = '';
   folioExplorer.profile = 'all';
-  const profileTabs = folioExplorerProfiles.map(folioProfileCardHtml).join('');
+  const profileTabs = folioProfileCardHtml(folioExplorerProfiles[0]) + folioExplorerGroups.map(folioGroupHtml).join('');
+  const groupColumns = folioExplorerGroups.map((group) => 'minmax(0,' + group.members.length + 'fr)').join(' ');
   root.innerHTML = '<div class="folio-page-header"><div><h1 class="folio-page-title">Folio Management</h1>' +
     '<p class="folio-page-lead">Review and assign folios across profiles and funds.</p></div>' +
     '<span class="folio-count" id="folio-explorer-count"></span></div>' +
@@ -5494,10 +5840,10 @@ function mountFolioExplorer(portfolio) {
     '<input id="folio-explorer-search" type="search" class="folio-search" autocomplete="off" aria-label="Search folios" placeholder="Search folio, fund or profile…">' +
     '<button type="button" class="folio-clear" id="folio-explorer-clear" hidden aria-label="Clear search">×</button></div>' +
     '<button type="button" class="folio-check-card" aria-pressed="false" title="Not tracked: in your CAS, not in portfolio-import.js · To remove: in portfolio-import.js, not in your CAS">' +
-    '<span><span data-check="untracked">0</span> not tracked · <span data-check="removed">0</span> to remove</span></button></div>' +
-    '<div class="folio-profile-cards" role="tablist" aria-label="Profile">' + profileTabs + '</div></div>' +
+    '<span class="folio-check-icon" aria-hidden="true"></span><span><span class="folio-check-title"></span><span class="folio-check-note"></span></span></button></div>' +
+    '<div class="folio-profile-cards" role="tablist" aria-label="Profile" style="--group-columns:' + groupColumns + '">' + profileTabs + '</div></div>' +
     '<div id="folio-explorer-results" aria-live="polite"></div>';
-  root.querySelectorAll('.folio-profile-card').forEach((tab) => tab.addEventListener('click', () => {
+  root.querySelectorAll('.folio-profile-cards [data-profile]').forEach((tab) => tab.addEventListener('click', () => {
     folioExplorer.profile = tab.dataset.profile;
     if (folioExplorer.view === 'Check') folioExplorer.view = 'Small';
     refreshFolioExplorer();
@@ -5941,6 +6287,7 @@ function rebuildConfigLookups() {
       label: person.label || person.id,
       tagLabel: (person.label || person.id) + " portfolio",
       icon: person.icon || "👤",
+      groupId: "portfolio",
     })),
     ...educationGoals.map((goal) => ({
       value: educationChild + " \u2014 " + (goal.label || goal.id) + " Goal",
@@ -5948,8 +6295,14 @@ function rebuildConfigLookups() {
       tagLabel: goal.label || goal.id,
       icon: goal.icon || "🎯",
       target: goal.target,
+      groupId: "child",
     })),
   ];
+  folioExplorerGroups = [
+    { id: "portfolio", value: "group:portfolio", label: "Portfolio", icon: "📊" },
+    { id: "child", value: "group:child", label: educationChild, icon: educationChildIcon },
+  ].map((group) => ({ ...group, members: folioExplorerProfiles.filter((profile) => profile.groupId === group.id) }))
+    .filter((group) => group.members.length);
 
   familyCategoryOrder.length = 0;
   familyCategoryById.clear();

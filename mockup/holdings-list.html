@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Holdings</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+.lead{margin:0;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:38px 0 12px;font-size:14px;color:#475569}
+.option-head b{color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.rec{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+
+.panel{padding:16px 18px 18px;border:1px solid #d5def5;border-radius:16px;background:#fff}
+.small{--cap:#3b63e6;--soft:#e8eeff;--ink:#1e3a8a}
+.mid{--cap:#8b5cf6;--soft:#f0eaff;--ink:#5b21b6}
+.gain{color:#047857}
+.loss{color:#c81e1e}
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;margin-bottom:12px;color:#475569;font-size:13px;font-weight:600}
+.top h2{margin:0;color:#0f172a;font-size:17px}
+.top b{color:#0f172a}
+.sort{display:flex;gap:3px;margin-left:auto;padding:3px;border-radius:10px;background:#eef2fc}
+.sort button{padding:5px 12px;border:0;border-radius:8px;background:none;color:#334155;font:inherit;cursor:pointer}
+.sort button[aria-pressed=true]{background:#fff;color:#1d4ed8;box-shadow:0 1px 4px rgba(30,41,99,.2)}
+.sort button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.track{display:block;height:7px;border-radius:9px;background:#e9edf7;overflow:hidden}
+.track i{display:block;height:100%;border-radius:9px;background:var(--cap)}
+.who{display:inline-flex;gap:3px;margin-left:7px;vertical-align:1px}
+.who span{width:17px;height:17px;border-radius:50%;background:#dbe4fb;color:#1e3a8a;font-size:10px;font-weight:800;line-height:17px;text-align:center}
+.who .r{background:#fbdcea;color:#9d174d}
+.pill{display:inline-block;min-width:54px;padding:2px 7px;border-radius:7px;font-size:12px;font-weight:800;text-align:center}
+.pill.gain{background:#dcf5e8}
+.pill.loss{background:#fde4e4}
+.name{overflow:hidden;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.cap-head{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:10px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:700}
+.cap-head b{margin-right:auto;font-size:15px}
+.a .row{display:grid;grid-template-columns:minmax(0,1fr) 84px 72px 116px 78px;align-items:center;gap:10px;min-height:32px;padding:0 11px;border-bottom:1px solid #edf1f7;font-size:13px}
+.a .row:last-child{border:0}
+.a .row>:nth-child(n+3){text-align:right}
+.a .row.heads{min-height:27px;color:#64748b;font-size:11.5px;font-weight:600}
+.a .row .muted{color:#475569}
+.a .row strong{font-weight:800}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{padding:4px 10px 6px;color:#64748b;font-size:12px;font-weight:600;text-align:right}
+td{height:30px;padding:0 10px;border-top:1px solid #edf1f7;text-align:right;white-space:nowrap}
+:is(th,td):is(:first-child,:nth-child(2)){text-align:left}
+td:first-child{font-weight:600}
+td strong{font-weight:800}
+.dot{display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:3px;background:var(--cap)}
+.share{display:grid;grid-template-columns:110px 40px;align-items:center;gap:8px;color:#475569}
+.swing{position:relative;display:inline-block;width:150px;height:9px;margin-right:8px;background:linear-gradient(#cbd5e1,#cbd5e1) 12% 0/1px 100% no-repeat}
+.swing i{position:absolute;top:0;height:100%;border-radius:3px}
+.swing .gain{background:#34b27b}
+.swing .loss{background:#e25555}
+tfoot td{border-top:2px solid #cfd9ef;font-weight:800}
+
+.map{position:relative;height:310px}
+.tile{position:absolute;padding:2px}
+.tile>div{height:100%;padding:7px 7px;border-radius:9px;overflow:hidden;font-size:12px;font-weight:600;line-height:1.35}
+.tile b{display:block;overflow:hidden;font-size:13px;letter-spacing:-.02em;text-overflow:ellipsis;white-space:nowrap}
+.tile strong{display:block;font-size:16px}
+.map-heads{display:flex;gap:4px;margin-bottom:5px}
+.map-heads .cap-head{min-width:0;padding:6px 11px;font-size:0;white-space:nowrap}
+.map-heads .cap-head :is(b,.pill){font-size:13px}
+.scale{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:#475569;font-size:12.5px;font-weight:600}
+.scale i{display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:4px;vertical-align:-2px}
+
+.d .row{display:grid;grid-template-columns:210px minmax(0,1fr) 84px 92px;align-items:center;gap:14px;min-height:26px;font-size:13px}
+.d .row>:nth-child(n+3){font-weight:800;text-align:right}
+.d .swing{width:100%;height:16px;margin:0}
+.d .row strong{color:#475569;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Holdings</h1>
+<p class="lead">Today's list is about 680px tall. These say more in less space, using your real figures. Tell me the letter, for example <b>A</b>.</p>
+<div id="options"></div>
+</main>
+
+<script>
+const TOTAL_INVESTED = 1871100;
+const LOWEST = -2.4;
+const RANGE = 20.4;
+const funds = [
+  ['small', 'Bandhan', 'SR', 460000, 11398, 2.5, 471420],
+  ['small', 'Motilal Oswal', 'R', 230000, 8813, 3.8, 238824],
+  ['small', 'Invesco India', 'S', 215000, 38450, 17.9, 253463],
+  ['small', 'ITI', 'SR', 151000, 368, 0.2, 151377],
+  ['small', 'Mahindra Manulife', 'R', 115000, -1125, -1.0, 113882],
+  ['small', 'TRUSTMF', 'SR', 105000, 4124, 3.9, 109128],
+  ['small', 'Groww', 'S', 70000, 119, 0.2, 70122],
+  ['small', 'Bank of India', 'S', 65000, -1051, -1.6, 63952],
+  ['mid', 'Nippon India Growth', 'SR', 140000, -389, -0.3, 139621],
+  ['mid', 'HSBC', 'SR', 105000, -407, -0.4, 104597],
+  ['mid', 'WhiteOak Capital', 'R', 95000, 7634, 8.0, 102638],
+  ['mid', 'Edelweiss', 'S', 80000, 236, 0.3, 80240],
+  ['mid', 'Invesco India', 'S', 40000, 3820, 9.5, 43821],
+].map(([cap, name, who, invested, gain, pct, current]) => ({ cap, name, who, invested, gain, pct, current }));
+const caps = {
+  small: { icon: '🚀', name: 'Small Cap', gain: 61096, pct: 4.3, current: 1472168 },
+  mid: { icon: '🌱', name: 'Mid Cap', gain: 10894, pct: 2.4, current: 470918 },
+};
+const options = [
+  ['a', 'A', 'Two columns side by side', 'Small Cap on the left, Mid Cap on the right, with every number lined up. About 40% shorter than today.', true],
+  ['b', 'B', 'One clean table', 'All funds in one list with their share of your money and a small return bar.'],
+  ['c', 'C', 'Money map', 'Bigger box = more money. Greener = better return, red = loss. The fastest to read.'],
+  ['d', 'D', 'Winners and losers', 'Only about performance: best return at the top, losses at the bottom.'],
+];
+
+const rupees = (amount) => `₹${Math.abs(amount).toLocaleString('en-IN')}`;
+const tone = (amount) => (amount < 0 ? 'loss' : 'gain');
+const signed = (amount) => `${amount < 0 ? '−' : '+'}${rupees(amount)}`;
+const percent = (pct) => `${pct < 0 ? '−' : '+'}${Math.abs(pct).toFixed(1)}%`;
+const pill = (pct) => `<span class="pill ${tone(pct)}">${percent(pct)}</span>`;
+const who = (letters) => `<span class="who">${[...letters].map((letter) => `<span class="${letter.toLowerCase()}" title="${letter === 'S' ? 'Sandeep' : 'Riya'}">${letter}</span>`).join('')}</span>`;
+const track = (invested) => `<span class="track"><i style="width:${invested / 4600}%"></i></span>`;
+const swing = (pct) => {
+  const zero = -LOWEST / RANGE * 100;
+  const width = Math.abs(pct) / RANGE * 100;
+  return `<span class="swing" style="background-position:${zero}% 0"><i class="${tone(pct)}" style="left:${pct < 0 ? zero - width : zero}%;width:${width}%"></i></span>`;
+};
+const sorters = { money: (first, second) => second.current - first.current, best: (first, second) => second.pct - first.pct };
+let sortBy = 'money';
+const sorted = (list, by = sortBy) => [...list].sort(sorters[by]);
+const inCap = (cap) => funds.filter((fund) => fund.cap === cap);
+
+const summary = `<span>🏆 Best <b>Invesco Small</b> <span class="gain">+17.9%</span></span><span>📦 Biggest <b>Bandhan</b> 25% of your money</span><span>⚠️ <b>4 funds</b> in loss <span class="loss">−₹2,972</span></span>`;
+const sortButtons = () => `<span class="sort">${[['money', 'Most money'], ['best', 'Best return']].map(([id, text]) => `<button type="button" data-sort="${id}" aria-pressed="${sortBy === id}">${text}</button>`).join('')}</span>`;
+const headline = (hasSort) => `<div class="top"><h2>Holdings · 13</h2>${summary}${hasSort ? sortButtons() : ''}</div>`;
+const capHead = (cap, style = '') => `<div class="cap-head ${cap}" style="${style}"><b>${caps[cap].icon} ${caps[cap].name}</b>${signed(caps[cap].gain)} ${pill(caps[cap].pct)} ${rupees(caps[cap].current)}</div>`;
+
+const columnsView = () => `${headline(true)}<div class="columns">${['small', 'mid'].map((cap) => `<div class="${cap}">${capHead(cap)}
+  <div class="row heads"><span>Fund</span><span></span><span>Invested</span><span>Gain</span><span>Now</span></div>
+  ${sorted(inCap(cap)).map((fund) => `<div class="row"><span class="name">${fund.name}${who(fund.who)}</span>${track(fund.invested)}<span class="muted">${rupees(fund.invested)}</span><span class="${tone(fund.gain)}">${signed(fund.gain)} ${percent(fund.pct)}</span><strong>${rupees(fund.current)}</strong></div>`).join('')}</div>`).join('')}</div>`;
+
+const tableView = () => `${headline(true)}<table><thead><tr><th>Fund</th><th>Share of your money</th><th>Invested</th><th>Gain</th><th>Return</th><th>Now</th></tr></thead>
+  <tbody>${sorted(funds).map((fund) => `<tr class="${fund.cap}"><td><span class="dot"></span>${fund.name}${who(fund.who)}</td><td><span class="share">${track(fund.invested)}${Math.round(fund.invested / TOTAL_INVESTED * 100)}%</span></td><td>${rupees(fund.invested)}</td><td class="${tone(fund.gain)}">${signed(fund.gain)}</td><td>${swing(fund.pct)}${pill(fund.pct)}</td><td><strong>${rupees(fund.current)}</strong></td></tr>`).join('')}</tbody>
+  <tfoot><tr><td><span class="small"><span class="dot"></span></span>Small Cap &nbsp; <span class="mid"><span class="dot"></span></span>Mid Cap</td><td></td><td>₹18,71,100</td><td class="gain">+₹71,990</td><td>${pill(3.85)}</td><td>₹19,43,086</td></tr></tfoot></table>`;
+
+const tileColours = [[8, '#0f7a4d', '#fff'], [2, '#7fd3a8', '#06351f'], [0, '#d6f1e2', '#0b4a2c'], [-1, '#fbd5d5', '#7f1d1d'], [-Infinity, '#ee9a9a', '#4c0b0b']];
+const layoutTiles = (list, box) => {
+  if (list.length === 1) return [{ fund: list[0], ...box }];
+  const sum = (part) => part.reduce((total, fund) => total + fund.current, 0);
+  const total = sum(list);
+  const cut = Math.max(1, list.findIndex((_, index) => sum(list.slice(0, index + 1)) >= total / 2));
+  const ratio = sum(list.slice(0, cut)) / total;
+  const isWide = box.width * 1200 > box.height * 310;
+  const first = isWide ? { ...box, width: box.width * ratio } : { ...box, height: box.height * ratio };
+  const second = isWide ? { ...box, left: box.left + first.width, width: box.width - first.width } : { ...box, top: box.top + first.height, height: box.height - first.height };
+  return [...layoutTiles(list.slice(0, cut), first), ...layoutTiles(list.slice(cut), second)];
+};
+const mapView = () => {
+  const smallWidth = caps.small.current / (caps.small.current + caps.mid.current);
+  const tiles = [...layoutTiles(sorted(inCap('small'), 'money'), { left: 0, top: 0, width: smallWidth, height: 1 }), ...layoutTiles(sorted(inCap('mid'), 'money'), { left: smallWidth, top: 0, width: 1 - smallWidth, height: 1 })];
+  return `${headline(false)}<div class="map-heads">${capHead('small', `flex:${smallWidth}`)}${capHead('mid', `flex:${1 - smallWidth}`)}</div><div class="map">${tiles.map(({ fund, ...box }) => {
+    const [, background, colour] = tileColours.find(([from]) => fund.pct >= from);
+    return `<div class="tile" style="${Object.entries(box).map(([side, size]) => `${side}:${size * 100}%`).join(';')}"><div style="background:${background};color:${colour}"><b>${fund.name}</b><strong>${percent(fund.pct)}</strong>${rupees(fund.current)}</div></div>`;
+  }).join('')}</div><div class="scale">${['8% or more', '2% to 8%', '0% to 2%', 'Loss up to 1%', 'Loss over 1%'].map((text, index) => `<span><i style="background:${tileColours[index][1]}"></i>${text}</span>`).join('')}</div>`;
+};
+
+const winnersView = () => `${headline(false)}${sorted(funds, 'best').map((fund) => `<div class="row ${fund.cap}"><span class="name"><span class="dot"></span>${fund.name}${who(fund.who)}</span>${swing(fund.pct)}<span class="${tone(fund.pct)}">${percent(fund.pct)}</span><strong>${signed(fund.gain)}</strong></div>`).join('')}
+  <div class="scale"><span class="small"><span class="dot"></span>Small Cap</span><span class="mid"><span class="dot"></span>Mid Cap</span></div>`;
+
+const views = { a: columnsView, b: tableView, c: mapView, d: winnersView };
+document.getElementById('options').innerHTML = options.map(([style, label, title, note, isRecommended]) => `
+  <section class="${style}">
+    <div class="option-head"><span class="option-id">${label}</span><b>${title}</b>${isRecommended ? '<span class="rec">Recommended</span>' : ''}${note}</div>
+    <div class="panel" data-view="${style}"></div>
+  </section>`).join('');
+const render = () => document.querySelectorAll('[data-view]').forEach((panel) => { panel.innerHTML = views[panel.dataset.view](); });
+
+document.getElementById('options').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-sort]');
+  if (!button) return;
+  const { view } = button.closest('[data-view]').dataset;
+  sortBy = button.dataset.sort;
+  render();
+  document.querySelector(`[data-view="${view}"] [data-sort="${sortBy}"]`).focus();
+});
+render();
+</script>
+</body>
+</html>
