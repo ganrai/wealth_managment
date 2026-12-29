@@ -1397,15 +1397,17 @@ button.fam-card-head:hover { transform: translateY(-2px); border-color: rgba(79,
 .fund-mix-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 38px; margin-top: 16px; }
 .fund-mix-cap { display: flex; justify-content: space-between; padding-bottom: 7px; border-bottom: 2px solid; font-size: 15px; font-weight: 800; }
 .fund-mix-cap span { color: #475569; font-size: 13px; font-weight: 700; }
-.fund-mix-row { display: grid; grid-template-columns: 11px 160px minmax(0, 1fr) 124px 46px; align-items: center; gap: 0 8px; min-height: 32px; padding: 4px 0; border-bottom: 1px solid #edf1f7; font-size: 13.5px; font-weight: 600; }
+.fund-mix-row { display: grid; grid-template-columns: 11px 160px minmax(0, 1fr) 110px 46px; align-items: center; gap: 0 10px; min-height: 52px; padding: 7px 0; border-bottom: 1px solid #edf1f7; font-size: 13.5px; font-weight: 600; }
 .fund-mix-row i { display: block; height: 11px; border-radius: 4px; }
 .fund-mix-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fund-mix-bar { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fund-mix-track { height: 8px; border-radius: 999px; background: #e9eefb; overflow: hidden; }
 .fund-mix-track i { height: 100%; border-radius: 999px; }
-.fund-mix-amount { display: flex; flex-direction: column; align-items: flex-end; color: #475569; line-height: 1.3; white-space: nowrap; }
-.fund-mix-amount small { font-size: 11.5px; }
-.fund-mix-invested { color: #64748b; }
-.fund-mix-return { font-weight: 700; }
+.fund-mix-note { display: flex; align-items: center; gap: 12px; color: #64748b; font-size: 11.5px; white-space: nowrap; }
+.fund-mix-return { padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+.fund-mix-return.pos { background: #d1fae5; color: #047857; }
+.fund-mix-return.neg { background: #ffe4e6; color: #be123c; }
+.fund-mix-amount { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; text-align: right; white-space: nowrap; }
 .fund-mix-row b { font-weight: 800; text-align: right; }
 @media (max-width: 860px) {
   .fam-overview-ring { border-left: none; padding-left: 0; margin-top: 6px; width: 100%; }
@@ -6672,7 +6674,7 @@ function renderFundAllocation(portfolio, sourceLabels) {
   const funds = [...fundsByName.values()].sort((first, second) => second.current - first.current);
   const largest = funds[0].current;
   const shareText = (amount) => (amount / total * 100).toFixed(1) + "%";
-  const returnHtml = (gain) => '<small class="fund-mix-return ' + (gain >= 0 ? "pos" : "neg") + '"><span class="gain-arrow">' + (gain >= 0 ? "\u25b2" : "\u25bc") + "</span> \u20b9" + formatAmount(Math.abs(gain)) + "</small>";
+  const returnHtml = (gain) => '<span class="fund-mix-return ' + (gain >= 0 ? "pos" : "neg") + '">' + (gain >= 0 ? "+" : "\u2212") + "\u20b9" + formatAmount(Math.abs(gain)) + "</span>";
   const caps = [...new Set(funds.map((fund) => fund.cap))].sort((first, second) => styleOf(first).order - styleOf(second).order);
   const groups = caps.map((cap) => {
     const { hue, saturation } = styleOf(cap);
@@ -6693,9 +6695,9 @@ function renderFundAllocation(portfolio, sourceLabels) {
     '<div><div class="fund-mix-cap" style="color:' + group.funds[0].color + '">' + escapeHtml(group.cap) + " " + shareText(group.current) + "<span>\u20b9" + formatAmount(group.current) + "</span></div>" +
     group.funds.map((fund) => (
       '<div class="fund-mix-row"><i style="background:' + fund.color + '"></i><span class="fund-mix-name" title="' + escapeHtml(fund.name) + '">' + escapeHtml(fund.label) + "</span>" +
-      '<span class="fund-mix-track"><i style="width:' + (fund.current / largest * 100).toFixed(1) + "%;background:" + fund.color + '"></i></span>' +
-      '<span class="fund-mix-amount"><small class="fund-mix-invested">Invested \u20b9' + formatInvested(fund.invested) + "</small><span>\u20b9" + formatAmount(fund.current) + "</span>" +
-      returnHtml(fund.current - fund.invested) + "</span><b>" + shareText(fund.current) + "</b></div>"
+      '<span class="fund-mix-bar"><span class="fund-mix-track"><i style="width:' + (fund.current / largest * 100).toFixed(1) + "%;background:" + fund.color + '"></i></span>' +
+      '<span class="fund-mix-note">Invested \u20b9' + formatInvested(fund.invested) + returnHtml(fund.current - fund.invested) + "</span></span>" +
+      '<span class="fund-mix-amount" style="color:' + group.funds[0].color + '">\u20b9' + formatAmount(fund.current) + "</span><b>" + shareText(fund.current) + "</b></div>"
     )).join("") + "</div>"
   )).join("");
   return (
