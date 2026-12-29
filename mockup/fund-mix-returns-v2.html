@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Invested and return in the fund lists</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+.lead{margin:0 0 20px;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:38px 0 11px;font-size:14px;color:#475569}
+.option-head b{color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.rec{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.panel{padding:18px 22px 20px;border:1px solid #d5def5;border-radius:20px;background:rgba(255,255,255,.85);box-shadow:0 22px 46px -30px rgba(30,41,99,.42)}
+.panel-head{display:flex;align-items:baseline;gap:10px;margin-bottom:13px;color:#475569;font-size:13px;font-weight:600}
+.panel-title{color:#0f172a;font-size:18px;font-weight:800}
+.panel-head strong{margin-left:auto;color:#0f172a;font-size:18px;font-weight:800}
+.strip{display:flex;gap:2px;height:40px;border-radius:10px;overflow:hidden}
+.strip span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 38px;margin-top:16px}
+.cap-head{display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:2px solid;font-size:15px;font-weight:800}
+.cap-head span{color:#475569;font-size:13px;font-weight:700}
+.small{color:#1d4ed8}
+.mid{color:#6d28d9}
+.row{display:grid;grid-template-columns:11px 160px minmax(0,1fr) var(--amount-width) 46px;align-items:center;gap:0 8px;min-height:32px;padding:4px 0;border-bottom:1px solid #edf1f7;font-size:13.5px;font-weight:600}
+.dot{display:block;height:11px;border-radius:4px}
+.fund-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:8px;border-radius:999px;background:#e9eefb;overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px}
+.share{font-weight:800;text-align:right}
+.stack{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;white-space:nowrap}
+.current{color:#475569}
+.note{color:#64748b;font-size:11.5px}
+.up{color:#047857;font-weight:700}
+.down{color:#b91c1c;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Fund lists · invested and return next to each amount</h1>
+<p class="lead">Only Invested and Return are added, in the amount spot of every fund. Everything else stays as it is now. Sample invested numbers.</p>
+<div id="options"></div>
+</main>
+
+<script>
+const allFunds = [
+  ['small', 'Bandhan', 455000, 480533], ['small', 'Motilal Oswal', 450000, 469125], ['small', 'Invesco India', 430000, 456242],
+  ['small', 'ITI', 185000, 191337], ['small', 'TRUSTMF', 115000, 114209], ['small', 'Bank of India', 105000, 107905],
+  ['small', 'Groww', 102000, 100576], ['small', 'Mahindra Manulife', 50000, 52841],
+  ['mid', 'WhiteOak Capital', 180000, 194263], ['mid', 'Edelweiss', 160000, 166505], ['mid', 'HSBC', 105000, 109699],
+  ['mid', 'Invesco India', 75000, 80484], ['mid', 'HDFC', 21000, 24093], ['mid', 'NIPPON INDIA GROWTH', 20200, 20061],
+].map(([cap, fundName, invested, current]) => ({ cap, fundName, invested, current, gain: current - invested }));
+
+const capLabels = { small: 'Small Cap', mid: 'Mid Cap' };
+const capHues = { small: 224, mid: 264 };
+const fundsOf = (cap) => allFunds.filter((fund) => fund.cap === cap);
+const sumOf = (funds) => funds.reduce((sum, fund) => sum + fund.current, 0);
+const grandCurrent = sumOf(allFunds);
+Object.keys(capLabels).forEach((cap) => fundsOf(cap).forEach((fund, rank) => {
+  fund.color = `hsl(${capHues[cap]} 70% ${Math.min(66, 42 + rank * 4)}%)`;
+}));
+const largest = Math.max(...allFunds.map((fund) => fund.current));
+const rupees = (amount) => '₹' + Math.round(amount).toLocaleString('en-IN');
+const shareOf = (amount) => (amount / grandCurrent * 100).toFixed(1) + '%';
+const returnText = (fund) => `<span class="${fund.gain >= 0 ? 'up' : 'down'}">${fund.gain >= 0 ? '▲' : '▼'} ${rupees(Math.abs(fund.gain))}</span>`;
+
+const amountCells = {
+  A: (fund) => `<span class="stack"><span class="current">${rupees(fund.current)}</span><span class="note">Invested ${rupees(fund.invested)} · ${returnText(fund)}</span></span>`,
+  B: (fund) => `<span class="stack"><span class="note">Invested ${rupees(fund.invested)}</span><span class="current">${rupees(fund.current)}</span><span class="note">${returnText(fund)}</span></span>`,
+  C: (fund) => `<span class="stack" title="Current ${rupees(fund.current)}"><span class="current">Invested ${rupees(fund.invested)}</span><span class="note">${returnText(fund)}</span></span>`,
+};
+const amountWidths = { A: '196px', B: '118px', C: '128px' };
+
+const panelHead = `<div class="panel-head"><span class="panel-title">All mutual funds</span><span>${allFunds.length} funds · Portfolio + Aditya</span><strong>${rupees(grandCurrent)}</strong></div>`;
+const strip = `<div class="strip">${allFunds.map((fund) => {
+  const share = shareOf(fund.current);
+  const label = [fund.fundName + ' ' + share, share].find((text) => fund.current / grandCurrent > text.length * 0.0065 + 0.008) || '';
+  return `<span style="flex:${fund.current} 1 0;background:${fund.color}">${label}</span>`;
+}).join('')}</div>`;
+const columnsFor = (variant) => `<div class="columns" style="--amount-width:${amountWidths[variant]}">${Object.keys(capLabels).map((cap) => (
+  `<div><div class="cap-head ${cap}">${capLabels[cap]} ${shareOf(sumOf(fundsOf(cap)))}<span>${rupees(sumOf(fundsOf(cap)))}</span></div>` +
+  fundsOf(cap).map((fund) => `<div class="row"><i class="dot" style="background:${fund.color}"></i><span class="fund-name">${fund.fundName}</span><span class="track"><i style="width:${fund.current / largest * 100}%;background:${fund.color}"></i></span>${amountCells[variant](fund)}<b class="share">${shareOf(fund.current)}</b></div>`).join('') +
+  '</div>'
+)).join('')}</div>`;
+
+const options = [
+  ['A', 'Current on top, invested and return under it', 'Two lines per fund, rows stay compact.'],
+  ['B', 'Invested on top, return at the bottom', 'Current stays in the middle where it is now; three short lines per fund.', true],
+  ['C', 'Only invested and return', 'Current value moves to the mouse-over; two lines per fund.'],
+];
+document.getElementById('options').innerHTML = options.map(([variant, title, note, isRecommended]) => `<div class="option-head"><span class="option-id">${variant}</span><b>${title}</b>${isRecommended ? '<span class="rec">Recommended</span>' : ''}<span>${note}</span></div><section class="panel" id="option-${variant}">${panelHead}${strip}${columnsFor(variant)}</section>`).join('');
+</script>
+</body>
+</html>

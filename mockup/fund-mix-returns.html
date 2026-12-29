@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · All mutual funds with invested and return</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+.lead{margin:0 0 20px;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:38px 0 11px;font-size:14px;color:#475569}
+.option-head b{color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.rec{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.panel{padding:18px 22px 20px;border:1px solid #d5def5;border-radius:20px;background:rgba(255,255,255,.85);box-shadow:0 22px 46px -30px rgba(30,41,99,.42)}
+.panel-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin-bottom:13px;color:#475569;font-size:13px;font-weight:600}
+.panel-title{color:#0f172a;font-size:18px;font-weight:800}
+.panel-stats{display:flex;align-items:baseline;gap:20px;margin-left:auto}
+.panel-stats b{color:#0f172a;font-size:14px;font-weight:800}
+.panel-stats strong{color:#0f172a;font-size:18px;font-weight:800}
+.up{color:#047857}
+.down{color:#b91c1c}
+.muted{color:#475569}
+.num{text-align:right;white-space:nowrap}
+.dot{display:block;flex:none;width:11px;height:11px;border-radius:4px}
+.small{color:#1d4ed8}
+.mid{color:#6d28d9}
+
+.strip{display:flex;gap:2px;height:40px;border-radius:10px;overflow:hidden}
+.strip span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 38px;margin-top:16px}
+.track{height:8px;border-radius:99px;background:#e9eefb;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px}
+
+.row-a{display:grid;grid-template-columns:11px minmax(0,1fr) 78px 78px 74px 58px 50px;align-items:center;gap:0 8px;min-height:32px;border-bottom:1px solid #edf1f7;font-size:13.5px;font-weight:600}
+.row-a.labels{min-height:22px;border-bottom:0;color:#64748b;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.row-a.cap-row{min-height:31px;border-bottom:2px solid;font-size:14px;font-weight:800}
+.row-a .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.cap-head{display:flex;align-items:baseline;gap:9px;padding-bottom:7px;border-bottom:2px solid;font-size:15px;font-weight:800}
+.cap-head span{margin-left:auto;color:#475569;font-size:13px;font-weight:700}
+.cap-sub{padding:6px 0 5px;color:#475569;font-size:12.5px;font-weight:600}
+.row-b{display:grid;grid-template-columns:11px 150px minmax(0,1fr) 80px 48px;align-items:center;gap:2px 8px;padding:6px 0;border-bottom:1px solid #edf1f7;font-size:13.5px;font-weight:600}
+.row-b .sub{grid-column:2 / -1;color:#64748b;font-size:12px}
+
+table{width:100%;margin-top:16px;border-collapse:collapse;font-size:13.5px;font-weight:600}
+th{padding:0 12px 8px;color:#64748b;font-size:11px;font-weight:700;letter-spacing:.04em;text-align:right;text-transform:uppercase}
+td{padding:7px 12px;border-top:1px solid #edf1f7;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+.fund-name{display:flex;align-items:center;gap:8px}
+tr.group td{padding-top:11px;border-top:2px solid;font-size:14px;font-weight:800}
+tfoot td{border-top:2px solid #0f172a;font-weight:800}
+td.size{width:24%}
+</style>
+</head>
+<body>
+<main>
+<h1>All mutual funds · with invested and return</h1>
+<p class="lead">Same Overview box, now with Invested, Return (₹) and Return % for every fund, for Small Cap / Mid Cap and for the total. Sample invested numbers. Share = part of the current value; Return % = return ÷ invested.</p>
+<div id="options"></div>
+</main>
+
+<script>
+const allFunds = [
+  ['small', 'Bandhan', 455000, 480533], ['small', 'Motilal Oswal', 450000, 469125], ['small', 'Invesco India', 430000, 456242],
+  ['small', 'ITI', 185000, 191337], ['small', 'TRUSTMF', 115000, 114209], ['small', 'Bank of India', 105000, 107905],
+  ['small', 'Groww', 102000, 100576], ['small', 'Mahindra Manulife', 50000, 52841],
+  ['mid', 'WhiteOak Capital', 180000, 194263], ['mid', 'Edelweiss', 160000, 166505], ['mid', 'HSBC', 105000, 109699],
+  ['mid', 'Invesco India', 75000, 80484], ['mid', 'HDFC', 21000, 24093], ['mid', 'NIPPON INDIA GROWTH', 20200, 20061],
+].map(([cap, fundName, invested, current]) => ({ cap, fundName, invested, current, gain: current - invested }));
+
+const capLabels = { small: 'Small Cap', mid: 'Mid Cap' };
+const capHues = { small: 224, mid: 264 };
+const sumOf = (funds, field) => funds.reduce((sum, fund) => sum + fund[field], 0);
+const withGain = (funds) => {
+  const invested = sumOf(funds, 'invested');
+  const current = sumOf(funds, 'current');
+  return { invested, current, gain: current - invested };
+};
+const grandTotal = withGain(allFunds);
+const fundsOf = (cap) => allFunds.filter((fund) => fund.cap === cap);
+const capTotals = { small: withGain(fundsOf('small')), mid: withGain(fundsOf('mid')) };
+Object.keys(capLabels).forEach((cap) => fundsOf(cap).forEach((fund, rank) => {
+  fund.color = `hsl(${capHues[cap]} 70% ${Math.min(66, 42 + rank * 4)}%)`;
+}));
+const largest = Math.max(...allFunds.map((fund) => fund.current));
+
+const rupees = (amount) => '₹' + Math.round(amount).toLocaleString('en-IN');
+const shareOf = (amount) => (amount / grandTotal.current * 100).toFixed(1) + '%';
+const toneOf = (holding) => (holding.gain >= 0 ? 'up' : 'down');
+const arrowOf = (holding) => (holding.gain >= 0 ? '▲' : '▼');
+const returnPercent = (holding) => (Math.abs(holding.gain) / holding.invested * 100).toFixed(1) + '%';
+const returnAmount = (holding) => `<span class="${toneOf(holding)}">${arrowOf(holding)} ${rupees(Math.abs(holding.gain))}</span>`;
+const returnRate = (holding) => `<span class="${toneOf(holding)}">${arrowOf(holding)} ${returnPercent(holding)}</span>`;
+const returnBoth = (holding) => `<span class="${toneOf(holding)}">${arrowOf(holding)} ${rupees(Math.abs(holding.gain))} (${returnPercent(holding)})</span>`;
+const dot = (color) => `<i class="dot" style="background:${color}"></i>`;
+
+const panelHead = `<div class="panel-head"><span class="panel-title">All mutual funds</span><span>${allFunds.length} funds · Portfolio + Aditya</span>` +
+  `<span class="panel-stats"><span>Invested <b>${rupees(grandTotal.invested)}</b></span><span>Return <b>${returnBoth(grandTotal)}</b></span><strong>${rupees(grandTotal.current)}</strong></span></div>`;
+const strip = `<div class="strip">${allFunds.map((fund) => {
+  const share = shareOf(fund.current);
+  const label = [fund.fundName + ' ' + share, share].find((text) => fund.current / grandTotal.current > text.length * 0.0065 + 0.008) || '';
+  return `<span style="flex:${fund.current} 1 0;background:${fund.color}" title="${fund.fundName} · ${rupees(fund.current)} · ${share}">${label}</span>`;
+}).join('')}</div>`;
+
+const columnsA = `<div class="columns">${Object.keys(capLabels).map((cap) => {
+  const capTotal = capTotals[cap];
+  return '<div>' +
+    '<div class="row-a labels"><span></span><span>Fund</span><span class="num">Invested</span><span class="num">Current</span><span class="num">Return</span><span class="num">Return %</span><span class="num">Share</span></div>' +
+    `<div class="row-a cap-row ${cap}"><span></span><span>${capLabels[cap]}</span><span class="num">${rupees(capTotal.invested)}</span><span class="num">${rupees(capTotal.current)}</span><span class="num">${returnAmount(capTotal)}</span><span class="num">${returnRate(capTotal)}</span><span class="num">${shareOf(capTotal.current)}</span></div>` +
+    fundsOf(cap).map((fund) => `<div class="row-a">${dot(fund.color)}<span class="name">${fund.fundName}</span><span class="num muted">${rupees(fund.invested)}</span><span class="num">${rupees(fund.current)}</span><span class="num">${returnAmount(fund)}</span><span class="num">${returnRate(fund)}</span><b class="num">${shareOf(fund.current)}</b></div>`).join('') +
+    '</div>';
+}).join('')}</div>`;
+
+const columnsB = `<div class="columns">${Object.keys(capLabels).map((cap) => {
+  const capTotal = capTotals[cap];
+  return '<div>' +
+    `<div class="cap-head ${cap}">${capLabels[cap]} ${shareOf(capTotal.current)}<span>${rupees(capTotal.current)}</span></div>` +
+    `<div class="cap-sub">Invested ${rupees(capTotal.invested)} · Return ${returnBoth(capTotal)}</div>` +
+    fundsOf(cap).map((fund) => `<div class="row-b">${dot(fund.color)}<span>${fund.fundName}</span><span class="track"><i style="width:${fund.current / largest * 100}%;background:${fund.color}"></i></span><span class="num muted">${rupees(fund.current)}</span><b class="num">${shareOf(fund.current)}</b><span class="sub">Invested ${rupees(fund.invested)} · Return ${returnBoth(fund)}</span></div>`).join('') +
+    '</div>';
+}).join('')}</div>`;
+
+const tableC = '<table><thead><tr><th>Fund</th><th>Invested</th><th>Current</th><th>Return</th><th>Return %</th><th>Share</th><th></th></tr></thead><tbody>' +
+  Object.keys(capLabels).map((cap) => {
+    const capTotal = capTotals[cap];
+    return `<tr class="group ${cap}"><td>${capLabels[cap]}</td><td>${rupees(capTotal.invested)}</td><td>${rupees(capTotal.current)}</td><td>${returnAmount(capTotal)}</td><td>${returnRate(capTotal)}</td><td>${shareOf(capTotal.current)}</td><td></td></tr>` +
+      fundsOf(cap).map((fund) => `<tr><td><span class="fund-name">${dot(fund.color)}${fund.fundName}</span></td><td class="muted">${rupees(fund.invested)}</td><td>${rupees(fund.current)}</td><td>${returnAmount(fund)}</td><td>${returnRate(fund)}</td><td><b>${shareOf(fund.current)}</b></td><td class="size"><div class="track"><i style="width:${fund.current / largest * 100}%;background:${fund.color}"></i></div></td></tr>`).join('');
+  }).join('') +
+  `</tbody><tfoot><tr><td>Total</td><td>${rupees(grandTotal.invested)}</td><td>${rupees(grandTotal.current)}</td><td>${returnAmount(grandTotal)}</td><td>${returnRate(grandTotal)}</td><td>100%</td><td></td></tr></tfoot></table>`;
+
+const options = [
+  ['A', 'Number columns in both lists', 'Invested, Current, Return, Return % and Share line up under small headings. The bar on top still shows the sizes.', strip + columnsA, true],
+  ['B', 'Second line under each fund', 'Today’s look stays; a small grey line adds Invested and Return.', strip + columnsB],
+  ['C', 'One table across the full width', 'Small Cap and Mid Cap as groups, every number in its own column, plus a size bar.', strip + tableC],
+];
+document.getElementById('options').innerHTML = options.map(([id, title, note, body, isRecommended]) => `<div class="option-head"><span class="option-id">${id}</span><b>${title}</b>${isRecommended ? '<span class="rec">Recommended</span>' : ''}<span>${note}</span></div><section class="panel" id="option-${id}">${panelHead}${body}</section>`).join('');
+</script>
+</body>
+</html>

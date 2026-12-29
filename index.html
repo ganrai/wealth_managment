@@ -1169,9 +1169,10 @@ td.col-gain { font-weight: 700; }
   .fam-tab.is-reached { --seg-invested: #d97706; }
   .fam-tab.is-active { --seg-invested: #fff; --seg-gain: #c4b5fd; }
   .fam-tab.is-reached.is-active { --seg-invested: #78350f; --seg-booked: #047857; --seg-gain: #7c3aed; }
-  .goal-tab-split { display: flex; height: 10px; cursor: pointer; }
-  .goal-tab-split:hover { box-shadow: 0 0 0 3px rgba(59, 99, 230, 0.25); }
-  .is-active .goal-tab-split:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
+  .goal-tab-hit { grid-column: 1 / -1; margin: 3px 0 -9px; padding: 9px 0; cursor: pointer; }
+  .goal-tab-split { display: flex; height: 10px; margin-top: 0; }
+  .goal-tab-hit:hover .goal-tab-split { box-shadow: 0 0 0 3px rgba(59, 99, 230, 0.25); }
+  .is-active .goal-tab-hit:hover .goal-tab-split { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
   .goal-tab-legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; font-weight: 500; }
   .goal-tab-foot { display: flex; justify-content: space-between; gap: 10px; }
   .cap-hero { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; font-variant-numeric: tabular-nums; }
@@ -1387,6 +1388,25 @@ button.fam-card-head:hover { transform: translateY(-2px); border-color: rgba(79,
 .fam-overview-ring-cap { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .fam-overview-ring-amt { font-size: 18px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .fam-overview-caption { color: var(--muted); font-size: 13px; margin: 0 2px 16px; }
+.fund-mix { margin: 20px 0 16px; padding: 18px 22px 20px; border: 1px solid var(--border); border-radius: 20px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 22px 46px -30px rgba(30, 41, 99, 0.42); font-variant-numeric: tabular-nums; }
+.fund-mix-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 13px; color: #475569; font-size: 13px; font-weight: 600; }
+.fund-mix-head h2 { margin: 0; color: var(--text); font-size: 18px; font-weight: 800; }
+.fund-mix-head strong { margin-left: auto; color: var(--text); font-size: 18px; font-weight: 800; }
+.fund-mix-strip { display: flex; gap: 2px; height: 40px; border-radius: 10px; overflow: hidden; }
+.fund-mix-strip span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.fund-mix-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 38px; margin-top: 16px; }
+.fund-mix-cap { display: flex; justify-content: space-between; padding-bottom: 7px; border-bottom: 2px solid; font-size: 15px; font-weight: 800; }
+.fund-mix-cap span { color: #475569; font-size: 13px; font-weight: 700; }
+.fund-mix-row { display: grid; grid-template-columns: 11px 160px minmax(0, 1fr) 124px 46px; align-items: center; gap: 0 8px; min-height: 32px; padding: 4px 0; border-bottom: 1px solid #edf1f7; font-size: 13.5px; font-weight: 600; }
+.fund-mix-row i { display: block; height: 11px; border-radius: 4px; }
+.fund-mix-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fund-mix-track { height: 8px; border-radius: 999px; background: #e9eefb; overflow: hidden; }
+.fund-mix-track i { height: 100%; border-radius: 999px; }
+.fund-mix-amount { display: flex; flex-direction: column; align-items: flex-end; color: #475569; line-height: 1.3; white-space: nowrap; }
+.fund-mix-amount small { font-size: 11.5px; }
+.fund-mix-invested { color: #64748b; }
+.fund-mix-return { font-weight: 700; }
+.fund-mix-row b { font-weight: 800; text-align: right; }
 @media (max-width: 860px) {
   .fam-overview-ring { border-left: none; padding-left: 0; margin-top: 6px; width: 100%; }
 }
@@ -5015,10 +5035,10 @@ function goalMoneySplit(invested, current, target) {
   return { invested, current, target, own, booked, change, scale: Math.max(target, invested, current), segments };
 }
 
-function goalMoneyBarHtml(money, className, attributes = "") {
+function goalMoneyBarHtml(money, className) {
   const filled = money.segments.reduce((sum, [, amount]) => sum + amount, 0);
   return (
-    '<span class="' + className + '"' + attributes + ">" +
+    '<span class="' + className + '">' +
     money.segments.map(([kind, amount]) => '<span class="goal-tab-seg seg-' + kind + '" style="flex-grow:' + amount.toFixed(2) + '"></span>').join("") +
     (money.scale > filled ? '<span style="flex-grow:' + (money.scale - filled).toFixed(2) + '"></span>' : "") +
     "</span>"
@@ -5041,7 +5061,7 @@ function goalCardMoneyHtml(money, goalIndex, isReached) {
   const change = goalMoneyChange(money);
   const keyHtml = (kind, label, value) => "<span>" + goalMoneyDot(kind) + label + " <b>" + value + "</b></span>";
   return (
-    goalMoneyBarHtml(money, "goal-tab-bar goal-tab-split", ' data-goal-index="' + goalIndex + '" title="Click for the money breakdown"') +
+    '<span class="goal-tab-hit" data-goal-index="' + goalIndex + '" title="Click for the money breakdown">' + goalMoneyBarHtml(money, "goal-tab-bar goal-tab-split") + "</span>" +
     '<span class="goal-tab-legend">' +
     keyHtml("invested", isReached ? "Target amount" : "Invested", folioExplorerMoney(money.own)) +
     (money.booked > 0 ? keyHtml("booked", "Booked profit", folioExplorerProfit(money.booked)) : "") +
@@ -6634,6 +6654,58 @@ function renderFamilyOverview(portfolio, groups, today) {
   );
 }
 
+function renderFundAllocation(portfolio, sourceLabels) {
+  const total = portfolio.total_current;
+  if (total <= 0) {
+    return "";
+  }
+  const capStyles = { "Small Cap": { order: 0, hue: 224, saturation: 70 }, "Mid Cap": { order: 1, hue: 264, saturation: 70 } };
+  const styleOf = (cap) => capStyles[cap] || { order: 2, hue: 215, saturation: 18 };
+  const fundsByName = new Map();
+  for (const scheme of portfolio.schemes) {
+    const name = shortFundName(scheme.name);
+    const fund = fundsByName.get(name) || { name, cap: classifyCap(name), invested: 0, current: 0 };
+    fund.invested += scheme.invested;
+    fund.current += scheme.current;
+    fundsByName.set(name, fund);
+  }
+  const funds = [...fundsByName.values()].sort((first, second) => second.current - first.current);
+  const largest = funds[0].current;
+  const shareText = (amount) => (amount / total * 100).toFixed(1) + "%";
+  const returnHtml = (gain) => '<small class="fund-mix-return ' + (gain >= 0 ? "pos" : "neg") + '"><span class="gain-arrow">' + (gain >= 0 ? "\u25b2" : "\u25bc") + "</span> \u20b9" + formatAmount(Math.abs(gain)) + "</small>";
+  const caps = [...new Set(funds.map((fund) => fund.cap))].sort((first, second) => styleOf(first).order - styleOf(second).order);
+  const groups = caps.map((cap) => {
+    const { hue, saturation } = styleOf(cap);
+    const capFunds = funds.filter((fund) => fund.cap === cap).map((fund, rank) => ({
+      ...fund,
+      label: fund.name.replace(/[\s-]*\b(?:small|mid)[\s-]*cap\b.*$/i, "") || fund.name,
+      color: "hsl(" + hue + " " + saturation + "% " + Math.min(66, 42 + rank * 4) + "%)",
+    }));
+    return { cap, funds: capFunds, current: capFunds.reduce((sum, fund) => sum + fund.current, 0) };
+  });
+  const stripHtml = groups.flatMap((group) => group.funds).map((fund) => {
+    const share = shareText(fund.current);
+    // About 0.65% of the bar width per character, so a label only shows where it fits.
+    const label = [fund.label + " " + share, share].find((text) => fund.current / total > text.length * 0.0065 + 0.008) || "";
+    return '<span style="flex:' + fund.current.toFixed(2) + " 1 0;background:" + fund.color + '" title="' + escapeHtml(fund.name) + " \u00b7 \u20b9" + formatAmount(fund.current) + " \u00b7 " + share + '">' + escapeHtml(label) + "</span>";
+  }).join("");
+  const columnsHtml = groups.map((group) => (
+    '<div><div class="fund-mix-cap" style="color:' + group.funds[0].color + '">' + escapeHtml(group.cap) + " " + shareText(group.current) + "<span>\u20b9" + formatAmount(group.current) + "</span></div>" +
+    group.funds.map((fund) => (
+      '<div class="fund-mix-row"><i style="background:' + fund.color + '"></i><span class="fund-mix-name" title="' + escapeHtml(fund.name) + '">' + escapeHtml(fund.label) + "</span>" +
+      '<span class="fund-mix-track"><i style="width:' + (fund.current / largest * 100).toFixed(1) + "%;background:" + fund.color + '"></i></span>' +
+      '<span class="fund-mix-amount"><small class="fund-mix-invested">Invested \u20b9' + formatInvested(fund.invested) + "</small><span>\u20b9" + formatAmount(fund.current) + "</span>" +
+      returnHtml(fund.current - fund.invested) + "</span><b>" + shareText(fund.current) + "</b></div>"
+    )).join("") + "</div>"
+  )).join("");
+  return (
+    '<section class="fund-mix"><div class="fund-mix-head"><h2>All mutual funds</h2><span>' + funds.length + (funds.length === 1 ? " fund" : " funds") + " \u00b7 " + escapeHtml(sourceLabels.join(" + ")) +
+    "</span><strong>\u20b9" + formatAmount(total) + "</strong></div>" +
+    '<div class="fund-mix-strip" aria-hidden="true">' + stripHtml + "</div>" +
+    '<div class="fund-mix-columns">' + columnsHtml + "</div></section>"
+  );
+}
+
 function mountFamily(root, portfolio) {
   if (!root) {
     return;
@@ -6678,6 +6750,7 @@ function mountFamily(root, portfolio) {
     .join("");
   const overviewHtml =
     renderFamilyOverview(portfolio, groups, new Date()) +
+    renderFundAllocation(portfolio, entries.map((entry) => (entry.type === "parent" ? entry.bucket : entry.group).label)) +
     '<div class="fam-overview-caption">Grouped by category \u2192 mutual fund \u2192 folio \u00b7 ' + groups.length + " " + unit + "</div>";
   if (overviewSlot) {
     overviewSlot.innerHTML = overviewHtml;

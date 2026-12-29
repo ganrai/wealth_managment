@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Overview fund allocation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+.lead{margin:0 0 20px;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:38px 0 11px;font-size:14px;color:#475569}
+.option-head b{color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.rec{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.panel{padding:18px 22px 20px;border:1px solid #d5def5;border-radius:20px;background:rgba(255,255,255,.85);box-shadow:0 22px 46px -30px rgba(30,41,99,.42)}
+.summary{display:flex;align-items:center;gap:44px}
+.summary div{color:#475569;font-size:13px;font-weight:600}
+.summary b{display:block;margin-top:3px;color:#0f172a;font-size:21px}
+.summary .hero{padding:15px 24px;border-radius:16px;background:linear-gradient(135deg,#2563eb,#1e3a8a);color:#dbe6ff}
+.summary .hero b{color:#fff;font-size:27px}
+.summary .gain{color:#047857}
+.panel-head{display:flex;align-items:baseline;gap:10px;margin-bottom:13px}
+.panel-head b{font-size:18px}
+.panel-head span{color:#475569;font-size:13px;font-weight:600}
+.panel-head strong{margin-left:auto;font-size:18px}
+.dot{display:inline-block;flex:none;width:11px;height:11px;margin-right:8px;border-radius:4px}
+
+.strip{display:flex;gap:2px;height:40px;border-radius:10px;overflow:hidden}
+.strip span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:0 38px;margin-top:16px}
+.cap-head{display:flex;align-items:baseline;gap:9px;padding-bottom:7px;border-bottom:2px solid;font-size:15px;font-weight:800}
+.cap-head span{margin-left:auto;color:#475569;font-size:13px;font-weight:700}
+.small{color:#1d4ed8}
+.mid{color:#6d28d9}
+.row{display:grid;grid-template-columns:auto 122px minmax(0,1fr) 82px 52px;align-items:center;min-height:32px;border-bottom:1px solid #edf1f7;font-size:13.5px;font-weight:600}
+.row .track{height:8px;border-radius:99px;background:#e9eefb;overflow:hidden}
+.row .track i{display:block;height:100%;border-radius:99px}
+.amount{color:#475569;text-align:right}
+.share{font-weight:800;text-align:right}
+
+.donut{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:center;gap:38px}
+.donut svg{display:block;width:100%}
+.donut text{text-anchor:middle;font-weight:800}
+.donut .columns{margin-top:0}
+.donut .row{grid-template-columns:auto minmax(0,1fr) 82px 52px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-weight:600}
+th{padding:0 8px 8px;color:#475569;font-size:12.5px;text-align:right}
+td{padding:7px 8px;border-top:1px solid #edf1f7;text-align:right}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+td:last-child{width:34%}
+tfoot td{border-top:2px solid #0f172a;font-weight:800}
+.tag{margin-left:8px;padding:2px 8px;border-radius:99px;background:#e6edff;font-size:11.5px;font-weight:700}
+.tag.mid{background:#f0e9ff}
+.duo{display:flex;height:12px;border-radius:99px;background:#eef2fa;overflow:hidden}
+.portfolio{background:#3b63e6}
+.aditya{background:#f59e0b}
+.none{color:#94a3b8}
+.key{display:flex;gap:20px;margin-top:11px;color:#475569;font-size:12.5px;font-weight:600}
+
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:3px 24px;margin-top:12px;font-size:13px;font-weight:600}
+.chips div{display:flex;align-items:center;min-height:26px}
+.chips b{margin-left:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Overview · all mutual funds together</h1>
+<p class="lead">Portfolio and Aditya added up, one line per fund. The new box goes right under this summary, above the Portfolio and Aditya cards. Percentages are shares of the current value.</p>
+<div class="panel summary">
+  <div class="hero">Total Assets<b>₹25,67,873</b></div>
+  <div>Invested<b>₹24,53,200</b></div>
+  <div>Current<b>₹25,67,873</b></div>
+  <div>Total Gain<b class="gain">▲ ₹1,14,711</b></div>
+  <div>Target<b>₹40,00,000</b></div>
+</div>
+<div id="options"></div>
+</main>
+
+<script>
+const allFunds = [
+  ['small', 'Bandhan', 470652, 9881], ['small', 'Invesco Small', 254190, 202052], ['small', 'Motilal Oswal', 238384, 230742],
+  ['small', 'ITI', 151267, 40071], ['small', 'TRUSTMF', 108904, 5305], ['small', 'Bank of India', 0, 107905],
+  ['small', 'Groww', 70234, 30343], ['small', 'Mahindra', 52841, 0],
+  ['mid', 'WhiteOak', 102926, 91337], ['mid', 'Edelweiss', 80576, 85928], ['mid', 'HSBC', 104693, 5006],
+  ['mid', 'Invesco Mid', 44050, 36434], ['mid', 'HDFC', 0, 24093], ['mid', 'Nippon', 20061, 0],
+].map(([cap, name, portfolio, aditya]) => ({ cap, name, portfolio, aditya, total: portfolio + aditya }))
+  .sort((first, second) => second.total - first.total);
+
+const capLabels = { small: 'Small Cap', mid: 'Mid Cap' };
+const capHues = { small: 224, mid: 264 };
+const sumOf = (funds, field) => funds.reduce((sum, fund) => sum + fund[field], 0);
+const grandTotal = sumOf(allFunds, 'total');
+const rupees = (amount) => '₹' + Math.round(amount).toLocaleString('en-IN');
+const shareOf = (amount) => (amount / grandTotal * 100).toFixed(1) + '%';
+const fundsOf = (cap) => allFunds.filter((fund) => fund.cap === cap);
+const byCap = [...fundsOf('small'), ...fundsOf('mid')];
+Object.keys(capLabels).forEach((cap) => fundsOf(cap).forEach((fund, rank) => {
+  fund.color = `hsl(${capHues[cap]} 70% ${42 + rank * 4}%)`;
+}));
+const largest = allFunds[0].total;
+
+const dot = (color) => `<i class="dot" style="background:${color}"></i>`;
+const panelHead = `<div class="panel-head"><b>All mutual funds</b><span>${allFunds.length} funds · Portfolio + Aditya</span><strong>₹25,67,873</strong></div>`;
+const strip = `<div class="strip">${byCap.map((fund) => `<span style="flex:${fund.total};background:${fund.color}" title="${fund.name} · ${rupees(fund.total)} · ${shareOf(fund.total)}">${fund.total / grandTotal > 0.07 ? fund.name + (fund.total / grandTotal > 0.1 ? ' ' + shareOf(fund.total) : '') : ''}</span>`).join('')}</div>`;
+const capHead = (cap) => {
+  const capTotal = sumOf(fundsOf(cap), 'total');
+  return `<div class="cap-head ${cap}">${capLabels[cap]} ${shareOf(capTotal)}<span>${rupees(capTotal)}</span></div>`;
+};
+const capColumns = (hasBars) => `<div class="columns">${Object.keys(capLabels).map((cap) => `<div>${capHead(cap)}${fundsOf(cap).map((fund) => `<div class="row">${dot(fund.color)}<span>${fund.name}</span>${hasBars ? `<span class="track"><i style="width:${fund.total / largest * 100}%;background:${fund.color}"></i></span>` : ''}<span class="amount">${rupees(fund.total)}</span><span class="share">${shareOf(fund.total)}</span></div>`).join('')}</div>`).join('')}</div>`;
+
+function donut() {
+  const circumference = 2 * Math.PI * 80;
+  let used = 0;
+  const arcs = byCap.map((fund) => {
+    const length = fund.total / grandTotal * circumference;
+    const arc = `<circle cx="110" cy="110" r="80" fill="none" stroke="${fund.color}" stroke-width="36" stroke-dasharray="${Math.max(0, length - 1.5)} ${circumference}" stroke-dashoffset="${-used}" transform="rotate(-90 110 110)"><title>${fund.name} · ${rupees(fund.total)} · ${shareOf(fund.total)}</title></circle>`;
+    used += length;
+    return arc;
+  }).join('');
+  return `<svg viewBox="0 0 220 220">${arcs}<text x="110" y="106" font-size="19">₹25.68 L</text><text x="110" y="125" font-size="12" fill="#475569">${allFunds.length} funds</text></svg>`;
+}
+
+const cell = (amount) => amount ? rupees(amount) : '<span class="none">–</span>';
+const sourceTable = `<table><thead><tr><th>Fund</th><th>Portfolio</th><th>Aditya</th><th>Total</th><th>Share</th><th></th></tr></thead><tbody>${allFunds.map((fund) => `<tr><td>${fund.name}<span class="tag ${fund.cap}">${capLabels[fund.cap]}</span></td><td>${cell(fund.portfolio)}</td><td>${cell(fund.aditya)}</td><td><b>${rupees(fund.total)}</b></td><td><b>${shareOf(fund.total)}</b></td><td><div class="duo" style="width:${fund.total / largest * 100}%"><span class="portfolio" style="flex:${fund.portfolio}"></span><span class="aditya" style="flex:${fund.aditya}"></span></div></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>₹16,98,777</td><td>₹8,69,096</td><td>₹25,67,873</td><td>100%</td><td></td></tr></tfoot></table><div class="key"><span>${dot('#3b63e6')}Portfolio</span><span>${dot('#f59e0b')}Aditya</span></div>`;
+const chips = `<div class="chips">${byCap.map((fund) => `<div>${dot(fund.color)}${fund.name}<b>${shareOf(fund.total)}</b></div>`).join('')}</div>`;
+
+const options = [
+  ['A', 'Bar on top, Small and Mid lists below', 'Every fund with its amount and share, biggest first.', strip + capColumns(true), true],
+  ['B', 'Donut with lists', 'Same figures as A, with a round chart.', `<div class="donut">${donut()}${capColumns(false)}</div>`],
+  ['C', 'Table with Portfolio and Aditya side by side', 'Also shows where each fund’s money sits.', sourceTable],
+  ['D', 'Only the percentages', 'The smallest one. Rest the mouse on the bar for amounts.', strip + chips],
+];
+document.getElementById('options').innerHTML = options.map(([id, name, note, body, isRecommended]) => `<div class="option-head"><span class="option-id">${id}</span><b>${name}</b>${isRecommended ? '<span class="rec">Recommended</span>' : ''}<span>${note}</span></div><section class="panel" id="option-${id}">${panelHead}${body}</section>`).join('');
+</script>
+</body>
+</html>
