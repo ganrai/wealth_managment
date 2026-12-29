@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=1366">
 <meta name="robots" content="noindex, nofollow">
 <title>Wealth Dashboard</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<meta name="theme-color" content="#3b63e6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="vendor/tailwind-3.4.17.js"></script>
 
 <!-- ================================================================================
      ALL TUNABLE CONSTANTS LIVE HERE — edit this one block to change either app.
@@ -14,6 +18,19 @@
      portfolio-import.js next to this file, so this file holds no personal data.
      ================================================================================ -->
 <script>
+// Browsers block local modules on a page opened straight from disk, so that case loads the same versions online.
+const PDF_LIBRARY_URLS = location.protocol === "file:"
+  ? {
+      pdfjsUrl: "https://esm.sh/pdfjs-dist@6.3.289",
+      pdfjsWorkerUrl: "https://esm.sh/pdfjs-dist@6.3.289/build/pdf.worker.min.mjs",
+      casparserUrl: "https://esm.sh/@chikatina/casparser-js@1.0.0",
+    }
+  : {
+      pdfjsUrl: new URL("vendor/pdf.min.mjs", document.baseURI).href,
+      pdfjsWorkerUrl: new URL("vendor/pdf.worker.min.mjs", document.baseURI).href,
+      casparserUrl: new URL("vendor/casparser.min.mjs", document.baseURI).href,
+    };
+
 window.APP_CONFIG = {
   // Top navbar / shell
   meta: {
@@ -31,9 +48,7 @@ window.APP_CONFIG = {
   // "Portfolio" tab — reads your CAS PDF(s) and builds the holdings dashboard
   portfolio: {
     defaultPassword: "",
-    pdfjsUrl: "https://esm.sh/pdfjs-dist@6.3.289",
-    pdfjsWorkerUrl: "https://esm.sh/pdfjs-dist@6.3.289/build/pdf.worker.min.mjs",
-    casparserUrl: "https://esm.sh/@chikatina/casparser-js@1.0.0",
+    ...PDF_LIBRARY_URLS,
     // No folio-level exclusion. A folio may contain multiple independent schemes.
     // Exclude Liquid Fund schemes by fund name, not by folio number.
     // Other schemes in the same folio/owner remain visible in every dashboard.
@@ -1781,7 +1796,7 @@ body::before {
       if (location.protocol === "file:") {
         showBanner("Please launch with \u201CStart Portfolio.bat\u201D (double-click it). Opening this file directly is blocked by your browser.");
       } else {
-        showBanner("The app could not load the PDF reader from the CDN. Check your internet connection and refresh.");
+        showBanner("The app could not load the PDF reader. Check your internet connection and refresh.");
       }
     }, 1500);
   });
@@ -7429,6 +7444,10 @@ if (window.PortfolioSettings.isCloudConfigured) {
 }
 
 restoreSavedCas();
+
+if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch((error) => console.warn('Offline use is not available.', error));
+}
 </script>
 </body>
 </html>
