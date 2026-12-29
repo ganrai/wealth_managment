@@ -771,6 +771,8 @@ body {
 .error { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); color: #b91c1c; padding: 12px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; }
 
 .container { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+/* Tailwind's own .container would cap the page at 768px here. */
+@media (max-width: 1100px) { .container.container { max-width: none; } }
 .header { margin-bottom: 28px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .header h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
 .header .sub { color: var(--muted); font-size: 14px; }
@@ -1290,14 +1292,17 @@ button.fam-card-head:hover { transform: translateY(-2px); border-color: rgba(79,
 .fam-card-track { flex: 1 1 auto; height: 12px; border-radius: 6px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
 .fam-card-fill { display: block; height: 100%; border-radius: 6px; transition: width 0.4s ease; }
 .fam-card-target-bar .fam-progress-pct { font-size: 14px; padding: 3px 12px; }
-.fam-breakdown { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border); }
-.fam-goal-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4rem, 9rem) auto 4.4rem; align-items: center; gap: 12px; padding: 7px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(148, 163, 184, 0.18); }
+.fam-breakdown { display: grid; gap: 6px 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.fam-breakdown:has(.fam-goal-row) { grid-template-columns: minmax(max-content, 1fr) minmax(4rem, 9rem) auto 4.4rem; }
+.fam-breakdown:has(.fam-person-row) { grid-template-columns: minmax(max-content, 1.2fr) 1fr 1fr; }
+.fam-breakdown > * { grid-column: 1 / -1; }
+.fam-goal-row { display: grid; grid-template-columns: subgrid; align-items: center; gap: 12px; padding: 7px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(148, 163, 184, 0.18); }
 .fam-goal-name { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fam-goal-amt { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 .fam-mini-track { height: 6px; }
 .fam-mini-track-empty { display: block; }
 .fam-mini-pct { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; text-align: center; }
-.fam-person-row { display: grid; grid-template-columns: minmax(0, 1.2fr) 1fr 1fr; align-items: center; gap: 12px; padding: 7px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(148, 163, 184, 0.18); }
+.fam-person-row { display: grid; grid-template-columns: subgrid; align-items: center; gap: 12px; padding: 7px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(148, 163, 184, 0.18); }
 .fam-person-share { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: rgba(79, 124, 255, 0.12); color: var(--accent); font-size: 11px; font-weight: 700; }
 .fam-person-fig { display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
 .fam-person-fig strong { font-size: 15px; font-weight: 800; color: var(--text); }
@@ -1382,8 +1387,8 @@ button.fam-card-head:hover { transform: translateY(-2px); border-color: rgba(79,
 .fam-overview-hero-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .fam-overview-hero-label { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
 .fam-overview-hero-value { font-size: 31px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
-.fam-overview-metrics { flex: 1 1 300px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-.fam-overview-metric { flex: 1 1 0; display: flex; flex-direction: column; gap: 7px; min-width: 112px; padding-left: 20px; border-left: 1px solid var(--border); }
+.fam-overview-metrics { flex: 1 1 460px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.fam-overview-metric { flex: 1 1 0; display: flex; flex-direction: column; gap: 7px; min-width: max-content; padding-left: 20px; border-left: 1px solid var(--border); }
 .fam-overview-metric:first-child { border-left: none; padding-left: 4px; }
 .fam-overview-metric-lbl { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .fam-overview-metric-ico { font-size: 15px; line-height: 1; }
@@ -1408,7 +1413,10 @@ button.fam-card-head:hover { transform: translateY(-2px); border-color: rgba(79,
 .fund-mix-head h2 { margin: 0; color: var(--text); font-size: 18px; font-weight: 800; }
 .fund-mix-head strong { margin-left: auto; color: var(--text); font-size: 18px; font-weight: 800; }
 .fund-mix-strip { display: flex; gap: 2px; height: 40px; border-radius: 10px; overflow: hidden; }
-.fund-mix-strip span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.fund-mix-strip > span { display: flex; flex-flow: row-reverse wrap; justify-content: center; align-content: flex-start; min-width: 0; overflow: hidden; color: #fff; font-size: 12.5px; font-weight: 700; line-height: 40px; white-space: nowrap; }
+/* Fills the first line, so a name or share that doesn't fit wraps out of sight. */
+.fund-mix-strip > span::before { content: ""; width: 4px; height: 40px; }
+.fund-mix-strip > span > span { padding-left: 4px; }
 .fund-mix-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); gap: 16px 38px; margin-top: 16px; }
 .fund-mix-cap { display: flex; justify-content: space-between; padding-bottom: 7px; border-bottom: 2px solid; font-size: 15px; font-weight: 800; }
 .fund-mix-cap span { color: #475569; font-size: 13px; font-weight: 700; }
@@ -1424,7 +1432,7 @@ button.fam-card-head:hover { transform: translateY(-2px); border-color: rgba(79,
 .fund-mix-return.neg { background: #ffe4e6; color: #be123c; }
 .fund-mix-amount { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; text-align: right; white-space: nowrap; }
 .fund-mix-row b { font-weight: 800; text-align: right; }
-@media (max-width: 860px) {
+@media (max-width: 1279px) {
   .fam-overview-ring { border-left: none; padding-left: 0; margin-top: 6px; width: 100%; }
 }
 @media (max-width: 600px) {
@@ -1599,7 +1607,7 @@ body::before {
 .rp-settings-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
 .rp-settings-title { display: flex; align-items: center; gap: 10px; flex: 0 0 100%; }
 .rp-settings-heading { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.2; color: #1e293b; }
-.rp-stats { flex: 1 1 0; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(6.5rem, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.rp-stats { flex: 1 1 0; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5.5rem, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 2px; }
 .rp-stat { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); min-width: 0; }
 .rp-stat-label { font-size: 11px; font-weight: 500; line-height: 1.2; color: #475569; }
 .rp-stat-value { font-size: 16px; font-weight: 800; color: #1e293b; white-space: nowrap; }
@@ -1661,7 +1669,7 @@ body::before {
 .rp-after-value { font-size: 20px; font-weight: 800; }
 .rp-cell-status { display: flex; align-items: center; gap: 8px; padding-left: 12px; justify-content: flex-end; }
 .rp-block-status { padding: 8px 16px; font-size: 13px; white-space: nowrap; }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .rp-block { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "age age status" "corpus monthly total" "after after today"; row-gap: 12px; }
   .rp-block-age { grid-area: age; flex-direction: row; justify-content: flex-start; gap: 8px; margin-right: 0; padding: 8px 14px; justify-self: start; }
   .rp-block-age strong { font-size: 17px; }
@@ -1769,11 +1777,13 @@ body::before {
 .proj-result-label .proj-icon { width: 16px; height: 16px; color: #15803d; }
 .proj-result-value { font-size: clamp(1.15rem, 2vw, 1.6rem); font-weight: 800; color: #15803d; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .proj-result-value.proj-muted { color: #64748b; font-size: 1rem; white-space: normal; }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .proj-row, .proj-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .proj-row > .proj-cell:first-child { grid-column: 1 / -1; border-bottom: 1px solid rgba(148, 163, 184, 0.35); }
   .proj-row > .proj-cell:nth-child(2) { border-left: none; }
-  .proj-row > .proj-result { grid-column: 1 / -1; }
+  .proj-row > .proj-result, .proj-row-4 > .proj-total { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
   .proj-settings-fields { justify-content: flex-start; }
 }
 @media (max-width: 520px) {
@@ -6702,9 +6712,7 @@ function renderFundAllocation(portfolio, sourceLabels) {
   });
   const stripHtml = groups.flatMap((group) => group.funds).map((fund) => {
     const share = shareText(fund.current);
-    // About 0.65% of the bar width per character, so a label only shows where it fits.
-    const label = [fund.label + " " + share, share].find((text) => fund.current / total > text.length * 0.0065 + 0.008) || "";
-    return '<span style="flex:' + fund.current.toFixed(2) + " 1 0;background:" + fund.color + '" title="' + escapeHtml(fund.name) + " \u00b7 \u20b9" + formatAmount(fund.current) + " \u00b7 " + share + '">' + escapeHtml(label) + "</span>";
+    return '<span style="flex:' + fund.current.toFixed(2) + " 1 0;background:" + fund.color + '" title="' + escapeHtml(fund.name) + " \u00b7 \u20b9" + formatAmount(fund.current) + " \u00b7 " + share + '"><span>' + share + "</span><span>" + escapeHtml(fund.label) + "</span></span>";
   }).join("");
   const columnsHtml = groups.map((group) => (
     '<div><div class="fund-mix-cap" style="color:' + group.funds[0].color + '">' + escapeHtml(group.cap) + " " + shareText(group.current) + "<span>\u20b9" + formatAmount(group.current) + "</span></div>" +
