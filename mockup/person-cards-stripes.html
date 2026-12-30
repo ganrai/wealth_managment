@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Alternate backgrounds in the Sandeep and Riya cards</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+.lead{margin:0 0 20px;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:38px 0 11px;color:#475569;font-size:14px}
+.option-head h2{margin:0;color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.recommended{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}
+.card{--accent:#4f7cff;--head:#dce6ff;--stripe:#eff4ff;--hover:#d6e2ff;min-width:0;border:1px solid #d5def5;border-radius:16px;background:#fff;box-shadow:0 18px 36px -28px rgba(30,41,99,.5);overflow:hidden}
+.card.riya{--accent:#22c55e}
+.person{display:flex;align-items:center;gap:12px;padding:18px 22px 14px}
+.badge{display:grid;place-items:center;flex-shrink:0;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font-size:16px;font-weight:800}
+.person h3{margin:0;font-size:16px;font-weight:800}
+.note{color:#475569;font-size:13px;font-weight:600;white-space:nowrap}
+.figures{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:2px;margin-left:auto}
+.figures b{font-size:16px;font-weight:800}
+.person .figures b{font-size:20px}
+.gain{font-size:14px;font-weight:700;white-space:nowrap}
+.gain span{margin-left:6px;padding:2px 7px;border-radius:6px;font-size:12px}
+.gain.plus{color:#065f46}
+.gain.plus span{background:rgba(16,185,129,.16)}
+.gain.minus{color:#b91c1c}
+.gain.minus span{background:rgba(244,63,94,.12)}
+ul{margin:0;padding:0;list-style:none}
+.fund{display:flex;align-items:center;gap:12px;padding:12px 22px;cursor:pointer}
+.fund-info{min-width:0}
+.fund-name{overflow:hidden;font-size:15px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;align-items:center;gap:6px;margin-top:4px}
+.tag{padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.tag.small{background:rgba(59,99,230,.14);color:#2747a8}
+.tag.mid{background:rgba(22,163,74,.16);color:#166534}
+.folio{padding:2px 8px;border-radius:999px;background:rgba(79,124,255,.15);color:#2f57d6;font-size:11px;font-weight:600;white-space:nowrap}
+.fund:hover{background:var(--hover);box-shadow:inset 4px 0 var(--accent)}
+
+.stripes .fund:nth-child(odd):not(:hover){background:var(--stripe)}
+
+.person-colours .riya{--head:#d0f2dd;--stripe:#edf9f2;--hover:#c9efd8}
+.person-colours .person{background:var(--head)}
+.person-colours .fund:nth-child(even):not(:hover){background:var(--stripe)}
+
+.boxes ul{display:grid;gap:8px;padding:0 14px 14px}
+.boxes .fund{padding:10px 14px;border:1px solid #dfe6f4;border-radius:12px}
+.boxes .fund:nth-child(odd){border-color:#cfdcff}
+.boxes .fund:nth-child(odd):not(:hover){background:#e9f0ff}
+
+.group-head{display:flex;align-items:center;gap:8px;padding:8px 22px;background:var(--head);color:#2747a8;font-size:14px;font-weight:800}
+.group-head .figures{flex-direction:row;align-items:center;gap:12px}
+.group-head .figures b{color:#0f172a;font-size:15px}
+.group.mid{--accent:#16a34a;--head:#d0f2dd;--stripe:#edf9f2;--hover:#c9efd8}
+.group.mid .group-head{color:#166534}
+.groups .fund{padding:9px 22px}
+.groups .fund:nth-child(even):not(:hover){background:var(--stripe)}
+</style>
+</head>
+<body>
+<main>
+<h1>Sandeep and Riya cards · alternate backgrounds</h1>
+<p class="lead">Every second fund has a light background, so each row is easy to follow from the name to the amount. Move the mouse over a row to see its highlight. Sample numbers.</p>
+<div id="options"></div>
+</main>
+
+<script>
+const people = [
+  { name: 'Sandeep', funds: [
+    ['small', 'Bandhan Small Cap Fund', '5550001/90', 240000, 2.1], ['small', 'Invesco India Small Cap Fund', '31000000002', 210000, 18.3],
+    ['small', 'ITI Small Cap Fund', '3100000003/0', 75000, -0.2], ['small', 'Groww Small Cap Fund', '3100000004/0', 70000, 0.3],
+    ['small', 'TRUSTMF SMALL CAP FUND', '1000000005', 50000, 3.7], ['mid', 'Edelweiss Mid Cap Fund', '91000000006/0', 80000, 0.6],
+    ['mid', 'HSBC Midcap Fund', '51000000007/0', 40000, -0.4], ['mid', 'Invesco India Mid Cap Fund', '31000000008/0', 40000, 10],
+    ['mid', 'NIPPON INDIA GROWTH MID CAP FUND', '477000000009', 10000, -1.9],
+  ] },
+  { name: 'Riya', funds: [
+    ['small', 'Motilal Oswal Small Cap Fund', '91000000011', 230000, 3.5], ['small', 'Bandhan Small Cap Fund', '5550012/20', 210000, 1.4],
+    ['small', 'ITI Small Cap Fund', '3100000013/0', 75000, 0.4], ['small', 'TRUSTMF SMALL CAP FUND', '1000000014', 55000, 3.7],
+    ['small', 'Mahindra Manulife Small Cap Fund', '3100000015/0', 50000, -1.3], ['mid', 'WhiteOak Capital - Mid Cap Fund', '3100000016/0', 95000, 8.3],
+    ['mid', 'HSBC Midcap Fund', '51000000017/0', 65000, -0.2], ['mid', 'NIPPON INDIA GROWTH MID CAP FUND', '477000000018', 10000, -2.3],
+  ] },
+].map(({ name, funds }) => ({
+  name,
+  funds: funds.map(([cap, fundName, folio, invested, returnPercent]) => ({ cap, fundName, folio, invested, gain: invested * returnPercent / 100 })),
+}));
+
+const capLabels = { small: 'Small Cap', mid: 'Mid Cap' };
+const rupees = (amount) => '₹' + Math.round(amount).toLocaleString('en-IN');
+const signed = (value, text) => (value >= 0 ? '+' : '\u2212') + text;
+const sumOf = (funds) => funds.reduce((sums, fund) => ({ invested: sums.invested + fund.invested, gain: sums.gain + fund.gain }), { invested: 0, gain: 0 });
+const familyInvested = sumOf(people.flatMap(({ funds }) => funds)).invested;
+const figures = ({ invested, gain }, extra = '') => `<div class="figures"><b>${rupees(invested + gain)}</b>` +
+  `<span class="gain ${gain >= 0 ? 'plus' : 'minus'}">${signed(gain, rupees(Math.abs(gain)))}<span>${signed(gain, Math.abs(gain / invested * 100).toFixed(1) + '%')}</span></span>${extra}</div>`;
+const investedNote = (invested, whole, suffix = '') => `<span class="note">Invested ${rupees(invested)} · ${(invested / whole * 100).toFixed(1)}%${suffix}</span>`;
+const folioChip = ({ folio }) => `<span class="folio">Folio ${folio}</span>`;
+const fundRow = (fund, tags, extra) => `<li class="fund"><div class="fund-info"><div class="fund-name">${fund.fundName}</div><div class="tags">${tags}</div></div>${figures(fund, extra)}</li>`;
+
+const plainList = ({ funds }) => {
+  const { invested } = sumOf(funds);
+  return `<ul>${funds.map((fund) => fundRow(fund, `<span class="tag ${fund.cap}">${capLabels[fund.cap]}</span>${folioChip(fund)}`, investedNote(fund.invested, invested))).join('')}</ul>`;
+};
+const groupedList = ({ funds }) => {
+  const { invested } = sumOf(funds);
+  return Object.keys(capLabels).map((cap) => {
+    const capFunds = funds.filter((fund) => fund.cap === cap);
+    return `<div class="group ${cap}"><div class="group-head">${capLabels[cap]}<span class="note">${capFunds.length} funds</span>${figures(sumOf(capFunds))}</div>` +
+      `<ul>${capFunds.map((fund) => fundRow(fund, folioChip(fund) + investedNote(fund.invested, invested))).join('')}</ul></div>`;
+  }).join('');
+};
+const cardOf = (person, listOf) => {
+  const totals = sumOf(person.funds);
+  return `<article class="card ${person.name.toLowerCase()}"><div class="person"><span class="badge">${person.name[0]}</span><div><h3>${person.name}</h3>${investedNote(totals.invested, familyInvested, ' of total')}</div>${figures(totals)}</div>${listOf(person)}</article>`;
+};
+
+const options = [
+  { id: 'A', look: 'stripes', title: 'Soft stripes', note: 'Every second fund is light blue, right to the card edge. The stripes replace the thin lines; nothing else changes.', listOf: plainList, isRecommended: true },
+  { id: 'B', look: 'person-colours', title: 'Stripes in each person\u2019s colour', note: 'Blue for Sandeep, green for Riya, with a coloured header.', listOf: plainList },
+  { id: 'C', look: 'boxes', title: 'Separate boxes', note: 'Each fund is its own box, blue then white. The cards get a little taller.', listOf: plainList },
+  { id: 'D', look: 'groups', title: 'Small Cap and Mid Cap groups', note: 'Stripes plus a total for each group. Rows take two lines instead of three, so the cards are shorter.', listOf: groupedList },
+];
+document.getElementById('options').innerHTML = options.map(({ id, look, title, note, listOf, isRecommended }) => (
+  `<div class="option-head"><span class="option-id">${id}</span><h2>${title}</h2>${isRecommended ? '<span class="recommended">Recommended</span>' : ''}<span>${note}</span></div>` +
+  `<section class="cards ${look}" id="option-${id}">${people.map((person) => cardOf(person, listOf)).join('')}</section>`
+)).join('');
+</script>
+</body>
+</html>

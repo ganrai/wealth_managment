@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Invested / target beside the %</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1214px;margin:0 auto}
+h1{display:flex;align-items:center;gap:11px;margin:0 0 6px;font-size:27px;letter-spacing:-.03em}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-size:16px;font-weight:800;letter-spacing:0}
+.lead{margin:0;color:#475569;font-size:14px}
+.goal-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:28px 0 11px;color:#475569;font-size:14px}
+.goal-head h2{margin:0;color:#0f172a;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+.card{padding:22px 24px;border:1px solid rgba(148,163,184,.3);border-radius:16px;background:rgba(255,255,255,.92);box-shadow:0 14px 30px -24px rgba(30,41,99,.4)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 16px;margin-bottom:18px}
+.card h3{margin:0;font-size:16px;line-height:1.35;font-weight:750;letter-spacing:-.02em}
+.subtitle{margin-top:4px;color:#64748b;font-size:12px;line-height:1.5}
+.ratio{display:inline-flex;align-items:baseline;gap:5px;margin-left:7px;padding:5px 9px;border:1px solid #c4d8ff;border-radius:8px;background:#eaf1ff;color:#1d4ed8;font-size:10px;font-weight:750;letter-spacing:.06em;white-space:nowrap}
+.ratio strong{color:#153e98;font-size:16px;letter-spacing:-.02em}
+.gap-chip{min-width:174px;padding:12px 16px;border:1px solid #a3c4fd;border-radius:13px;background:linear-gradient(135deg,#e0edff,#f0f6ff);box-shadow:0 10px 25px -16px rgba(37,99,235,.55);line-height:1.2}
+.gap-kicker{color:#4775c1;font-size:10px;font-weight:800;letter-spacing:.07em}
+.gap-list{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 14px;margin-top:3px;color:#334155;font-size:12px;font-weight:600;white-space:nowrap}
+.gap-list strong{color:#065f46;font-size:17px;letter-spacing:-.02em;text-align:right}
+.gap-list .reached{color:#475569;font-size:13px;letter-spacing:0}
+.split-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;color:#475569;font-size:12px;font-weight:600}
+.split-bar{display:grid;grid-template-columns:80fr minmax(max-content,20fr);gap:3px;margin-bottom:20px;border-radius:10px;overflow:hidden}
+.split-part{padding:6px 12px;background:var(--tint);color:#475569;font-size:12px;font-weight:600;white-space:nowrap}
+.split-part strong{display:block;font-size:16px;font-weight:800}
+.small{--fill:#4f7cff;--rest:#d8e2ff;--tint:#e8eeff;--ink:#2747a8}
+.mid{--fill:#22c55e;--rest:#cfeedb;--tint:#e3f5ea;--ink:#166534}
+.split-part strong,.percent{color:var(--ink)}
+.cap-rows{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;line-height:22px;white-space:nowrap}
+.cap-row{display:contents}
+.cap-name{font-size:14px;font-weight:700}
+.track{display:block;height:12px;margin-top:5px;border-radius:8px;background:var(--rest);overflow:hidden}
+.track i{display:block;height:100%;border-radius:8px;background:var(--fill)}
+.amounts{font-size:17px;font-weight:800;letter-spacing:-.01em;text-align:right}
+.amounts small{margin-left:5px;color:#64748b;font-size:12px;font-weight:500;letter-spacing:0}
+.percent{font-size:18px;font-weight:800;letter-spacing:-.01em;text-align:right}
+.percent small{display:block;color:#475569;font-size:12px;font-weight:600;line-height:15px;letter-spacing:0}
+</style>
+</head>
+<body>
+<main>
+<h1><span class="option-id">A3</span>Invested / target beside the %</h1>
+<p class="lead">The amounts moved from under the bar to the right, just before the %. The bar is shorter to make room. A full bar still means the target is reached.</p>
+<div id="goals"></div>
+</main>
+
+<script>
+const caps = [
+  { key: 'small', label: 'Small Cap', share: 80 },
+  { key: 'mid', label: 'Mid Cap', share: 20 },
+];
+const goals = [
+  {
+    title: 'Target ₹50,000 each',
+    note: 'Numbers from your latest dashboard screenshot.',
+    totalTarget: 50000,
+    people: [
+      { name: 'Sandeep', invested: { small: 25000, mid: 5000 } },
+      { name: 'Riya', invested: { small: 30000, mid: 10000 } },
+    ],
+  },
+  {
+    title: 'Target ₹15,00,000 each',
+    note: 'Numbers from your first screenshot, to check that long amounts fit too.',
+    totalTarget: 1500000,
+    people: [
+      { name: 'Sandeep', invested: { small: 656000, mid: 170200 } },
+      { name: 'Riya', invested: { small: 628700, mid: 170200 } },
+    ],
+  },
+];
+
+const rupees = (amount) => '₹' + amount.toLocaleString('en-IN');
+const progressOf = (person, totalTarget) => caps.map((cap) => {
+  const target = totalTarget * cap.share / 100;
+  const invested = person.invested[cap.key];
+  return { ...cap, target, invested, percent: Number((invested / target * 100).toFixed(1)) + '%' };
+});
+const splitNow = ({ invested }) => {
+  const smallShare = Math.round(invested.small / (invested.small + invested.mid) * 100);
+  return `${smallShare}:${100 - smallShare}`;
+};
+const gapText = ({ target, invested }) => (target > invested ? `<strong>+${rupees(target - invested)}</strong>` : '<strong class="reached">On target ✓</strong>');
+
+const cardHead = (person, progress) => `<div class="card-head"><div><h3>${person.name}</h3><div class="subtitle">Small Cap vs Mid Cap <span class="ratio">TARGET <strong>80:20</strong></span></div></div>` +
+  `<div class="gap-chip"><span class="gap-kicker">TO REACH TARGET</span><div class="gap-list">${progress.map((cap) => `<span>${cap.label}</span>${gapText(cap)}`).join('')}</div></div></div>`;
+const targetSplit = (person, progress, totalTarget) => `<div class="split-head"><span>Target split · invested so far is ${splitNow(person)}</span><span>Total ${rupees(totalTarget)}</span></div>` +
+  `<div class="split-bar">${progress.map(({ key, label, share, target }) => `<div class="split-part ${key}">${label} ${share}%<strong>${rupees(target)}</strong></div>`).join('')}</div>`;
+const capRows = (progress) => `<div class="cap-rows">${progress.map(({ key, label, target, invested, percent }) => (
+  `<div class="cap-row ${key}"><span class="cap-name">${label}</span><span class="track"><i style="width:${percent}"></i></span>` +
+  `<span class="amounts">${rupees(invested)}<small>/ ${rupees(target)}</small></span><span class="percent">${percent}<small>of target</small></span></div>`
+)).join('')}</div>`;
+const personCard = (person, totalTarget) => {
+  const progress = progressOf(person, totalTarget);
+  return `<article class="card">${cardHead(person, progress)}${targetSplit(person, progress, totalTarget)}${capRows(progress)}</article>`;
+};
+
+document.getElementById('goals').innerHTML = goals.map(({ title, note, totalTarget, people }) => (
+  `<div class="goal-head"><h2>${title}</h2><span>${note}</span></div>` +
+  `<section class="cards">${people.map((person) => personCard(person, totalTarget)).join('')}</section>`
+)).join('');
+</script>
+</body>
+</html>

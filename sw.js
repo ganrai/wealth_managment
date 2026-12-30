@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'wealth-dashboard-app-';
 // Raise this number whenever a file in vendor/ or icons/ changes.
-const CACHE_NAME = CACHE_PREFIX + '1';
+const CACHE_NAME = CACHE_PREFIX + '2';
 const NETWORK_WAIT_MS = 4000;
 
 const toUrl = (path) => new URL(path, self.registration.scope).href;

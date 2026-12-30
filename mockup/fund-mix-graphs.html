@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Useful graphs for All mutual funds</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+.lead{margin:0 0 20px;color:#475569;font-size:14px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:38px 0 11px;color:#475569;font-size:14px}
+.option-head h2{margin:0;color:#0f172a;font-size:16px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.recommended{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.panel{padding:18px 22px 20px;border:1px solid #d5def5;border-radius:20px;background:rgba(255,255,255,.85);box-shadow:0 22px 46px -30px rgba(30,41,99,.42)}
+.panel-head{display:flex;align-items:baseline;gap:10px;margin-bottom:13px;color:#475569;font-size:13px;font-weight:600}
+.panel-title{color:#0f172a;font-size:18px;font-weight:800}
+.panel-head strong{margin-left:auto;color:#0f172a;font-size:18px;font-weight:800}
+.strip{display:flex;gap:2px;height:40px;border-radius:10px;overflow:hidden}
+.strip span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 38px;margin-top:16px}
+.cap-head{display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:2px solid;font-size:15px;font-weight:800}
+.cap-head span{color:#475569;font-size:13px;font-weight:700}
+.row{display:grid;grid-template-columns:11px 180px minmax(0,1fr) 108px 46px;align-items:center;gap:0 10px;height:52px;border-bottom:1px solid #edf1f7;font-size:13.5px;font-weight:600}
+.row.compact{grid-template-columns:11px minmax(0,1fr) 124px 78px 108px 46px;height:37px}
+.dot{display:block;height:11px;border-radius:4px}
+.fund-cell{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fund-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{display:flex;align-items:center;gap:8px;color:#64748b;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill{justify-self:end;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.plus{background:#d1fae5;color:#047857}
+.pill.minus{background:#ffe4e6;color:#be123c}
+.amount{font-size:17px;font-weight:800;letter-spacing:-.01em;text-align:right;white-space:nowrap}
+.share{font-weight:800;text-align:right}
+
+.return-graph{position:relative;align-self:stretch}
+.zero-line{position:absolute;top:0;bottom:0;width:1px;background:#94a3b8}
+.return-bar{position:absolute;top:50%;height:18px;margin-top:-9px}
+.return-bar.plus{border-radius:0 5px 5px 0;background:#10b981}
+.return-bar.minus{border-radius:5px 0 0 5px;background:#f43f5e}
+.return-label{position:absolute;top:50%;padding-left:7px;transform:translateY(-50%);font-weight:800;white-space:nowrap}
+.return-label.plus{color:#047857}
+.return-label.minus{color:#be123c}
+
+.legend{display:inline-flex;align-items:center;gap:6px;color:#334155}
+.legend i{width:11px;height:11px;border-radius:3px}
+.split-graph{display:flex;flex-direction:column;gap:4px;min-width:0}
+.split-track{display:flex;gap:2px;height:13px;border-radius:999px;overflow:hidden}
+.split-track i{min-width:4px}
+.split-note{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;white-space:nowrap}
+.portfolio-fill{background:#0f766e}
+.child-fill{background:#f59e0b}
+.portfolio-ink{color:#0f766e}
+.child-ink{margin-left:auto;color:#b45309}
+
+.graph-title{display:flex;align-items:baseline;gap:10px;margin:18px 0 0;color:#475569;font-size:12.5px;font-weight:600}
+.graph-title b{color:#0f172a;font-size:15px;font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));margin-top:26px}
+.step-plot{position:relative;height:200px;border-bottom:2px solid #cbd5e1}
+.step-bar{position:absolute;left:12px;right:12px;display:flex;align-items:center;justify-content:center;min-height:3px;border-radius:4px;font-size:13px;font-weight:800}
+.step-bar.plus{background:#10b981;color:#022c22}
+.step-bar.minus{background:#f43f5e}
+.step-bar.total{background:#0f172a}
+.step-value{position:absolute;left:0;right:0;margin-bottom:4px;text-align:center;font-size:12px;font-weight:800;white-space:nowrap}
+.step-value.plus{color:#047857}
+.step-value.minus{color:#be123c}
+.step-link{position:absolute;left:calc(100% - 12px);width:24px;border-top:1px dashed #94a3b8}
+.step-name{padding:7px 3px 0;font-size:11.5px;font-weight:700;line-height:1.25;text-align:center}
+.step-name small{display:block;color:#64748b;font-size:10.5px;font-weight:600}
+
+.map{display:flex;gap:10px}
+.map-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.map-title{font-size:13px;font-weight:800}
+.map-box{position:relative;height:270px}
+.tile{position:absolute;padding:1.5px}
+.tile>div{display:flex;flex-direction:column;gap:2px;height:100%;padding:8px 10px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap}
+.tile span{overflow:hidden;text-overflow:ellipsis}
+.tile strong{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.tile em{font-style:normal;font-weight:800}
+.tile.small>div{gap:0;padding:4px 3px;font-size:9.5px;letter-spacing:-.02em}
+.map-legend{display:flex;align-items:center;justify-content:space-between;margin-top:9px;color:#475569;font-size:12.5px;font-weight:600}
+.map-scale{display:flex;align-items:center;gap:3px}
+.map-scale i{width:26px;height:12px;border-radius:3px}
+.map-scale span{margin:0 6px}
+
+.scatter{display:block;width:100%;height:auto;margin-top:8px}
+.scatter text{fill:#475569;font-size:11.5px;font-weight:600}
+.scatter .dot-label{fill:#0f172a;font-size:12.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.scatter .plus{fill:#047857;font-weight:800}
+.scatter .minus{fill:#be123c;font-weight:800}
+.scatter .zone{font-size:12px;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<h1>All mutual funds · graphs instead of the plain bars</h1>
+<p class="lead">Today's bars only repeat the amount and % beside them. Each graph below shows something new. Numbers match your screenshot.</p>
+<div id="options"></div>
+</main>
+
+<script>
+const allFunds = [
+  ['small', 'Bandhan', 477905, 7883, 468079], ['small', 'Motilal Oswal', 468302, 18280, 237965], ['small', 'Invesco India', 456626, 61605, 254404],
+  ['small', 'ITI', 191235, 1220, 151186], ['small', 'TRUSTMF', 114209, 4205, 108904], ['small', 'Bank of India', 107180, -2825, 0],
+  ['small', 'Groww', 100280, 277, 70026], ['small', 'Mahindra Manulife', 52975, -691, 52975],
+  ['mid', 'WhiteOak Capital', 174115, 11622, 102847], ['mid', 'Edelweiss', 148294, 865, 80474], ['mid', 'HSBC', 109727, -277, 104720],
+  ['mid', 'Invesco India', 75325, 5771, 43991], ['mid', 'NIPPON INDIA GROWTH', 20018, -428, 20018], ['mid', 'HDFC', 18983, -171, 0],
+].map(([cap, fundName, current, gain, portfolioAmount]) => ({
+  cap, fundName, current, gain, portfolioAmount,
+  shortName: fundName.length > 14 ? fundName.split(' ')[0] : fundName,
+  childAmount: current - portfolioAmount,
+  invested: current - gain,
+  returnPercent: gain / (current - gain) * 100,
+}));
+
+const capLabels = { small: 'Small Cap', mid: 'Mid Cap' };
+const capHues = { small: 224, mid: 264 };
+const capInk = { small: 'hsl(224 70% 42%)', mid: 'hsl(264 70% 42%)' };
+const capKeys = Object.keys(capLabels);
+const fundsOf = (cap) => allFunds.filter((fund) => fund.cap === cap);
+const sumOf = (funds, field) => funds.reduce((sum, fund) => sum + fund[field], 0);
+const grandCurrent = sumOf(allFunds, 'current');
+const grandGain = sumOf(allFunds, 'gain');
+capKeys.forEach((cap) => fundsOf(cap).forEach((fund, rank) => {
+  fund.color = `hsl(${capHues[cap]} 70% ${Math.min(66, 42 + rank * 4)}%)`;
+}));
+
+const rupees = (amount) => '₹' + Math.round(amount).toLocaleString('en-IN');
+const signed = (value, text) => (value >= 0 ? '+' : '\u2212') + text;
+const signedRupees = (amount) => signed(amount, rupees(Math.abs(amount)));
+const signedPercent = (percent) => signed(percent, Math.abs(percent).toFixed(1) + '%');
+const shareOf = (amount) => (amount / grandCurrent * 100).toFixed(1) + '%';
+const toneOf = (value) => (value >= 0 ? 'plus' : 'minus');
+const investedText = (fund) => 'Invested ' + rupees(Math.round(fund.invested / 100) * 100);
+const gainPill = (fund) => `<span class="pill ${toneOf(fund.gain)}">${signedRupees(fund.gain)}</span>`;
+
+const panelHead = (detail) => `<div class="panel-head"><span class="panel-title">All mutual funds</span>${detail}<strong>${rupees(grandCurrent)}</strong></div>`;
+const plainHead = panelHead(`<span>${allFunds.length} funds · Portfolio + Aditya</span>`);
+const strip = `<div class="strip">${allFunds.map((fund) => {
+  const share = shareOf(fund.current);
+  const label = [fund.fundName + ' ' + share, share].find((text) => fund.current / grandCurrent > text.length * 0.0065 + 0.008) || '';
+  return `<span style="flex:${fund.current} 1 0;background:${fund.color}">${label}</span>`;
+}).join('')}</div>`;
+const columnsOf = (rowOf) => `<div class="columns">${capKeys.map((cap) => {
+  const capCurrent = sumOf(fundsOf(cap), 'current');
+  return `<div><div class="cap-head" style="color:${capInk[cap]}">${capLabels[cap]} ${shareOf(capCurrent)}<span>${rupees(capCurrent)}</span></div>${fundsOf(cap).map(rowOf).join('')}</div>`;
+}).join('')}</div>`;
+const amountCells = (fund) => `<span class="amount" style="color:${capInk[fund.cap]}">${rupees(fund.current)}</span><b class="share">${shareOf(fund.current)}</b>`;
+const graphRow = (graphOf) => (fund) => `<div class="row"><i class="dot" style="background:${fund.color}"></i>` +
+  `<span class="fund-cell"><span class="fund-name">${fund.fundName}</span><span class="note">${investedText(fund)}${gainPill(fund)}</span></span>${graphOf(fund)}${amountCells(fund)}</div>`;
+const compactRow = (fund) => `<div class="row compact"><i class="dot" style="background:${fund.color}"></i><span class="fund-name">${fund.fundName}</span>` +
+  `<span class="note">${investedText(fund)}</span>${gainPill(fund)}${amountCells(fund)}</div>`;
+
+const largestLoss = Math.max(0, ...allFunds.map((fund) => -fund.returnPercent));
+const largestGain = Math.max(0, ...allFunds.map((fund) => fund.returnPercent));
+const onReturnScale = (percent) => `calc((100% - 64px) * ${(percent / (largestLoss + largestGain)).toFixed(4)})`;
+const returnGraph = ({ returnPercent }) => {
+  const size = Math.abs(returnPercent);
+  const barStart = returnPercent >= 0 ? largestLoss : largestLoss - size;
+  return `<span class="return-graph"><i class="zero-line" style="left:${onReturnScale(largestLoss)}"></i>` +
+    `<i class="return-bar ${toneOf(returnPercent)}" style="left:${onReturnScale(barStart)};width:${onReturnScale(size)}"></i>` +
+    `<span class="return-label ${toneOf(returnPercent)}" style="left:${onReturnScale(largestLoss + Math.max(0, returnPercent))}">${signedPercent(returnPercent)}</span></span>`;
+};
+
+const splitGraph = ({ portfolioAmount, childAmount }) => {
+  const isShared = portfolioAmount > 0 && childAmount > 0;
+  const noteOf = (amount, owner) => (isShared ? rupees(amount) : 'All ' + owner);
+  return '<span class="split-graph"><span class="split-track">' +
+    (portfolioAmount > 0 ? `<i class="portfolio-fill" style="flex:${portfolioAmount} 1 0"></i>` : '') +
+    (childAmount > 0 ? `<i class="child-fill" style="flex:${childAmount} 1 0"></i>` : '') +
+    '</span><span class="split-note">' +
+    (portfolioAmount > 0 ? `<span class="portfolio-ink">${noteOf(portfolioAmount, 'Portfolio')}</span>` : '') +
+    (childAmount > 0 ? `<span class="child-ink">${noteOf(childAmount, 'Aditya')}</span>` : '') +
+    '</span></span>';
+};
+const splitHead = panelHead(`<span>${allFunds.length} funds</span>` +
+  `<span class="legend"><i class="portfolio-fill"></i>Portfolio ${rupees(sumOf(allFunds, 'portfolioAmount'))}</span>` +
+  `<span class="legend"><i class="child-fill"></i>Aditya ${rupees(sumOf(allFunds, 'childAmount'))}</span>`);
+
+const profitSteps = () => {
+  let level = 0;
+  const steps = [...allFunds].sort((first, second) => second.gain - first.gain).map((fund) => {
+    const startLevel = level;
+    level += fund.gain;
+    return { ...fund, low: Math.min(startLevel, level), high: Math.max(startLevel, level), endLevel: level };
+  });
+  const peak = Math.max(...steps.map((step) => step.high));
+  const heightOf = (amount) => (amount / peak * 100).toFixed(2) + '%';
+  const stepsHtml = steps.map((step) => (
+    `<div><div class="step-plot"><span class="step-value ${toneOf(step.gain)}" style="bottom:${heightOf(step.high)}">${signedRupees(step.gain)}</span>` +
+    `<div class="step-bar ${toneOf(step.gain)}" style="bottom:${heightOf(step.low)};height:${heightOf(step.high - step.low)}">${step.gain / peak > 0.12 ? Math.round(step.gain / grandGain * 100) + '%' : ''}</div>` +
+    `<i class="step-link" style="bottom:${heightOf(step.endLevel)}"></i></div>` +
+    `<div class="step-name" style="color:${capInk[step.cap]}">${step.fundName}<small>${capLabels[step.cap]}</small></div></div>`
+  )).join('');
+  return `<div class="graph-title"><b>Where your ${rupees(grandGain)} profit comes from</b><span>Best fund first · % = share of the profit</span></div><div class="steps">${stepsHtml}` +
+    `<div><div class="step-plot"><span class="step-value" style="bottom:${heightOf(grandGain)}">${rupees(grandGain)}</span><div class="step-bar total" style="bottom:0;height:${heightOf(grandGain)}"></div></div><div class="step-name">Total profit</div></div></div>`;
+};
+
+const returnShades = [
+  { from: 10, fill: '#065f46', ink: '#fff' }, { from: 5, fill: '#047857', ink: '#fff' }, { from: 2, fill: '#6ee7b7', ink: '#064e3b' }, { from: 0, fill: '#d1fae5', ink: '#065f46' },
+  { from: -1, fill: '#ffe4e6', ink: '#9f1239' }, { from: -2, fill: '#fda4af', ink: '#881337' }, { from: -Infinity, fill: '#be123c', ink: '#fff' },
+];
+const shadeOf = (percent) => returnShades.find((shade) => percent >= shade.from);
+const layOutTiles = (funds, boxWidth, boxHeight) => {
+  const areaPerRupee = boxWidth * boxHeight / sumOf(funds, 'current');
+  let waiting = funds.map((fund) => ({ fund, area: fund.current * areaPerRupee }));
+  let free = { left: 0, upper: 0, width: boxWidth, height: boxHeight };
+  const tiles = [];
+  while (waiting.length) {
+    const side = Math.min(free.width, free.height);
+    const areaOf = (line) => line.reduce((sum, tile) => sum + tile.area, 0);
+    const stretchOf = (line) => Math.max(...line.map((tile) => Math.max(side ** 2 * tile.area / areaOf(line) ** 2, areaOf(line) ** 2 / (side ** 2 * tile.area))));
+    let count = 1;
+    while (count < waiting.length && stretchOf(waiting.slice(0, count + 1)) <= stretchOf(waiting.slice(0, count))) {
+      count += 1;
+    }
+    const line = waiting.slice(0, count);
+    const depth = areaOf(line) / side;
+    const isUpright = free.width >= free.height;
+    let offset = 0;
+    line.forEach(({ fund, area }) => {
+      const length = area / depth;
+      tiles.push(isUpright
+        ? { fund, left: free.left, upper: free.upper + offset, width: depth, height: length }
+        : { fund, left: free.left + offset, upper: free.upper, width: length, height: depth });
+      offset += length;
+    });
+    free = isUpright
+      ? { ...free, left: free.left + depth, width: free.width - depth }
+      : { ...free, upper: free.upper + depth, height: free.height - depth };
+    waiting = waiting.slice(count);
+  }
+  return tiles;
+};
+const moneyMap = () => {
+  const mapHeight = 270;
+  const groupsHtml = capKeys.map((cap) => {
+    const capCurrent = sumOf(fundsOf(cap), 'current');
+    const groupWidth = 1184 * capCurrent / grandCurrent;
+    const tilesHtml = layOutTiles(fundsOf(cap), groupWidth, mapHeight).map(({ fund, left, upper, width, height }) => {
+      const { fill, ink } = shadeOf(fund.returnPercent);
+      const isSmall = width < 105 || height < 72;
+      return `<div class="tile${isSmall ? ' small' : ''}" title="${fund.fundName} · ${rupees(fund.current)} · ${signedPercent(fund.returnPercent)}" style="left:${left / groupWidth * 100}%;top:${upper / mapHeight * 100}%;width:${width / groupWidth * 100}%;height:${height / mapHeight * 100}%">` +
+        `<div style="background:${fill};color:${ink}"><span>${isSmall ? fund.shortName : fund.fundName}</span>${isSmall ? '' : `<strong>${rupees(fund.current)}</strong>`}<em>${signedPercent(fund.returnPercent)}</em></div></div>`;
+    }).join('');
+    return `<div class="map-group" style="flex:${capCurrent} 1 0"><span class="map-title" style="color:${capInk[cap]}">${capLabels[cap]} ${shareOf(capCurrent)}</span><div class="map-box">${tilesHtml}</div></div>`;
+  }).join('');
+  const scaleHtml = [...returnShades].reverse().map((shade) => `<i style="background:${shade.fill}"></i>`).join('');
+  return `<div class="map">${groupsHtml}</div><div class="map-legend"><span>Box size = money in the fund · % = return</span><span class="map-scale"><span>Loss</span>${scaleHtml}<span>Profit</span></span></div>`;
+};
+
+const scatterChart = () => {
+  const plot = { left: 78, right: 1180, upper: 16, lower: 262 };
+  const lakh = 100000;
+  const moneyMax = Math.ceil(Math.max(...allFunds.map((fund) => fund.current)) / lakh) * lakh;
+  const returnMin = -Math.ceil(largestLoss) - 2;
+  const returnMax = Math.ceil(largestGain) + 2;
+  const xOf = (percent) => plot.left + (percent - returnMin) / (returnMax - returnMin) * (plot.right - plot.left);
+  const yOf = (amount) => plot.lower - amount / moneyMax * (plot.lower - plot.upper);
+  const dots = allFunds.map((fund) => ({
+    ...fund,
+    x: xOf(fund.returnPercent),
+    y: yOf(fund.current),
+  }));
+  const taken = dots.map(({ x, y }) => ({ left: x - 10, right: x + 10, upper: y - 10, lower: y + 10 }));
+  const isFree = (box) => box.left > plot.left && box.right < plot.right && box.upper > plot.upper && box.lower < plot.lower + 4 &&
+    !taken.some((other) => box.left < other.right && box.right > other.left && box.upper < other.lower && box.lower > other.upper);
+  const labelsHtml = dots.map(({ x, y, shortName, returnPercent }) => {
+    const width = (shortName.length + 6) * 7.4;
+    const spots = [
+      { anchor: 'start', x: x + 13, y, left: x + 13 }, { anchor: 'end', x: x - 13, y, left: x - 13 - width },
+      { anchor: 'middle', x, y: y - 19, left: x - width / 2 }, { anchor: 'middle', x, y: y + 19, left: x - width / 2 },
+    ].map((spot) => ({ ...spot, right: spot.left + width, upper: spot.y - 8, lower: spot.y + 8 }));
+    const spot = spots.find(isFree) || spots[0];
+    taken.push(spot);
+    return `<text class="dot-label" x="${spot.x}" y="${spot.y}" text-anchor="${spot.anchor}" dominant-baseline="central">${shortName} <tspan class="${toneOf(returnPercent)}">${signedPercent(returnPercent)}</tspan></text>`;
+  }).join('');
+  const zero = xOf(0);
+  const moneyLines = Array.from({ length: moneyMax / lakh }, (_, index) => (index + 1) * lakh).map((amount) => (
+    `<line x1="${plot.left}" x2="${plot.right}" y1="${yOf(amount)}" y2="${yOf(amount)}" stroke="#dbe3ef"/><text x="${plot.left - 9}" y="${yOf(amount)}" text-anchor="end" dominant-baseline="central">${rupees(amount)}</text>`
+  )).join('');
+  const returnTicks = Array.from({ length: returnMax - returnMin + 1 }, (_, index) => returnMin + index).filter((percent) => percent % 4 === 0).map((percent) => (
+    `<text x="${xOf(percent)}" y="${plot.lower + 18}" text-anchor="middle">${percent ? signed(percent, Math.abs(percent) + '%') : '0%'}</text>`
+  )).join('');
+  const dotsHtml = dots.map(({ x, y, cap, fundName, current }) => `<circle cx="${x}" cy="${y}" r="8" fill="${capInk[cap]}" stroke="#fff" stroke-width="2"><title>${fundName} · ${rupees(current)}</title></circle>`).join('');
+  return `<div class="graph-title"><b>Money and return of every fund</b><span>Higher = more money · further right = better return</span>` +
+    capKeys.map((cap) => `<span class="legend"><i style="background:${capInk[cap]};border-radius:50%"></i>${capLabels[cap]}</span>`).join('') + '</div>' +
+    '<svg class="scatter" viewBox="0 0 1194 286" role="img" aria-label="Money and return of every fund">' +
+    `<rect x="${plot.left}" y="${plot.upper}" width="${zero - plot.left}" height="${plot.lower - plot.upper}" fill="#fff1f2"/>` +
+    `<rect x="${zero}" y="${plot.upper}" width="${plot.right - zero}" height="${plot.lower - plot.upper}" fill="#f0fdf4"/>` +
+    moneyLines + returnTicks +
+    `<line x1="${zero}" x2="${zero}" y1="${plot.upper}" y2="${plot.lower}" stroke="#64748b" stroke-width="1.5"/><line x1="${plot.left}" x2="${plot.right}" y1="${plot.lower}" y2="${plot.lower}" stroke="#94a3b8"/>` +
+    `<text class="zone minus" x="${plot.left + 10}" y="${plot.upper + 18}">In loss</text><text class="zone plus" x="${plot.right - 10}" y="${plot.upper + 18}" text-anchor="end">In profit</text>` +
+    dotsHtml + labelsHtml + '</svg>';
+};
+
+const options = [
+  { id: 'A', title: 'Return bars', note: 'Green = profit, red = loss, longer = stronger. Shows which funds earn well. The row stays the same size.', isRecommended: true, html: plainHead + strip + columnsOf(graphRow(returnGraph)) },
+  { id: 'B', title: 'Portfolio and Aditya split', note: 'The bar shows how much of each fund is for the Portfolio and how much is for Aditya.', html: splitHead + strip + columnsOf(graphRow(splitGraph)) },
+  { id: 'C', title: 'Profit steps', note: 'One graph shows which funds make your profit and which ones lose. The rows become one line.', html: plainHead + strip + profitSteps() + columnsOf(compactRow) },
+  { id: 'D', title: 'Money map', note: 'Bigger box = more money. Green = profit, red = loss. It replaces the strip at the top.', html: plainHead + moneyMap() + columnsOf(compactRow) },
+  { id: 'E', title: 'Money and return chart', note: 'Every fund is one dot, so you see where a lot of money earns little.', html: plainHead + strip + scatterChart() + columnsOf(compactRow) },
+];
+document.getElementById('options').innerHTML = options.map(({ id, title, note, isRecommended, html }) => (
+  `<div class="option-head"><span class="option-id">${id}</span><h2>${title}</h2>${isRecommended ? '<span class="recommended">Recommended</span>' : ''}<span>${note}</span></div>` +
+  `<section class="panel" id="option-${id}">${html}</section>`
+)).join('');
+</script>
+</body>
+</html>

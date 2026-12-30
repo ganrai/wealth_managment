@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1366">
 <meta name="robots" content="noindex, nofollow">
-<title>Wealth Dashboard</title>
+<title>Ganrai's Wealth Tracker</title>
 <meta name="theme-color" content="#3b63e6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <script src="vendor/tailwind-3.4.17.js"></script>
 
 <!-- ================================================================================
@@ -34,7 +34,7 @@ const PDF_LIBRARY_URLS = location.protocol === "file:"
 window.APP_CONFIG = {
   // Top navbar / shell
   meta: {
-    appTitle: "Wealth Dashboard",
+    appTitle: "Ganrai's Wealth Tracker",
     portfolioTabLabel: "Portfolio",
     retirementTabLabel: "Retirement Planner",
     defaultTab: "family",
@@ -521,7 +521,7 @@ body {
 }
 
 .app-navbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); color: #0f172a; padding: 10px 22px; border-bottom: 1px solid rgba(148, 163, 184, 0.22); box-shadow: 0 10px 30px -18px rgba(79, 124, 255, 0.45); }
-.app-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.app-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
 .app-brand .app-brand-mark { font-size: 20px; }
 .app-tabs { display: flex; align-items: center; gap: 4px; }
 .tab-group { display: flex; align-items: center; gap: 2px; border-radius: 15px; background: #f1f5fd; }
@@ -552,7 +552,7 @@ body {
 .app-main { width: 100%; }
 .tab-panel[hidden] { display: none; }
 
-@media (min-width: 1500px) {
+@media (min-width: 1510px) {
   :root { --navbar-height: 82px; }
   .tab-btn { gap: 10px; padding: 9px 14px; }
   .tab-btn-icon { width: 40px; height: 40px; font-size: 21px; }
@@ -569,13 +569,13 @@ body {
 @media (max-width: 1919px) {
   .app-navbar:has(.sync-btn:not([hidden])) .app-tabs { order: 1; flex: 1 1 100%; justify-content: space-between; }
 }
-@media (max-width: 1345px) {
+@media (max-width: 1360px) {
   :root { --navbar-height: 115px; }
   .app-navbar { gap: 8px 16px; }
   .app-tabs { order: 1; flex: 1 1 100%; justify-content: space-between; }
 }
 /* A phone held upright shrinks the 1366px page to about 30%, so its menu needs larger tap targets. */
-@media (min-width: 1346px) and (pointer: coarse) and (orientation: portrait) {
+@media (min-width: 1361px) and (pointer: coarse) and (orientation: portrait) {
   :root { --navbar-height: 159px; }
   .app-navbar { gap: 10px 16px; }
   .app-brand { font-size: 26px; }
@@ -594,6 +594,14 @@ body {
   .tab-btn-icon { width: 38px; height: 38px; font-size: 21px; }
   .tab-btn-name { font-size: 14.5px; }
   .tab-btn-hints { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* A phone held sideways is short, so only a slim tab row stays pinned. */
+@media (max-width: 1100px) and (max-height: 500px) {
+  :root { --navbar-height: 97px; }
+  .app-navbar { top: -40px; }
+  .app-brand, .sync-btn { height: 30px; padding-block: 0; }
+  .tab-btn { flex-direction: row; gap: 6px; padding: 5px 7px; }
+  .tab-btn-icon { width: 28px; height: 28px; font-size: 16px; }
 }
 /* The negative top lets the brand row scroll away on phones, so only the tab row stays pinned. */
 @media (max-width: 720px) {
@@ -885,12 +893,6 @@ td.col-gain { font-weight: 700; }
 .panel-head h2, .panel-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
 .link-btn { background: none; border: none; padding: 0; color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .link-btn:hover { text-decoration: underline; }
-.hbar-chart { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
-.hbar-row { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr) 4.6rem; align-items: center; column-gap: 10px; font-size: 13px; }
-.hbar-label { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hbar-track { height: 10px; border-radius: 5px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
-.hbar-fill { display: block; height: 100%; border-radius: 5px; }
-.hbar-pct { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cap-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
 .cap-pill { padding: 7px 18px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(255, 255, 255, 0.7); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
 .cap-pill:hover { border-color: var(--accent); }
@@ -949,7 +951,6 @@ td.col-gain { font-weight: 700; }
 .folio-num .folio-tip-anchor { text-decoration: underline dotted transparent; text-decoration-thickness: 0.125rem; text-underline-offset: 0.25rem; transition: text-decoration-color 0.15s ease; }
 .folio-num .folio-tip-anchor:hover { text-decoration-color: currentColor; }
 .folio-tip-anchor:focus-visible { outline: none; border-radius: 0.25rem; box-shadow: 0 0 0 0.1875rem rgba(79, 124, 255, 0.45); }
-.owner-pie-block .hbar-chart { margin-top: 4px; }
 .owner-pie-block .panel-head { margin-top: 6px; }
 .holding-gain { font-size: 14px; font-weight: 700; white-space: nowrap; }
 .holding-gain span { margin-left: 6px; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
@@ -957,28 +958,35 @@ td.col-gain { font-weight: 700; }
 .holding-gain.is-gain span { background: #e3f5ea; }
 .holding-gain.is-loss { color: #b91c1c; }
 .holding-gain.is-loss span { background: #fff0f2; }
-.person-card { min-width: 0; padding: 18px 22px; border: 1px solid #d5def5; border-radius: 16px; background: #fff; box-shadow: 0 18px 36px -28px rgba(30, 41, 99, 0.5); font-variant-numeric: tabular-nums; }
+.person-card { min-width: 0; border: 1px solid #d5def5; border-radius: 16px; background: #fff; box-shadow: 0 18px 36px -28px rgba(30, 41, 99, 0.5); font-variant-numeric: tabular-nums; overflow: hidden; }
 .person-card:only-child { grid-column: 1 / -1; }
-.person-head { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; }
-.person-head .owner-badge { width: 38px; height: 38px; font-size: 16px; font-weight: 800; }
+.person-card > .muted { margin: 0; padding: 0 22px 18px; }
+.person-head { display: flex; align-items: center; gap: 12px; padding: 18px 22px 14px; }
+.person-head .owner-badge { width: 38px; height: 38px; background: var(--person-color); font-size: 16px; font-weight: 800; }
 .person-title { min-width: 0; }
 .person-title h3 { margin: 0; font-size: 16px; font-weight: 800; }
 .person-note { color: #475569; font-size: 13px; font-weight: 600; }
 .person-figures { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; gap: 2px; margin-left: auto; text-align: right; }
-.person-figures b { color: #0f172a; font-size: 16px; font-weight: 800; }
+.person-figures b { color: #0f172a; font-size: 16px; font-weight: 700; }
 .person-head .person-figures b { font-size: 20px; }
 .person-funds { margin: 0; padding: 0; list-style: none; }
-.person-fund { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #e2e8f5; cursor: pointer; }
-.person-fund:hover { background: #f3f6ff; box-shadow: -10px 0 #f3f6ff, 10px 0 #f3f6ff; }
-.person-fund:last-child { margin-bottom: -12px; }
+.person-fund { display: flex; align-items: center; gap: 12px; padding: 12px 22px; cursor: pointer; }
+.person-fund:nth-child(odd) { background: #eff4ff; }
+.person-fund:hover { background: #d6e2ff; box-shadow: inset 4px 0 var(--person-color); }
 .person-fund-info { min-width: 0; }
 .person-fund button { border: 0; font-family: inherit; cursor: pointer; }
 .person-fund button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.person-fund-name { padding: 0; background: none; color: inherit; font-size: 15px; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
+.person-fund-name { padding: 0; background: none; color: inherit; font-size: 15px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
 .person-fund-tags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
 .cap-tag { padding: 2px 8px; border-radius: 6px; background: #eef2f7; color: #334155; font-size: 11px; font-weight: 700; }
 .cap-tag--small { background: #e8eeff; color: #2747a8; }
 .cap-tag--mid { background: #e3f5ea; color: #166534; }
+/* See-through tints, so the tags stay visible on the striped and hovered rows. */
+.person-card .cap-tag--small { background: rgba(59, 99, 230, 0.14); }
+.person-card .cap-tag--mid { background: rgba(22, 163, 74, 0.16); }
+.person-card .folio-chip { color: #2f57d6; }
+.person-card .holding-gain.is-gain span { background: rgba(16, 185, 129, 0.16); }
+.person-card .holding-gain.is-loss span { background: rgba(244, 63, 94, 0.12); }
 .graph-key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 10px; color: #475569; font-size: 13px; font-weight: 600; }
 .graph-key i { display: inline-block; width: 14px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
 .graph-group { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 12px 0 6px; padding: 9px 12px; border-radius: 10px; background: #eef2f7; color: #0f172a; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -1006,7 +1014,7 @@ td.col-gain { font-weight: 700; }
   .graph-inside { display: none; }
   .graph-outside { display: inline; }
 }
-@media (max-width: 480px) { .person-card { padding: 14px; } .person-head, .person-fund { flex-wrap: wrap; } .person-fund .person-figures { align-items: flex-start; margin-left: 0; text-align: left; } }
+@media (max-width: 480px) { .person-head, .person-fund, .person-card > .muted { padding-right: 14px; padding-left: 14px; } .person-head, .person-fund { flex-wrap: wrap; } .person-fund .person-figures { align-items: flex-start; margin-left: 0; text-align: left; } }
 .cap-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 /* Market-cap allocation: combined full-width card, followed by individual cards. */
 .cap-split-grid .cap-block { min-width: 0; border: 1px solid rgba(148,163,184,.26); border-radius: 16px; padding: 22px 24px; background: rgba(255,255,255,.76); box-shadow: 0 10px 25px -24px rgba(30,41,59,.25); }
@@ -1016,20 +1024,12 @@ td.col-gain { font-weight: 700; }
 .cap-split-grid .cap-block--all h3 { font-size: 18px; }
 .cap-split-grid .cap-block-subtitle { margin-top: 4px; color: #64748b; font-size: 12px; line-height: 1.5; }
 .cap-split-grid .cap-target-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 6px 11px; border-radius: 9px; background: #e6efff; color: #215bd6; font-size: 12px; font-weight: 700; white-space: normal; line-height: 1.4; }
-.cap-split-grid .cap-block .hbar-chart { gap: 14px; }
-.cap-split-grid .cap-block .hbar-row { grid-template-columns: 75px minmax(0,1fr) 152px; gap: 10px; font-size: 14px; }
-.cap-split-grid .cap-block .hbar-label { color: #0f172a; font-weight: 700; }
-.cap-split-grid .cap-block .hbar-track { height: 11px; border-radius: 8px; background: #e9eef6; }
-.cap-split-grid .cap-block .hbar-fill { border-radius: 8px; }
-.cap-split-grid .cap-block .hbar-pct { font-size: 16px; font-weight: 800; color: #0f172a; white-space: nowrap; }
-.cap-split-grid .cap-block .hbar-pct small { margin-left: 6px; color: #475569; font-size: 12px; font-weight: 700; }
 /* At-a-glance rebalancing recommendation — stays in each existing card header. */
 .cap-split-grid .cap-block-head > div:first-child { min-width: 0; flex: 1 1 170px; }
 .cap-split-grid .cap-block-head { gap: 12px 16px; }
 .cap-split-grid .cap-target-ratio { display: inline-flex; align-items: baseline; gap: 5px; margin-left: 7px; padding: 5px 9px; border: 1px solid #c4d8ff; border-radius: 8px; color: #1d4ed8; background: #eaf1ff; font-weight: 750; font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
 .cap-split-grid .cap-target-ratio strong { font-size: 16px; color: #153e98; letter-spacing: -.02em; }
 .cap-split-grid .cap-block .cap-target-chip { flex: 0 1 auto; min-width: 170px; min-height: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px 16px; border: 1px solid #a3c4fd; border-radius: 13px; background: linear-gradient(135deg, #e0edff 0%, #f0f6ff 100%); box-shadow: 0 10px 25px -16px rgba(37,99,235,.55), inset 0 1px 0 rgba(255,255,255,.9); color: #194bb3; line-height: 1.2; font-variant-numeric: tabular-nums; text-decoration: none; }
-.cap-split-grid .cap-block .cap-target-chip:hover, .cap-split-grid .cap-block:hover .cap-target-chip { background: linear-gradient(135deg, #d4e6ff, #e7f1ff); border-color: #679ff4; }
 .cap-split-grid .cap-target-chip-kicker { font-size: 10px; font-weight: 800; letter-spacing: .07em; color: #4775c1; }
 .cap-gap-list { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: baseline; width: 100%; color: #334155; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .cap-gap-list strong { font-size: 17px; letter-spacing: -.02em; text-align: right; }
@@ -1044,7 +1044,7 @@ td.col-gain { font-weight: 700; }
 .cap-summary-cap b { color: #0f172a; font-size: 18px; font-weight: 800; }
 .cap-summary-cap strong { margin-left: auto; font-size: 16px; font-weight: 800; white-space: nowrap; }
 .cap-summary-cap .cap-gap--done { color: #1e293b; }
-@media (max-width: 1180px) { .cap-summary { grid-template-columns: 1fr 1fr; } .cap-summary-head { grid-column: 1 / -1; } .cap-summary-cap { padding-left: 0; border-left: 0; } }
+@media (max-width: 1180px) { .cap-summary { grid-template-columns: auto auto; } .cap-summary-head { grid-column: 1 / -1; } .cap-summary-cap { padding-left: 0; border-left: 0; } }
 @media (max-width: 750px) { .cap-summary { grid-template-columns: 1fr; padding: 12px 14px; } }
 .cap-goal { margin-bottom: 20px; font-variant-numeric: tabular-nums; }
 .cap-goal-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; color: #475569; font-size: 12px; font-weight: 600; }
@@ -1055,21 +1055,26 @@ td.col-gain { font-weight: 700; }
 .cap-goal-part--small strong { color: #2747a8; }
 .cap-goal-part--mid { background: #e3f5ea; }
 .cap-goal-part--mid strong { color: #166534; }
+.cap-goal-rows { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 64px; gap: 14px; line-height: 22px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cap-goal-row { display: contents; }
+.cap-goal-row--small { --cap-fill: #4f7cff; --cap-rest: #d8e2ff; --cap-ink: #2747a8; }
+.cap-goal-row--mid { --cap-fill: #22c55e; --cap-rest: #cfeedb; --cap-ink: #166534; }
+.cap-goal-name { color: #0f172a; font-size: 14px; font-weight: 700; }
+.cap-goal-track { height: 12px; margin-top: 5px; border-radius: 8px; background: var(--cap-rest); overflow: hidden; }
+.cap-goal-track > span { display: block; height: 100%; border-radius: 8px; background: var(--cap-fill); }
+.cap-goal-amounts { color: #0f172a; font-size: 17px; font-weight: 800; letter-spacing: -.01em; text-align: right; }
+.cap-goal-amounts small { color: #64748b; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.cap-goal-percent { color: var(--cap-ink); font-size: 18px; font-weight: 800; letter-spacing: -.01em; text-align: right; }
+.cap-goal-percent small { display: block; color: #475569; font-size: 12px; font-weight: 600; line-height: 15px; letter-spacing: 0; }
+@media (max-width: 460px) { .cap-goal-rows { gap: 14px 8px; } .cap-goal-amounts small { display: block; } }
 @media (max-width: 460px) { .cap-split-grid .cap-block-head > div:first-child { flex: 0 0 auto; width: 100%; } .cap-split-grid .cap-block .cap-target-chip { width: 100%; } .cap-split-grid .cap-target-ratio { margin: 7px 0 0; } }
 @media (max-width: 1024px) { .cap-split-grid { grid-template-columns: 1fr; } .cap-split-grid .cap-block--all { grid-column: 1; } }
-@media (max-width: 420px) { .cap-split-grid .cap-block { padding: 17px 14px; } .cap-split-grid .cap-block-head { flex-direction: column; } .cap-split-grid .cap-block .hbar-row { grid-template-columns: 66px minmax(0,1fr) 134px; gap: 7px; } .cap-split-grid .cap-block .hbar-pct { font-size: 14px; } }
+@media (max-width: 420px) { .cap-split-grid .cap-block { padding: 17px 14px; } .cap-split-grid .cap-block-head { flex-direction: column; } }
 
 .cap-block h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
-.cap-block .hbar-chart { margin-bottom: 0; }
 .cap-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
 .cap-block-head h3 { margin: 0; }
 .cap-target-chip { padding: 0.125rem 0.625rem; border-radius: 999px; background: rgba(79, 124, 255, 0.12); color: var(--accent); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; text-decoration: none; }
-.cap-block:hover .cap-target-chip { background: rgba(79, 124, 255, 0.24); }
-.cap-tip-action { margin-top: 0.625rem; padding: 0.5rem 0.75rem; border-radius: 0.625rem; background: rgba(79, 124, 255, 0.08); font-size: 0.875rem; }
-.cap-tip-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0.375rem 0.75rem; margin-top: 0.75rem; font-variant-numeric: tabular-nums; }
-.cap-tip-grid > span:nth-child(-n+3) { color: var(--muted); font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; }
-.cap-tip-grid > span:nth-child(3n+2), .cap-tip-grid > span:nth-child(3n) { text-align: right; }
-.cap-tip-note { margin-top: 0.625rem; color: var(--muted); font-size: 0.6875rem; }
 .owner-pie-figure { font-weight: 700; font-size: 16px; }
 .owner-pie-block { background: var(--card-soft); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
 .owner-pie-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
@@ -1680,6 +1685,9 @@ body::before {
   .rp-c-after { grid-area: after; border-left: none; padding-left: 0; }
   .rp-c-today { grid-area: today; }
   .rp-cell-status { grid-area: status; }
+  .rp-basis .rp-basis-note { flex-basis: 100%; padding-left: 0; border-left: 0; }
+  .rp-table th, .rp-table td { padding-inline: 8px; }
+  .rp-calc .rp-neg { display: block; }
 }
 @media (max-width: 520px) {
   .rp-block { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "age status" "corpus monthly" "total today" "after after"; }
@@ -2124,6 +2132,7 @@ body::before {
   .folio-action{margin:2px 0 2px 2px}
   .folio-action.is-save{padding:0 6px;font-size:12px}
   .folio-table{font-size:12px}
+  .folio-table .fund-grid-box{padding-inline:6px;font-size:14px}
 }
 @media(max-width:730px){
   .folio-page-title{font-size:23px}
@@ -2189,7 +2198,7 @@ button.fund-split-item:hover{background:#f3f6ff}
 </head>
 <body>
 <header class="app-navbar">
-  <div class="app-brand"><span class="app-brand-mark">💰</span><span id="app-brand-title">Wealth Dashboard</span></div>
+  <div class="app-brand"><span class="app-brand-mark">💰</span><span id="app-brand-title">Ganrai's Wealth Tracker</span></div>
   <nav class="app-tabs" role="tablist">
     <button type="button" class="tab-btn is-active" data-tab="family" role="tab" aria-selected="true" aria-controls="tab-family">
       <span class="tab-btn-icon" aria-hidden="true">🧭</span>
@@ -4009,48 +4018,6 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     return totals;
   }
 
-  function colorFor(index) {
-    if (index < PIE_COLORS.length) {
-      return PIE_COLORS[index];
-    }
-    return "hsl(" + Math.round((index * 137.508) % 360) + ", 65%, 50%)";
-  }
-
-  function colorsFor(totals) {
-    const colors = {};
-    Object.keys(totals).forEach((label) => {
-      colors[label] = colorFor(capRank(label));
-    });
-    return colors;
-  }
-
-  function groupItems(holdings, field, colors) {
-    const totals = totalsBy(holdings, field);
-    return Object.keys(totals).map((label) => ({ label, title: label, value: totals[label], color: colors[label] }));
-  }
-
-  function buildBarChart(allItems) {
-    const items = allItems.filter((item) => item.value > 0).sort((first, second) => capRank(first.label) - capRank(second.label));
-    const total = items.reduce((sum, item) => sum + item.value, 0);
-    if (total <= 0 || !items.length) {
-      return '<p class="muted">No data to chart.</p>';
-    }
-    const maxPercent = Math.max(...items.map((item) => item.value)) / total * 100;
-    const step = maxPercent > 50 ? 20 : 10;
-    const axisMax = Math.max(step, Math.ceil(maxPercent / step) * step);
-    const rows = items.map((item) => {
-      const percent = item.value / total * 100;
-      return (
-        '<div class="hbar-row">' +
-        '<span class="hbar-label" title="' + escapeText(item.title) + '">' + escapeText(item.label) + "</span>" +
-        '<span class="hbar-track"><span class="hbar-fill" style="width:' + (percent / axisMax * 100).toFixed(2) + "%;background:" + item.color + '"></span></span>' +
-        '<span class="hbar-pct">\u20B9' + formatInvested(item.value) + " <small>" + percent.toFixed(1) + "%</small></span>" +
-        "</div>"
-      );
-    }).join("");
-    return '<div class="hbar-chart">' + rows + "</div>";
-  }
-
   function ownerInitial(owner) {
     return (Array.from(owner).find((character) => /\p{L}/u.test(character)) || "?").toUpperCase();
   }
@@ -4329,8 +4296,8 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
         ? '<ul class="person-funds">' + shown.map((holding) => buildFundRow(holding, invested, owner)).join("") + "</ul>"
         : '<p class="muted">No ' + (activeCap === "All" ? "" : escapeText(activeCap) + " ") + "holdings.</p>";
       return (
-        '<div class="person-card"><div class="person-head">' +
-        '<span class="owner-badge" style="background:' + ownerColors[owner] + '">' + escapeText(ownerInitial(owner)) + "</span>" +
+        '<div class="person-card" style="--person-color:' + ownerColors[owner] + '"><div class="person-head">' +
+        '<span class="owner-badge">' + escapeText(ownerInitial(owner)) + "</span>" +
         '<div class="person-title"><h3>' + escapeText(owner) + '</h3><span class="person-note">Invested \u20B9' + formatInvested(invested) + " &middot; " + percent.toFixed(1) + "% of total</span></div>" +
         '<div class="person-figures"><b>\u20B9' + formatAmount(current) + "</b>" + buildGain(current, invested) + "</div></div>" +
         funds +
@@ -4344,10 +4311,9 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     const small = totals["Small Cap"] || 0;
     const mid = totals["Mid Cap"] || 0;
     if (small + mid <= 0) {
-      return { chipHtml: "", splitHtml: "", summaryHtml: "" };
+      return { chipHtml: "", splitHtml: '<p class="muted">No data to chart.</p>', summaryHtml: "" };
     }
     const midShare = MID_CAP_TARGET_PERCENT / 100;
-    const ratioText = (100 - MID_CAP_TARGET_PERCENT) + " : " + MID_CAP_TARGET_PERCENT;
     const hasTargetAmount = targetAmount > 0;
     const targetSmall = targetAmount * (1 - midShare);
     const targetMid = targetAmount * midShare;
@@ -4359,48 +4325,41 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     const topUp = Math.ceil(exact / 1000) * 1000;
     const plannedSmall = hasTargetAmount ? targetSmall : small + (topUpCap === "Small Cap" ? topUp : 0);
     const plannedMid = hasTargetAmount ? targetMid : mid + (topUpCap === "Mid Cap" ? topUp : 0);
-    const outside = Object.keys(totals).reduce((sum, cap) => (cap === "Small Cap" || cap === "Mid Cap" ? sum : sum + totals[cap]), 0);
-    const amountCell = (amount, base) => "<span>" + formatInvested(amount) + " &middot; " + (amount / base * 100).toFixed(1) + "%</span>";
-    const capRow = (label, now, planned) => "<span>" + label + "</span>" + amountCell(now, small + mid) + amountCell(planned, plannedSmall + plannedMid);
-    const exactNote = topUp !== exact ? ' <span class="muted">(exact \u20B9' + formatAmount(exact) + ")</span>" : "";
+    const plannedTotal = plannedSmall + plannedMid;
     // Rounded to 100 like the invested amounts, so invested plus gap equals the target shown.
     const capGaps = [["Small Cap", plannedSmall - small], ["Mid Cap", plannedMid - mid]]
       .map(([label, gap]) => ({ label, gap: Math.round(gap / 100) * 100 }));
     const gapText = (gap) => gap ? (gap > 0 ? "+" : "\u2212") + "\u20B9" + formatAmount(Math.abs(gap)) : "On target \u2713";
     const gapClass = (gap) => "cap-gap--" + (gap > 0 ? "add" : gap < 0 ? "over" : "done");
-    const gapLabel = (gap) => gap > 0 ? "add " + formatAmount(gap) + " rupees" : gap < 0 ? formatAmount(-gap) + " rupees over target" : "on target";
-    const topUpAction = topUp
-      ? "Add <strong>\u20B9" + formatAmount(topUp) + "</strong> to " + topUpCap + exactNote
-      : "Already at " + ratioText + " &mdash; nothing to add";
-    const action = hasTargetAmount
-      ? capGaps.map(({ label, gap }) => label + ' <strong class="' + gapClass(gap) + '">' + gapText(gap) + "</strong>").join(" &middot; ")
-      : topUpAction;
-    const body =
-      '<div class="cap-tip-action">' + action + "</div>" +
-      '<div class="cap-tip-grid"><span></span><span>Now</span><span>' + (hasTargetAmount ? "Target" : "After top-up") + "</span>" +
-      capRow("Small Cap", small, plannedSmall) +
-      capRow("Mid Cap", mid, plannedMid) +
-      "</div>" +
-      (outside > 0 ? '<div class="cap-tip-note">Funds outside Small/Mid Cap (\u20B9' + formatAmount(outside) + ") are left out of the " + ratioText + " maths.</div>" : "");
-    const chip =
-      '<span class="cap-target-chip-kicker">TO REACH TARGET</span><span class="cap-gap-list">' +
-      capGaps.map(({ label, gap }) => "<span>" + label + '</span><strong class="' + gapClass(gap) + '">' + gapText(gap) + "</strong>").join("") +
-      "</span>";
     const chipHtml =
-      '<span class="invest-tip-anchor cap-target-chip" tabindex="0" aria-describedby="share-tip" ' +
-      'aria-label="' + capGaps.map(({ label, gap }) => label + ": " + gapLabel(gap)).join(". ") + '">' + chip + "</span>" +
-      buildTipTemplate(2, title + " \u00b7 " + ratioText + " target", "", formatInvested(small + mid) + " in Small + Mid", body);
-    const plannedTotal = plannedSmall + plannedMid;
+      '<span class="cap-target-chip"><span class="cap-target-chip-kicker">TO REACH TARGET</span><span class="cap-gap-list">' +
+      capGaps.map(({ label, gap }) => "<span>" + label + '</span><strong class="' + gapClass(gap) + '">' + gapText(gap) + "</strong>").join("") +
+      "</span></span>";
     const smallPercent = plannedSmall / plannedTotal * 100;
     const splitPart = (modifier, label, amount, percent) =>
       '<div class="cap-goal-part cap-goal-part--' + modifier + '">' + label + " " + percent.toFixed(0) + "%<strong>\u20B9" + formatInvested(amount) + "</strong></div>";
+    const investedSmallPercent = Math.round(small / (small + mid) * 100);
+    const goalRow = (modifier, label, amount, planned) => {
+      const { invested, isReached } = investedTargetProgress(amount, planned);
+      // Capped so rounding never shows 100% while an amount is still left to add.
+      const percent = Math.min(isReached ? Infinity : 99.9, Number((invested / planned * 100).toFixed(1)));
+      return (
+        '<div class="cap-goal-row cap-goal-row--' + modifier + '"><span class="cap-goal-name">' + label + "</span>" +
+        '<span class="cap-goal-track"><span style="width:' + Math.min(100, percent) + '%"></span></span>' +
+        '<span class="cap-goal-amounts">\u20B9' + formatAmount(invested) + " <small>/ \u20B9" + formatInvested(planned) + "</small></span>" +
+        '<span class="cap-goal-percent">' + percent + "% <small>of target</small></span></div>"
+      );
+    };
     const splitHtml =
-      '<div class="cap-goal"><div class="cap-goal-head"><span>Target split</span><span>' +
+      '<div class="cap-goal"><div class="cap-goal-head"><span>Target split \u00b7 invested so far is ' + investedSmallPercent + ":" + (100 - investedSmallPercent) + "</span><span>" +
       (hasTargetAmount || !topUp ? "Total" : "Total after top-up") + " \u20B9" + formatInvested(plannedTotal) + "</span></div>" +
       '<div class="cap-goal-bar" style="grid-template-columns:minmax(max-content,' + smallPercent.toFixed(2) + "fr) minmax(max-content," + (100 - smallPercent).toFixed(2) + 'fr)">' +
       splitPart("small", "Small Cap", plannedSmall, smallPercent) +
       splitPart("mid", "Mid Cap", plannedMid, 100 - smallPercent) +
-      "</div></div>";
+      '</div></div><div class="cap-goal-rows">' +
+      goalRow("small", "Small Cap", small, plannedSmall) +
+      goalRow("mid", "Mid Cap", mid, plannedMid) +
+      "</div>";
     const summaryCap = ({ label, gap }, invested, planned) =>
       '<div class="cap-summary-cap"><span>' + label + "</span><b>\u20B9" + formatInvested(invested) + "</b><span>of \u20B9" + formatInvested(planned) +
       '</span><strong class="' + gapClass(gap) + '">' + gapText(gap) + "</strong></div>";
@@ -4413,18 +4372,15 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     return { chipHtml, splitHtml, summaryHtml };
   }
 
-  function buildCapSection(rows, holdings, capColors) {
-    // "Other" funds are excluded only from this visual split, not from portfolio data.
-    const tracked = (items) => items.filter((holding) => holding.cap === "Small Cap" || holding.cap === "Mid Cap");
+  function buildCapSection(rows, holdings) {
     const block = (title, subset, targetAmount, all = false) => {
       const { chipHtml, splitHtml } = buildCapTarget(title, subset, targetAmount);
       return (
-        '<div class="cap-block invest-tip' + (all ? ' cap-block--all' : '') + '">' +
+        '<div class="cap-block' + (all ? ' cap-block--all' : '') + '">' +
         '<div class="cap-block-head"><div><h3>' + escapeText(title) + '</h3>' +
         '<div class="cap-block-subtitle">Small Cap vs Mid Cap <span class="cap-target-ratio">TARGET <strong>' + (100 - MID_CAP_TARGET_PERCENT) + ':' + MID_CAP_TARGET_PERCENT + '</strong></span></div></div>' +
         chipHtml + '</div>' +
         splitHtml +
-        buildBarChart(groupItems(tracked(subset), "cap", capColors)) +
         '</div>'
       );
     };
@@ -4467,7 +4423,6 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     const holdings = holdingsFromRows(rows);
     const capTotals = totalsBy(holdings, "cap");
     const capOrder = Object.keys(capTotals).sort((first, second) => capRank(first) - capRank(second));
-    const capColors = colorsFor(capTotals);
     const ownerColors = ownerColorsOf(rows);
     if (activeCap !== "All" && !capTotals[activeCap]) {
       activeCap = "All";
@@ -4489,7 +4444,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
       ownerPies.innerHTML = buildOwnerCards(rows, ownerColors);
     }
     if (capSection) {
-      capSection.innerHTML = buildCapSection(rows, holdings, capColors);
+      capSection.innerHTML = buildCapSection(rows, holdings);
     }
   }
 
