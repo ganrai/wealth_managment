@@ -3934,6 +3934,11 @@ const PIE_COLORS = portfolioConfig.pieColors;
 const CAP_DISPLAY_ORDER = ["Small Cap", "Mid Cap", "Large Cap", "Flexi Cap", "Multi Cap"];
 let MID_CAP_TARGET_PERCENT = 20;
 
+function capRank(cap) {
+  const rank = CAP_DISPLAY_ORDER.indexOf(cap);
+  return rank === -1 ? CAP_DISPLAY_ORDER.length : rank;
+}
+
 function wireAccordions(root) {
   root.querySelectorAll(".accordion-header").forEach((header) => {
     const body = root.querySelector("#" + header.getAttribute("aria-controls"));
@@ -3996,11 +4001,6 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     return order.map((name) => byName[name]).sort((first, second) => capRank(first.cap) - capRank(second.cap) || second.invested - first.invested);
   }
 
-  function capRank(cap) {
-    const rank = CAP_DISPLAY_ORDER.indexOf(cap);
-    return rank === -1 ? CAP_DISPLAY_ORDER.length : rank;
-  }
-
   function totalsBy(holdings, field) {
     const totals = {};
     holdings.forEach((holding) => {
@@ -4018,8 +4018,8 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
 
   function colorsFor(totals) {
     const colors = {};
-    Object.keys(totals).sort((first, second) => totals[second] - totals[first]).forEach((label, index) => {
-      colors[label] = colorFor(index);
+    Object.keys(totals).forEach((label) => {
+      colors[label] = colorFor(capRank(label));
     });
     return colors;
   }
@@ -4030,12 +4030,12 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
   }
 
   function buildBarChart(allItems) {
-    const items = allItems.filter((item) => item.value > 0).sort((first, second) => second.value - first.value);
+    const items = allItems.filter((item) => item.value > 0).sort((first, second) => capRank(first.label) - capRank(second.label));
     const total = items.reduce((sum, item) => sum + item.value, 0);
     if (total <= 0 || !items.length) {
       return '<p class="muted">No data to chart.</p>';
     }
-    const maxPercent = items[0].value / total * 100;
+    const maxPercent = Math.max(...items.map((item) => item.value)) / total * 100;
     const step = maxPercent > 50 ? 20 : 10;
     const axisMax = Math.max(step, Math.ceil(maxPercent / step) * step);
     const rows = items.map((item) => {
@@ -4466,7 +4466,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     hideShareTip();
     const holdings = holdingsFromRows(rows);
     const capTotals = totalsBy(holdings, "cap");
-    const capOrder = Object.keys(capTotals).sort((first, second) => capTotals[second] - capTotals[first]);
+    const capOrder = Object.keys(capTotals).sort((first, second) => capRank(first) - capRank(second));
     const capColors = colorsFor(capTotals);
     const ownerColors = ownerColorsOf(rows);
     if (activeCap !== "All" && !capTotals[activeCap]) {
@@ -5350,7 +5350,7 @@ function buildFolioExplorerRecords(portfolio) {
       record.searchText = folioExplorerSearchText(record);
       return record;
     })
-    .sort((a, b) => b.current - a.current)
+    .sort((a, b) => capRank(a.cap + " Cap") - capRank(b.cap + " Cap") || b.current - a.current)
     .map((record, rowId) => Object.assign(record, { rowId }));
 }
 
@@ -5526,7 +5526,8 @@ function folioFundGroups(rows) {
     item.rows.push(row);
     if (row.fullName.length > item.title.length) item.title = row.fullName;
   }
-  return [...funds.values()].sort((a,b) => folioExplorerSum(b.rows,"current") - folioExplorerSum(a.rows,"current"));
+  return [...funds.values()].sort((a,b) => capRank(a.rows[0].cap + " Cap") - capRank(b.rows[0].cap + " Cap") ||
+    folioExplorerSum(b.rows,"current") - folioExplorerSum(a.rows,"current"));
 }
 
 function emptyProfileRowHtml(profile) {
