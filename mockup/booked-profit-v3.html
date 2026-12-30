@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Completed goal card colours</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:0 auto}
+h1{margin:0 0 4px;font-size:27px;letter-spacing:-.03em}
+h2{margin:40px 0 4px;font-size:20px}
+h3{margin:0;font-size:16px}
+p{margin:0;color:#475569;font-size:14px;line-height:1.45}
+.numbers{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px -20px 0;padding:10px 20px;background:rgba(238,243,255,.95);font-size:14px;font-weight:600}
+.numbers button{padding:7px 14px;border:1px solid #d5def5;border-radius:999px;background:#fff;color:#0f172a;font:inherit;font-size:13px;cursor:pointer}
+.numbers button[aria-pressed="true"]{border-color:#3b63e6;background:#3b63e6;color:#fff}
+.numbers button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 20px;margin-top:16px}
+.caption{margin-bottom:7px;color:#475569;font-size:13px;font-weight:600}
+.option{display:grid;grid-row:span 4;grid-template-rows:subgrid;margin-bottom:34px}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.option-id{padding:3px 11px;border-radius:8px;background:#0f172a;color:#fff;font-weight:800}
+.recommended{padding:3px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.option>p{margin:6px 0 12px}
+
+.card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;align-content:start;gap:0 12px;padding:16px 18px;border:1px solid #f3c64f;border-radius:16px;background:#fffbeb}
+.icon{grid-row:1/3;font-size:28px}
+.name{font-size:18px;font-weight:700}
+.amount{grid-column:2;color:#475569;font-size:13px;font-weight:600}
+.percent{grid-column:3;grid-row:1/3;color:#92400e;font-size:18px;font-weight:800}
+.bar{grid-column:1/-1;display:flex;gap:2px;height:10px;margin-top:12px;border-radius:999px;overflow:hidden}
+.bar i{min-width:6px}
+.legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:12.5px;font-weight:500}
+.dot{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:3px}
+.foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:#92400e;font-size:12px;font-weight:600}
+.own{background:var(--own)}
+.booked{background:var(--booked)}
+.gain{background:var(--gain)}
+.loss{background:repeating-linear-gradient(45deg,#dc2626 0 4px,#fecaca 4px 8px)}
+.opened{margin-top:14px}
+.open{padding-bottom:30px;border-color:transparent;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#fde68a,#f5b301) border-box;color:#451a03}
+.open :is(.amount,.percent,.foot){color:#451a03}
+.panel{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;border-top:4px solid #f5b301;border-radius:0 0 16px 16px;background:#fff;font-size:15px;font-weight:700}
+.panel span{padding:3px 11px;border-radius:999px;background:#eef2fb;color:#475569;font-size:12px;font-weight:600}
+.now .bar{gap:0}
+.now .opened{margin-top:0}
+.progress{border-color:#d5def5;background:#fff}
+.progress .bar{background:#e4e9f5}
+.progress .percent{color:#1d4ed8}
+.progress .foot{color:#475569}
+
+.one-bar .bar{position:relative;background:linear-gradient(90deg,#fcd34d,#e08a00);overflow:visible}
+.one-bar .bar::after{content:"✓";position:absolute;top:-6px;right:-2px;display:grid;place-items:center;width:22px;height:22px;border:2px solid #fffbeb;border-radius:50%;background:#b45309;color:#fff;font-size:12px;font-weight:800}
+.one-bar .open .bar{background:#fff}
+.one-bar .open .bar::after{border-color:#f7bf26;background:#78350f}
+.one-bar :is(.bar i,.dot){display:none}
+
+.white .card{border-color:#d5def5;background:#fff}
+.white .percent{padding:4px 12px;border-radius:999px;background:linear-gradient(135deg,#fde68a,#f5b301);color:#451a03;font-size:16px}
+.white .foot{color:#475569}
+.white .open{border-color:transparent;background:linear-gradient(135deg,#3b63e6,#5b21b6) border-box;color:#fff}
+.white .open :is(.amount,.foot){color:#fff}
+
+.dark .card{border-color:#d4a017;background:linear-gradient(135deg,#27364f,#0f172a) border-box;color:#fff}
+.dark .amount{color:#cbd5e1}
+.dark .card :is(.percent,.foot){color:#fcd34d}
+.dark .open{border-color:#f5b301;border-bottom:0;box-shadow:inset 0 0 0 2px #f5b301}
+
+.columns .legend{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}
+.columns .legend b{display:block;margin-top:1px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Completed goal card · new bar colours</h1>
+<p>In each option the top card is closed and the bottom card is open. Goals in progress keep their blue bar.</p>
+<div class="numbers" id="numbers">Show with</div>
+<h2>Now</h2>
+<p>Gold and green are equally bright, so the two colours fight and no part stands out.</p>
+<div class="grid now" id="now"></div>
+<h2>Only the bar colours change</h2>
+<div class="grid" id="bar-options"></div>
+<h2>The card changes too</h2>
+<div class="grid" id="card-options"></div>
+</main>
+<script>
+const numberSets = [
+  { name: "Your Marriage goal", target: 100000, invested: 565500, current: 579370 },
+  { name: "Small booked profit", target: 500000, invested: 545000, current: 610000 },
+  { name: "Market down", target: 500000, invested: 545000, current: 515000 },
+];
+
+const todayColours = { closed: ["#d97706", "#059669", "#a78bfa"], open: ["#78350f", "#047857", "#7c3aed"] };
+
+const barOptions = [
+  { id: "A", name: "Royal purple", isRecommended: true, note: "Purple is the opposite of gold, so the bar is easy to see. The app already uses this purple.", closed: ["#5b21b6", "#8b5cf6", "#c4b5fd"], open: ["#4c1d95", "#7c3aed", "#f5f3ff"] },
+  { id: "B", name: "Blue", note: "The same blue as the goals in progress, from dark to light.", closed: ["#1e3a8a", "#3b63e6", "#93b4fd"], open: ["#1e3a8a", "#2f55d4", "#eff4ff"] },
+  { id: "C", name: "Navy and gold", note: "Navy is the target. Gold is the profit you earned on top of it.", closed: ["#1e3a8a", "#f5b301", "#fcd98a"], open: ["#1e3a8a", "#ffffff", "#fff3c4"] },
+  { id: "D", name: "Shades of gold", note: "Only gold: bronze, gold and light gold. The calmest look.", closed: ["#b45309", "#f5b301", "#fde08a"], open: ["#78350f", "#b45309", "#fff7d6"] },
+  { id: "E", name: "Sunset", note: "Orange, pink and violet. The most festive look.", closed: ["#f97316", "#ec4899", "#8b5cf6"], open: ["#c2410c", "#be185d", "#6d28d9"] },
+  { id: "F", name: "One golden bar", look: "one-bar", note: "The goal is done, so the bar is one full line with a tick. The split stays in the pop-up.", closed: ["", "", ""], open: ["", "", ""] },
+];
+
+const cardOptions = [
+  { id: "G", name: "White card, gold medal", look: "white", note: "Same card as the other goals. Blue is your money, gold is booked profit, and the medal shows it is done.", closed: ["#3b63e6", "#f5b301", "#a78bfa"], open: ["#ffffff", "#fcd34d", "#c4b5fd"] },
+  { id: "H", name: "Dark card, gold bar", look: "dark", note: "Golden bar and text on a dark card. It stands out the most in the row.", closed: ["#c2761b", "#fbbf24", "#fef3c7"], open: ["#c2761b", "#fbbf24", "#fef3c7"] },
+  { id: "I", name: "Amounts in columns", look: "columns", note: "Each amount has its own column, so the last one no longer drops to a new line. Works with any bar colour.", closed: ["#5b21b6", "#8b5cf6", "#c4b5fd"], open: ["#4c1d95", "#7c3aed", "#f5f3ff"] },
+];
+
+const rupees = (amount) => "₹" + Math.abs(amount).toLocaleString("en-IN");
+const signed = (amount) => (amount < 0 ? "−" : "+") + rupees(amount);
+
+function splitMoney({ target, invested, current }) {
+  const booked = Math.max(0, invested - target);
+  const change = current - invested;
+  const loss = Math.max(0, -change);
+  const own = invested - booked;
+  const segments = [
+    ["own", own - Math.max(0, loss - booked)],
+    ["booked", Math.max(0, booked - loss)],
+    ["gain", Math.max(0, change)],
+    ["loss", loss],
+  ].filter(([, amount]) => amount > 0);
+  return { target, invested, current, booked, change, own, segments };
+}
+
+function cardHtml(money, [own, booked, gain], state = "") {
+  const amounts = [
+    ["own", "Target amount", rupees(money.own)],
+    ["booked", "Booked profit", signed(money.booked)],
+    money.change < 0 ? ["loss", "Current loss", signed(money.change)] : ["gain", "Current gain", signed(money.change)],
+  ];
+  return (
+    `<div class="card ${state}" style="--own:${own};--booked:${booked};--gain:${gain}">` +
+    `<span class="icon">💍</span><span class="name">Marriage</span><span class="amount">${rupees(money.invested)} of ${rupees(money.target)}</span><span class="percent">🏆 100%</span>` +
+    `<span class="bar">${money.segments.map(([part, amount]) => `<i class="${part}" style="flex-grow:${amount}"></i>`).join("")}</span>` +
+    `<span class="legend">${amounts.map(([part, label, value]) => `<span><span class="dot ${part}"></span>${label} <b>${value}</b></span>`).join("")}</span>` +
+    `<span class="foot"><span>Goal reached ✓</span><b>Current total ${rupees(money.current)}</b></span></div>`
+  );
+}
+
+const openedHtml = (money, colours) => `<div class="opened">${cardHtml(money, colours, "open")}<div class="panel">Marriage<span>As of 30 Dec 2026</span></div></div>`;
+
+const optionHtml = (option, money) =>
+  `<section class="option ${option.look || ""}" id="option-${option.id}"><div class="option-head"><span class="option-id">${option.id}</span><h3>${option.name}</h3>${option.isRecommended ? '<span class="recommended">Recommended</span>' : ""}</div>` +
+  `<p>${option.note}</p>${cardHtml(money, option.closed)}${openedHtml(money, option.open)}</section>`;
+
+const progressCardHtml =
+  '<div class="card progress" style="--own:#3b63e6;--gain:#a78bfa"><span class="icon">📚</span><span class="name">Coaching</span><span class="amount">₹1,10,000 of ₹2,00,000</span><span class="percent">55%</span>' +
+  '<span class="bar"><i class="own" style="flex-grow:110000"></i><i class="gain" style="flex-grow:4880"></i><i style="flex-grow:85120"></i></span>' +
+  '<span class="legend"><span><span class="dot own"></span>Invested <b>₹1,10,000</b></span><span><span class="dot gain"></span>Current gain <b>+₹4,880</b></span></span>' +
+  '<span class="foot"><span>₹90,000 to go</span><b>Current total ₹1,14,880</b></span></div>';
+
+const numbersBar = document.getElementById("numbers");
+numbersBar.insertAdjacentHTML("beforeend", numberSets.map((set, index) => `<button type="button" data-set="${index}">${set.name}</button>`).join(""));
+
+function show(setIndex) {
+  const money = splitMoney(numberSets[setIndex]);
+  numbersBar.querySelectorAll("button").forEach((button, index) => button.setAttribute("aria-pressed", String(index === setIndex)));
+  document.getElementById("now").innerHTML =
+    `<div><div class="caption">Goal in progress: stays as it is</div>${progressCardHtml}</div>` +
+    `<div><div class="caption">Complete, closed</div>${cardHtml(money, todayColours.closed)}</div>` +
+    `<div><div class="caption">Complete, open</div>${openedHtml(money, todayColours.open)}</div>`;
+  document.getElementById("bar-options").innerHTML = barOptions.map((option) => optionHtml(option, money)).join("");
+  document.getElementById("card-options").innerHTML = cardOptions.map((option) => optionHtml(option, money)).join("");
+}
+
+numbersBar.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) {
+    show(Number(button.dataset.set));
+  }
+});
+
+const requestedSet = Number(new URLSearchParams(location.search).get("numbers")) - 1;
+show(numberSets[requestedSet] ? requestedSet : 0);
+</script>
+</body>
+</html>

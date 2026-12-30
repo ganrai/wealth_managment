@@ -1165,12 +1165,14 @@ td.col-gain { font-weight: 700; }
   .goals-intro { padding-top: 24px; }
   .goals-intro .header, .portfolio-intro { margin-bottom: 8px; }
   .fam-tablist { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 14px; margin-bottom: 0; }
+  .goal-card { display: grid; position: relative; }
   .fam-tab { display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; align-items: center; align-content: start; margin-bottom: 14px; padding: 16px 18px; border: 1px solid #d5def5; border-radius: 16px; background: #fff; color: var(--text); text-align: left; font-variant-numeric: tabular-nums; }
   .fam-tab:hover { border-color: var(--accent); }
   .fam-tab .goal-icon { grid-row: 1 / 3; font-size: 28px; }
   .goal-tab-name { font-size: 18px; font-weight: 700; }
   .fam-tab-amt { grid-column: 2; grid-row: 2; color: #475569; font-size: 13px; font-weight: 600; }
-  .fam-tab-pct { grid-column: 3; grid-row: 1 / 3; padding: 0; background: none; color: #1d4ed8; font-size: 18px; font-weight: 800; }
+  .fam-tab-pct { grid-column: 3; grid-row: 1 / 3; padding: 0; background: none; color: #1d4ed8; font-size: 18px; font-weight: 800; white-space: nowrap; }
+  .fam-tab:has(+ .goal-pie-btn) .fam-tab-pct { align-self: start; margin-right: 40px; line-height: 42px; }
   .goal-tab-bar { grid-column: 1 / -1; height: 7px; margin-top: 12px; border-radius: 999px; background: #e4e9f5; overflow: hidden; }
   .goal-tab-fill { display: block; height: 100%; border-radius: 999px; background: #3b63e6; }
   .goal-tab-left { grid-column: 1 / -1; margin-top: 7px; color: #475569; font-size: 12px; font-weight: 600; }
@@ -1182,21 +1184,24 @@ td.col-gain { font-weight: 700; }
   .is-active .goal-tab-fill { background: #fff; }
   .fam-tab.is-reached { border-color: #f3c64f; background: #fffbeb; }
   .fam-tab.is-reached:hover { border-color: #d97706; }
-  .fam-tab.is-reached .goal-tab-bar { background: #fdecc0; }
+  .fam-tab.is-reached .goal-tab-bar { gap: 2px; background: none; }
   .fam-tab.is-reached.is-active { border-color: transparent; background: linear-gradient(135deg, #fde68a, #f5b301) border-box; color: #451a03; }
   .fam-tab.is-reached.is-active :is(.fam-tab-amt, .fam-tab-pct, .goal-tab-left) { color: #451a03; }
-  .fam-tab.is-reached.is-active .goal-tab-bar { background: rgba(69, 26, 3, 0.2); }
   .fam-tab.is-reached.is-active .goal-tab-fill { background: #78350f; }
   .fam-tab { --seg-invested: #3b63e6; --seg-booked: #059669; --seg-gain: #a78bfa; }
-  .fam-tab.is-reached { --seg-invested: #d97706; }
+  .fam-tab.is-reached { --seg-invested: #f97316; --seg-booked: #ec4899; --seg-gain: #8b5cf6; }
   .fam-tab.is-active { --seg-invested: #fff; --seg-gain: #c4b5fd; }
-  .fam-tab.is-reached.is-active { --seg-invested: #78350f; --seg-booked: #047857; --seg-gain: #7c3aed; }
-  .goal-tab-hit { grid-column: 1 / -1; margin: 3px 0 -9px; padding: 9px 0; cursor: pointer; }
-  .goal-tab-split { display: flex; height: 10px; margin-top: 0; }
-  .goal-tab-hit:hover .goal-tab-split { box-shadow: 0 0 0 3px rgba(59, 99, 230, 0.25); }
-  .is-active .goal-tab-hit:hover .goal-tab-split { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
+  .fam-tab.is-reached.is-active { --seg-invested: #c2410c; --seg-booked: #be185d; --seg-gain: #6d28d9; }
+  .goal-tab-split { display: flex; height: 10px; }
   .goal-tab-legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; font-weight: 500; }
   .goal-tab-foot { display: flex; justify-content: space-between; gap: 10px; }
+  .goal-pie-btn { --pie-fill: #e3eaff; --pie-ink: #2f57d6; --pie-hover-ink: #fff; position: absolute; top: 23px; right: 19px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--pie-fill); color: var(--pie-ink); cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+  .goal-pie-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  .goal-pie-btn:hover { background: var(--pie-ink); color: var(--pie-hover-ink); }
+  .goal-pie-btn:focus-visible { outline: 2px solid var(--pie-ink); outline-offset: 2px; }
+  .is-reached + .goal-pie-btn { --pie-fill: #fde7b0; --pie-ink: #92400e; }
+  .is-active + .goal-pie-btn { --pie-fill: rgba(255, 255, 255, 0.24); --pie-ink: #fff; --pie-hover-ink: #3b63e6; }
+  .is-reached.is-active + .goal-pie-btn { --pie-fill: rgba(69, 26, 3, 0.12); --pie-ink: #451a03; --pie-hover-ink: #fde68a; }
   .cap-hero { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; font-variant-numeric: tabular-nums; }
   .cap-hero button { font-family: inherit; text-align: left; cursor: pointer; }
   .cap-hero button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
@@ -1244,10 +1249,10 @@ td.col-gain { font-weight: 700; }
   }
 }
 .goal-tab-seg { min-width: 6px; }
-.seg-invested { background: var(--seg-invested); }
-.seg-booked { background: var(--seg-booked); }
-.seg-gain { background: var(--seg-gain); }
-.seg-loss { background: repeating-linear-gradient(45deg, #dc2626 0 4px, #fecaca 4px 8px); }
+.seg-invested { background: var(--seg-invested); stroke: var(--seg-invested); }
+.seg-booked { background: var(--seg-booked); stroke: var(--seg-booked); }
+.seg-gain { background: var(--seg-gain); stroke: var(--seg-gain); }
+.seg-loss { background: repeating-linear-gradient(45deg, #dc2626 0 4px, #fecaca 4px 8px); stroke: url(#loss-stripes); }
 .goal-tab-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
 .goal-empty-dash { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 44px 20px; border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); text-align: center; }
 .goal-empty-icon { font-size: 32px; opacity: 0.7; }
@@ -2016,24 +2021,25 @@ body::before {
 .fund-dialog-summary{margin:3px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .holding-dialog{width:760px}
 .fund-dialog.goal-money-dialog { width: 480px; --seg-invested: #3b63e6; --seg-booked: #059669; --seg-gain: #a78bfa; }
-.goal-money-dialog.is-reached { --seg-invested: #d97706; }
+.goal-money-dialog.is-reached { --seg-invested: #f97316; --seg-booked: #ec4899; --seg-gain: #8b5cf6; }
 .goal-money-dialog.is-reached .modal-header { background: linear-gradient(135deg, #fde68a, #f5b301); color: #451a03; }
 .goal-money-dialog.is-reached .modal-title { color: #451a03; }
 .goal-money-dialog.is-reached .modal-close { background: rgba(69, 26, 3, 0.12); color: #451a03; }
-.goal-money-status { display: inline-flex; margin-bottom: 32px; padding: 4px 12px; border-radius: 999px; background: #eef2ff; color: #1d4ed8; font-size: 12.5px; font-weight: 700; }
+.goal-money-status { display: inline-flex; padding: 4px 12px; border-radius: 999px; background: #eef2ff; color: #1d4ed8; font-size: 12.5px; font-weight: 700; }
 .goal-money-dialog.is-reached .goal-money-status { background: #fef3c7; color: #92400e; }
-.goal-money-track { position: relative; }
-.goal-money-target { position: absolute; top: -22px; height: 38px; padding-right: 5px; border-right: 2px dashed #0f172a; font-size: 11.5px; font-weight: 700; white-space: nowrap; transform: translateX(-100%); }
-.goal-money-bar { display: flex; height: 16px; border-radius: 999px; background: #e4e9f5; overflow: hidden; }
-.goal-money-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 13.5px; }
-.goal-money-row small { margin-left: 6px; color: #475569; font-size: 12px; font-weight: 600; }
-.goal-money-row.is-subtotal { padding-top: 6px; border-top: 1px dashed #cbd5e1; font-weight: 700; }
-.goal-money-row.is-total { padding-top: 7px; border-top: 1px dashed #0f172a; font-weight: 700; }
+.goal-money-ring { display: block; width: 178px; margin: 28px auto 16px; }
+.goal-money-ring circle { fill: none; stroke-width: 32; }
+.goal-money-ring text { fill: #475569; font-size: 12px; font-weight: 600; text-anchor: middle; }
+.goal-money-ring .goal-money-ring-total { fill: #0f172a; font-size: 19px; font-weight: 800; }
+.goal-money-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.goal-money-table :is(th, td) { padding: 6px 0; border-bottom: 1px solid #edf1f7; text-align: right; white-space: nowrap; }
+.goal-money-table :is(th, td):first-child { text-align: left; }
+.goal-money-table th { color: #475569; font-size: 12px; font-weight: 600; }
+.goal-money-table td:last-child { width: 104px; font-weight: 700; }
+.goal-money-table tfoot td { border-bottom: 0; font-weight: 700; }
 .goal-money-profit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f0fdf4; color: #14532d; font-size: 13px; font-weight: 600; }
 .goal-money-profit b { font-size: 18px; }
-.goal-money-profit span:last-child { flex-basis: 100%; font-weight: 500; }
 .goal-money-profit.is-loss { background: #fef2f2; color: #7f1d1d; }
-.goal-money-note { margin: 12px 0 0; color: #475569; font-size: 12px; }
 .holding-folio{padding:14px 18px;border:1px solid #d5def5;border-radius:16px;font-size:14px}
 .holding-folio+.holding-folio{margin-top:12px}
 .holding-folio .folio-tip-value{flex:0 1 auto;overflow-wrap:anywhere}
@@ -5017,10 +5023,10 @@ function goalMoneySplit(invested, current, target) {
   return { invested, current, target, own, booked, change, scale: Math.max(target, invested, current), segments };
 }
 
-function goalMoneyBarHtml(money, className) {
+function goalMoneyBarHtml(money) {
   const filled = money.segments.reduce((sum, [, amount]) => sum + amount, 0);
   return (
-    '<span class="' + className + '">' +
+    '<span class="goal-tab-bar goal-tab-split">' +
     money.segments.map(([kind, amount]) => '<span class="goal-tab-seg seg-' + kind + '" style="flex-grow:' + amount.toFixed(2) + '"></span>').join("") +
     (money.scale > filled ? '<span style="flex-grow:' + (money.scale - filled).toFixed(2) + '"></span>' : "") +
     "</span>"
@@ -5039,11 +5045,11 @@ function goalMoneyPercent(amount, base) {
   return base > 0 ? (amount < 0 ? "\u2212" : "+") + Math.abs(amount / base * 100).toFixed(1) + "%" : "";
 }
 
-function goalCardMoneyHtml(money, goalIndex, isReached) {
+function goalCardMoneyHtml(money, isReached) {
   const change = goalMoneyChange(money);
   const keyHtml = (kind, label, value) => "<span>" + goalMoneyDot(kind) + label + " <b>" + value + "</b></span>";
   return (
-    '<span class="goal-tab-hit" data-goal-index="' + goalIndex + '" title="Click for the money breakdown">' + goalMoneyBarHtml(money, "goal-tab-bar goal-tab-split") + "</span>" +
+    goalMoneyBarHtml(money) +
     '<span class="goal-tab-legend">' +
     keyHtml("invested", isReached ? "Target amount" : "Invested", folioExplorerMoney(money.own)) +
     (money.booked > 0 ? keyHtml("booked", "Booked profit", folioExplorerProfit(money.booked)) : "") +
@@ -5053,25 +5059,55 @@ function goalCardMoneyHtml(money, goalIndex, isReached) {
   );
 }
 
-function goalMoneyDetailsHtml(money, isReached, progressPct) {
+function goalMoneySlices(money, isReached) {
   const change = goalMoneyChange(money);
+  const whole = Math.max(money.invested, money.current);
+  const held = money.change < 0
+    ? [["invested", "Value now", money.current, folioExplorerMoney(money.current)]]
+    : [
+      ["invested", isReached ? "Target amount" : "Invested", money.own, folioExplorerMoney(money.own)],
+      ["booked", "Booked profit", money.booked, folioExplorerProfit(money.booked)],
+    ];
+  return held
+    .concat([[change.kind, change.label, Math.abs(money.change), folioExplorerProfit(money.change)]])
+    .filter(([, , amount]) => amount > 0)
+    .map(([kind, label, amount, amountText]) => ({ kind, label, amountText, share: amount / whole * 100 }));
+}
+
+function goalMoneyRingHtml(slices, current) {
+  const gap = slices.length > 1 ? 0.5 : 0;
+  let start = 0;
+  const arcsHtml = slices.map(({ kind, label, amountText, share }) => {
+    const arcHtml =
+      '<circle class="seg-' + kind + '" r="76" pathLength="100" transform="rotate(-90)" stroke-dasharray="' + Math.max(share - gap, 0.1).toFixed(2) + ' 100" stroke-dashoffset="' + (-start - gap / 2).toFixed(2) + '">' +
+      "<title>" + label + ": " + amountText + " (" + share.toFixed(1) + "%)</title></circle>";
+    start += share;
+    return arcHtml;
+  }).join("");
+  return (
+    '<svg class="goal-money-ring" viewBox="-92 -92 184 184" role="img" aria-label="' + slices.map(({ label, share }) => label + " " + share.toFixed(1) + "%").join(", ") + '">' +
+    '<defs><pattern id="loss-stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fecaca"/><rect width="4" height="8" fill="#dc2626"/></pattern></defs>' +
+    arcsHtml +
+    '<text y="-9">Current total</text><text class="goal-money-ring-total" y="14">' + folioExplorerMoney(current) + "</text></svg>"
+  );
+}
+
+function goalMoneyDetailsHtml(money, isReached, progressPct) {
+  const slices = goalMoneySlices(money, isReached);
   const totalProfit = money.current - money.own;
-  const rowHtml = (label, value, modifier = "") => '<div class="goal-money-row' + modifier + '"><span>' + label + "</span><b>" + value + "</b></div>";
+  const [totalLabel, total] = money.change < 0 ? ["Invested", money.invested] : ["Current total", money.current];
+  const rowsHtml = slices.map(({ kind, label, amountText, share }) =>
+    "<tr><td>" + goalMoneyDot(kind) + label + "</td><td>" + share.toFixed(1) + "%</td><td>" + amountText + "</td></tr>").join("");
   const status = isReached
     ? "\u{1F3C6} Goal reached &middot; target " + folioExplorerMoney(money.target)
     : progressPct + "% invested &middot; " + folioExplorerMoney(money.target - money.invested) + " to go of " + folioExplorerMoney(money.target);
   return (
     '<div class="goal-money-status">' + status + "</div>" +
-    '<div class="goal-money-track"><span class="goal-money-target" style="left:' + (money.target / money.scale * 100).toFixed(1) + '%">Target ' + folioExplorerMoney(money.target) + "</span>" + goalMoneyBarHtml(money, "goal-money-bar") + "</div>" +
-    rowHtml(goalMoneyDot("invested") + (money.booked > 0 ? "Your money, up to the target" : "Invested"), folioExplorerMoney(money.own)) +
-    (money.booked > 0 ? rowHtml(goalMoneyDot("booked") + "Booked profit, reinvested", folioExplorerProfit(money.booked)) + rowHtml("Invested", folioExplorerMoney(money.invested), " is-subtotal") : "") +
-    rowHtml(goalMoneyDot(change.kind) + change.label, folioExplorerProfit(money.change) + "<small>" + goalMoneyPercent(money.change, money.invested) + "</small>") +
-    rowHtml("Current total", folioExplorerMoney(money.current), " is-total") +
+    goalMoneyRingHtml(slices, money.current) +
+    '<table class="goal-money-table"><thead><tr><th>Money</th><th>Share</th><th>Amount</th></tr></thead><tbody>' + rowsHtml + "</tbody>" +
+    "<tfoot><tr><td>" + totalLabel + "</td><td>100%</td><td>" + folioExplorerMoney(total) + "</td></tr></tfoot></table>" +
     '<div class="goal-money-profit' + (totalProfit < 0 ? " is-loss" : "") + '"><span>Total profit so far</span><b>' + folioExplorerProfit(totalProfit) + "</b>" +
-    (money.own > 0 ? "<span>" + goalMoneyPercent(totalProfit, money.own) + " on your " + folioExplorerMoney(money.own) + "</span>" : "") + "</div>" +
-    '<p class="goal-money-note">' + (money.booked > 0
-      ? "Booked profit is profit you sold and put back into this goal, so invested is now above the target."
-      : "Booked profit shows here once the target is reached and you sell some profit and reinvest it.") + "</p>"
+    (money.own > 0 ? "<span>" + goalMoneyPercent(totalProfit, money.own) + " on your " + folioExplorerMoney(money.own) + "</span>" : "") + "</div>"
   );
 }
 
@@ -5123,14 +5159,20 @@ function mountGoals(root, portfolio, goals) {
     const { invested, isReached, progressPct } = view.progress;
     const progressHtml = target > 0
       ? '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + " of \u20B9" + formatAmount(target) + '</span><span class="fam-tab-pct">' + (isReached ? "\u{1F3C6} " : "") + progressPct + "%</span>" +
-        goalCardMoneyHtml(view.money, index, isReached)
+        goalCardMoneyHtml(view.money, isReached)
       : '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + "</span>";
+    const pieButtonHtml = view.money && view.money.segments.length
+      ? '<button type="button" class="goal-pie-btn" data-goal-index="' + index + '" aria-haspopup="dialog" title="Show the pie chart" aria-label="' + escapeHtml(goal.label || goal.id) + ': show the pie chart">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 5.5a8 8 0 1 0 8 8h-8z"/><path d="M14 2.5a7.5 7.5 0 0 1 7.5 7.5H14z" fill="currentColor"/></svg></button>'
+      : "";
     return (
+      '<div class="goal-card">' +
       '<button class="fam-tab' + (isActive ? " is-active" : "") + (isReached ? " is-reached" : "") + '" type="button" role="tab" id="goal-tab-' + index + '" aria-controls="goal-panel-' + index + '" aria-selected="' + (isActive ? "true" : "false") + '">' +
       '<span class="goal-icon">' + escapeHtml(goal.icon || "🎯") + "</span>" +
       '<span class="goal-tab-name">' + escapeHtml(goal.label || goal.id) + "</span>" +
       progressHtml +
-      "</button>"
+      "</button>" + pieButtonHtml +
+      "</div>"
     );
   }).join("");
 
@@ -5154,9 +5196,9 @@ function mountGoals(root, portfolio, goals) {
   root.style.display = "";
   const moneyAsOf = portfolio.valuation_date ? formatDisplayDate(portfolio.valuation_date) : "latest available";
   root.querySelector(".goal-tabs-head").addEventListener("click", (event) => {
-    const bar = event.target.closest("[data-goal-index]");
-    if (bar) {
-      openGoalMoneyDialog(goalViews[Number(bar.dataset.goalIndex)], moneyAsOf);
+    const pieButton = event.target.closest(".goal-pie-btn");
+    if (pieButton) {
+      openGoalMoneyDialog(goalViews[Number(pieButton.dataset.goalIndex)], moneyAsOf);
     }
   });
 
