@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Portfolio target that moves every September</title>
+<style>
+*{box-sizing:border-box}
+:root{zoom:1.1}
+body{margin:0;padding:28px 20px 50px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1202px;margin:0 auto}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.03em}
+h2{margin:38px 0 3px;font-size:20px;letter-spacing:-.02em}
+h3{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:24px 0 10px;font-size:16px}
+h3 small{color:#475569;font-size:14px;font-weight:400}
+p{margin:0;color:#475569;font-size:14px;line-height:1.45}
+.option-id{padding:2px 10px;border-radius:7px;background:#0f172a;color:#fff;font-size:14px;font-weight:800}
+.recommended{padding:2px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;border:1px solid #c9d8f8;border-radius:14px;background:#fff}
+.steps div{padding:12px 18px;border-left:1px solid #dbe3f5;color:#475569;font-size:13px}
+.steps div:first-child{border-left:0}
+.steps b{display:block;color:#0f172a;font-size:19px;line-height:1.4}
+.steps div:last-child{border-radius:0 13px 13px 0;background:#e0ebff}
+.steps div:last-child b{color:#1e40af}
+
+.switch{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding:10px 0;background:#eef3ff}
+.switch button{padding:8px 15px;border:1px solid #b9caf8;border-radius:999px;background:#fff;color:#1e3a8a;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.switch button[aria-pressed=true]{border-color:#1e40af;background:#1e40af;color:#fff}
+.switch button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.switch p{flex-basis:100%}
+
+.blue{--card:linear-gradient(135deg,#2563eb,#1e40af);--ink:#fff;--track:rgba(255,255,255,.28);--fill:#fff;--pill:rgba(255,255,255,.2);--pill-ink:#fff;--edge:#2563eb}
+.light{--card:#d9e6ff;--ink:#0f172a;--track:#fff;--fill:#2563eb;--pill:#fff;--pill-ink:#1e40af;--edge:#2563eb}
+.navy{--card:linear-gradient(135deg,#1e3a8a,#0b1437);--ink:#fff;--track:rgba(255,255,255,.22);--fill:#fcd34d;--pill:#fcd34d;--pill-ink:#451a03;--edge:#1e3a8a}
+.plain{--pill:#e0ebff;--pill-ink:#1e40af}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px}
+.all{display:grid;grid-template-columns:auto 1fr auto;align-items:center;align-content:center;gap:0 12px;padding:18px 22px 20px;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink)}
+.all-icon{grid-row:1/3;font-size:30px}
+.all-name{font-size:19px;font-weight:700}
+.all-amount{display:flex;align-items:center;gap:7px;grid-column:2;font-size:14px;font-weight:600}
+.all-percent{grid-column:3;grid-row:1/3;font-size:24px;font-weight:800}
+.track{display:block;height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px;background:var(--fill)}
+.all .track{grid-column:1/-1;margin-top:13px}
+.all-foot{display:flex;justify-content:space-between;gap:12px;grid-column:1/-1;margin-top:8px;font-size:13px;font-weight:600}
+
+.moves{display:inline-flex;align-items:center;gap:4px;padding:1px 9px 1px 6px;border-radius:999px;background:var(--pill);color:var(--pill-ink);font-size:12px;font-weight:700;line-height:19px;white-space:nowrap}
+.moves.is-icon{padding:3px}
+.moves svg{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+.tiles{display:grid;align-content:center;gap:8px;padding-bottom:12px}
+.tile{--track:#e4e9f5;--fill:#2563eb;padding:9px 15px;border:1px solid #d5def5;border-radius:12px;background:#fff;color:#475569;font-size:13px;font-weight:600}
+.tile .track{height:5px;margin:5px 0}
+.tile-top{display:flex;justify-content:space-between;color:#0f172a;font-size:14.5px;font-weight:700}
+.tile-top b{color:#1d4ed8;font-size:15px;font-weight:800}
+
+.panel{padding:12px 22px 18px;border-top:4px solid var(--edge);border-radius:0 0 16px 16px;background:#fff;box-shadow:0 18px 36px -26px rgba(30,41,99,.6)}
+.panel-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:17px;font-weight:700}
+.panel-head small{color:#475569;font-size:13px;font-weight:400}
+.as-of{margin-left:auto;padding:4px 10px;border-radius:999px;background:#eef1f6;color:#64748b;font-size:12px;font-weight:600}
+.figures{display:grid;grid-template-columns:1fr minmax(max-content,1fr) repeat(2,1fr)}
+.figure{padding:2px 20px;border-left:1px solid #dbe3f5;color:#475569;font-size:13px;font-weight:600}
+.figure:first-child{padding-left:0;border-left:0}
+.figure b{display:block;color:#0f172a;font-size:21px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+.figure.is-gain b{color:#047857}
+.booked{color:#64748b;font-size:14px;font-weight:600;letter-spacing:0;white-space:nowrap}
+
+.places{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:14px}
+.place{--track:#dbe5fb;--fill:#2563eb;padding:13px 17px;border:1px solid #d5def5;border-radius:14px;background:#fff;font-size:14px;font-weight:600}
+.place-label{display:block;margin-bottom:7px;color:#475569;font-size:12px}
+.place-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;white-space:nowrap}
+.place-line>span{display:flex;align-items:center;gap:7px}
+.place.portfolio{border-color:transparent;background:var(--card);color:var(--ink)}
+.place.portfolio .place-label{color:inherit}
+.place.blue{--track:rgba(255,255,255,.28);--fill:#fff}
+
+table{width:100%;margin-top:12px;border-collapse:collapse;border-radius:14px;background:#fff;font-size:14px;overflow:hidden}
+th,td{padding:8px 18px;border-top:1px solid #e4e9f5;text-align:right}
+th{border-top:0;background:#e0ebff;color:#1e3a8a;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+td:nth-child(4){font-weight:800}
+tr.is-now td{background:#fff5d1}
+.now-tag{margin-left:8px;padding:1px 8px;border-radius:999px;background:#f5b301;color:#451a03;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>A Portfolio target that moves every September</h1>
+<p>₹30,00,000 is no longer fixed. The target is the amount that grows to at least ₹2.5 crore by September 2042 at 15% a year, rounded up to a full lakh.</p>
+<div class="steps" id="steps"></div>
+<div class="switch" id="switch"></div>
+
+<h2>1. Card colour, without violet</h2>
+<p>Blue, navy and gold already appear in the app and the other mockups.</p>
+<div id="colours"></div>
+
+<h2>2. The sign that the target moves</h2>
+<p>The same sign goes beside this target everywhere it appears. Point at it to read when it changes.</p>
+<div id="signs"></div>
+
+<h2>3. Target for every year</h2>
+<p>Each row starts on 1 September and stays the same for 12 months.</p>
+<div id="years"></div>
+</main>
+
+<script>
+const GOAL_AMOUNT = 25000000;
+const GOAL_YEAR = 2042;
+const YEARLY_RETURN = 15;
+const LAKH = 100000;
+const SMALL_CAP_SHARE = 0.8;
+const FIRST_YEAR = 2026;
+
+const rupees = (amount) => `₹${Math.round(amount).toLocaleString("en-IN")}`;
+const crore = (amount) => `₹${(amount / 10000000).toFixed(2)} Cr`;
+const growthOver = (years) => (1 + YEARLY_RETURN / 100) ** years;
+const periodStartOf = (date) => date.getFullYear() - (date.getMonth() >= 8 ? 0 : 1);
+const planFor = (startYear) => {
+  const years = GOAL_YEAR - startYear - 1;
+  const exact = GOAL_AMOUNT / growthOver(years);
+  const target = Math.ceil(exact / LAKH) * LAKH;
+  return { startYear, years, exact, target, grownTo: target * growthOver(years) };
+};
+
+const moments = [
+  { label: "Today", note: "Your real amounts on 31 December 2026.", date: new Date(2026, 11, 31), asOf: "31 Dec 2026", invested: 1520100, small: 1320912, mid: 256116, gain: 56951 },
+  { label: "When invested passes the target", note: "Example amounts. The part above the target is shown as booked, exactly like the Aditya tab.", date: new Date(2027, 7, 31), asOf: "31 Aug 2027", invested: 3350000, small: 2792000, mid: 698000 },
+  { label: "The next day, 1 September 2027", note: "The same example money. The target has moved up, so the booked part is needed again and joins Invested.", date: new Date(2027, 8, 1), asOf: "1 Sep 2027", invested: 3350000, small: 2792000, mid: 698000 },
+];
+
+const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>';
+const signHtml = {
+  A: ({ hint }) => `<span class="moves" title="${hint}">${icon}1 Sep</span>`,
+  B: ({ hint }) => `<span class="moves is-icon" title="${hint}">${icon}</span>`,
+  C: ({ hint, nextTarget }) => `<span class="moves" title="${hint}">${icon}${nextTarget / LAKH} lakh next</span>`,
+};
+const trackHtml = (percent) => `<span class="track"><i style="width:${percent}%"></i></span>`;
+const percentOf = (amount, target) => amount >= target ? 100 : Math.min(99, Math.round(amount / target * 100));
+const optionHead = ({ id, name, note, isRecommended }) => `<h3><span class="option-id">${id}</span>${name}${isRecommended ? '<span class="recommended">Recommended</span>' : ""}<small>${note}</small></h3>`;
+
+const colours = [
+  { id: "1A", tone: "blue", name: "Portfolio blue", isRecommended: true, note: "The same blue as the Portfolio menu tab and the Overview total." },
+  { id: "1B", tone: "light", name: "Light blue", note: "Calm and flat, with dark text." },
+  { id: "1C", tone: "navy", name: "Navy and gold", note: "Dark, with the gold of the finished Aditya goals." },
+];
+const signs = [
+  { id: "2A", sign: "A", name: "Arrow with the date", isRecommended: true, note: "Says that it moves, and when." },
+  { id: "2B", sign: "B", name: "Arrow only", note: "The smallest; the date shows when you point at it." },
+  { id: "2C", sign: "C", name: "Arrow with the next target", note: "Says what it becomes." },
+];
+
+const contextFor = (moment) => {
+  const plan = planFor(periodStartOf(moment.date));
+  const next = planFor(plan.startYear + 1);
+  const current = moment.small + moment.mid;
+  return { ...moment, plan, current, nextTarget: next.target, nextDate: `1 Sep ${next.startYear}`, hint: `Changes to ${rupees(next.target)} on 1 September ${next.startYear}` };
+};
+
+const tileHtml = (name, amount, target, funds) => `<div class="tile"><div class="tile-top"><span>${name}</span><b>${percentOf(amount, target)}%</b></div>${trackHtml(percentOf(amount, target))}${rupees(amount)} · ${funds} funds</div>`;
+
+const cardHtml = (tone, context) => {
+  const { plan: { target }, current, invested, small, mid, gain = current - invested, nextTarget, nextDate, asOf } = context;
+  const isReached = current >= target;
+  const booked = Math.max(0, invested - target);
+  return `<div class="${tone}"><div class="hero"><div class="all"><span class="all-icon" aria-hidden="true">💼</span><span class="all-name">All funds</span>` +
+    `<span class="all-amount">${rupees(current)} of ${rupees(target)} ${signHtml.A(context)}</span><span class="all-percent">${isReached ? "🏆 " : ""}${percentOf(current, target)}%</span>${trackHtml(percentOf(current, target))}` +
+    `<span class="all-foot"><span>${isReached ? "Goal reached ✓" : `${rupees(target - current)} to go`} · 12 funds</span><span>${rupees(nextTarget)} from ${nextDate}</span></span></div>` +
+    `<div class="tiles">${tileHtml("🚀 Small Cap", small, target * SMALL_CAP_SHARE, 9)}${tileHtml("🌱 Mid Cap", mid, target * (1 - SMALL_CAP_SHARE), 3)}</div></div>` +
+    `<div class="panel"><div class="panel-head">All funds <small>Mutual fund portfolio · 12 funds</small><span class="as-of">As of ${asOf}</span></div><div class="figures">` +
+    `<div class="figure">Current value<b>${rupees(current)}</b></div><div class="figure">Invested<b>${rupees(invested - booked)}${booked ? ` <span class="booked">+ ${rupees(booked)} booked</span>` : ""}</b></div>` +
+    `<div class="figure is-gain">Total gain<b>+${rupees(gain)}</b></div><div class="figure is-gain">Overall return<b>+${(gain / invested * 100).toFixed(2)}%</b></div></div></div></div>`;
+};
+
+const placesHtml = (sign, context) => {
+  const { plan: { target }, current } = context;
+  const mark = signHtml[sign](context);
+  const percent = percentOf(current, target);
+  const smallTarget = target * SMALL_CAP_SHARE;
+  return `<div class="places"><div class="place portfolio blue"><span class="place-label">Portfolio tab</span><div class="place-line"><span>of ${rupees(target)} ${mark}</span><b>${percent}%</b></div>${trackHtml(percent)}</div>` +
+    `<div class="place plain"><span class="place-label">Overview, Portfolio card</span><div class="place-line"><span>Target ${rupees(target)} ${mark}</span><b>${percent}%</b></div>${trackHtml(percent)}</div>` +
+    `<div class="place plain"><span class="place-label">Market cap split, target 80:20</span><div class="place-line"><span>Total ${rupees(target)} ${mark}</span></div><div class="place-line"><span>Small ${rupees(smallTarget)}</span><span>Mid ${rupees(target - smallTarget)}</span></div></div></div>`;
+};
+
+const yearsHtml = (activeYear) => {
+  const rows = Array.from({ length: GOAL_YEAR - FIRST_YEAR }, (_, index) => planFor(FIRST_YEAR + index)).map(({ startYear, years, exact, target, grownTo }) =>
+    `<tr${startYear === activeYear ? ' class="is-now"' : ""}><td>1 Sep ${startYear} to 31 Aug ${startYear + 1}${startYear === activeYear ? '<span class="now-tag">Shown above</span>' : ""}</td><td>${years}</td><td>${rupees(exact)}</td><td>${rupees(target)}</td><td>${crore(grownTo)}</td></tr>`).join("");
+  return `<table><thead><tr><th>Period</th><th>Years of growth left after it</th><th>Exact amount needed</th><th>Target shown</th><th>Grows to by Sep 2042</th></tr></thead><tbody>${rows}</tbody></table>`;
+};
+
+const showMoment = (activeIndex) => {
+  const context = contextFor(moments[activeIndex]);
+  const { plan } = context;
+  document.getElementById("steps").innerHTML =
+    `<div>Goal in September ${GOAL_YEAR}<b>${crore(GOAL_AMOUNT)}</b></div><div>Growth from 1 September ${plan.startYear + 1}<b>${YEARLY_RETURN}% for ${plan.years} years</b></div>` +
+    `<div>Exact amount needed by then<b>${rupees(plan.exact)}</b></div><div>Target shown<b>${rupees(plan.target)}</b></div>`;
+  document.getElementById("switch").innerHTML = moments.map(({ label }, index) => `<button type="button" data-moment="${index}" aria-pressed="${index === activeIndex}">${label}</button>`).join("") + `<p>${context.note}</p>`;
+  document.getElementById("colours").innerHTML = colours.map((colour) => optionHead(colour) + cardHtml(colour.tone, context)).join("");
+  document.getElementById("signs").innerHTML = signs.map((option) => optionHead(option) + placesHtml(option.sign, context)).join("");
+  document.getElementById("years").innerHTML = yearsHtml(plan.startYear);
+};
+
+document.getElementById("switch").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-moment]");
+  if (button) showMoment(Number(button.dataset.moment));
+});
+showMoment(Number(new URLSearchParams(location.search).get("moment")) || 0);
+</script>
+</body>
+</html>

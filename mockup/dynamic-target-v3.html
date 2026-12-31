@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Other layouts for the moving target</title>
+<style>
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+*{box-sizing:border-box}
+:root{zoom:1.1}
+body{margin:0;padding:28px 20px 50px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1202px;margin:0 auto}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.03em}
+h2{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:34px 0 10px;font-size:17px}
+h2 small{color:#475569;font-size:14px;font-weight:400}
+p{margin:0;color:#475569;font-size:14px;line-height:1.45}
+.option-id{padding:2px 10px;border-radius:7px;background:#0f172a;color:#fff;font-size:14px;font-weight:800}
+.recommended{padding:2px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.switch button{padding:8px 15px;border:1px solid #b9caf8;border-radius:999px;background:#fff;color:#1e3a8a;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.switch button[aria-pressed=true]{border-color:#1e40af;background:#1e40af;color:#fff}
+.switch button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+
+.card{border-radius:16px;font-size:14px;font-weight:600;white-space:nowrap}
+.blue{background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff}
+.white{border:1px solid #d5def5;background:#fff}
+.glow{border:2px solid transparent;background:linear-gradient(135deg,#14235c,#0b1437) padding-box,conic-gradient(from var(--turn),#fcd34d,#38bdf8,#2563eb,#f472b6,#fcd34d) border-box;color:#fff;box-shadow:0 0 22px -4px rgba(125,211,252,.75);animation:turn 5s linear infinite}
+@keyframes turn{to{--turn:360deg}}
+.side{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.tiles{display:grid;gap:8px;align-content:stretch}
+.tile{display:grid;align-content:center;padding:10px 16px;color:#475569;font-size:13px}
+.tile-top{display:flex;justify-content:space-between;color:#0f172a;font-size:14.5px;font-weight:700}
+.tile-top b{color:#1d4ed8;font-size:15px;font-weight:800}
+.track{display:block;height:8px;border-radius:999px;background:#dfe7f8;overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px;background:#2563eb}
+.tile .track{height:5px;margin:6px 0}
+.blue .track{background:rgba(255,255,255,.28)}
+.blue .track i{background:#fff}
+.label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.label svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.big{display:block;font-size:38px;font-weight:800;line-height:1.2;letter-spacing:-.02em}
+.gold{color:#fde68a}
+
+.steps-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;padding:16px 22px}
+.steps-card .track{margin:9px 0 7px}
+.steps{display:flex;align-items:flex-end;gap:6px;font-size:12px;text-align:center}
+.step{display:grid;align-content:space-between;width:62px;padding:7px 3px 6px;border-radius:9px 9px 4px 4px}
+.step:not(.glow){background:rgba(255,255,255,.17)}
+.step b{font-size:14px}
+.step.glow{border-radius:9px 9px 4px 4px;color:#fde68a}
+
+.ring-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:24px;padding:14px 24px}
+.ring{display:grid;place-items:center;width:142px;height:142px;border-radius:50%;background:radial-gradient(circle,#fff 61%,transparent 62%),conic-gradient(#2563eb var(--share),#dfe7f8 0);text-align:center}
+.ring b{display:block;font-size:29px;font-weight:800;line-height:1.1}
+.ring-card .big{color:#1d4ed8;font-size:44px}
+.muted{color:#475569}
+
+.versus{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.versus>.card{padding:17px 26px}
+.versus>.card:nth-child(2){text-align:right}
+.versus>.card:nth-child(2) .label{justify-content:flex-end}
+.versus-percent{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:80px;height:80px;border:5px solid #eef3ff;border-radius:50%;background:#fff;color:#1d4ed8;font-size:22px;font-weight:800;transform:translate(-50%,-50%)}
+
+.race{padding:17px 24px 15px}
+.race-top{display:flex;align-items:flex-end;justify-content:space-between;width:var(--finish)}
+.race-top>:first-child{padding-bottom:7px}
+.race-goal{padding:6px 16px 8px;border-radius:12px 12px 0 12px}
+.race-goal .big{font-size:33px}
+.race-road{position:relative;height:14px;border-radius:0 999px 999px 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 9px,transparent 9px 16px)}
+.race-road i{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.race-road .road{width:var(--finish);border-radius:999px 0 0 999px;background:#6f94ee}
+.race-road .done{width:var(--done);background:#fff}
+.race-road .line{left:var(--finish);width:4px;margin:-1px 0 -8px -4px;border-radius:0 0 4px 4px;background:#fcd34d}
+.race-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:13px}
+
+.banner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:11px 26px}
+.banner>:last-child{text-align:right}
+.banner .big{font-size:42px}
+.three{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin-top:12px}
+.three .blue{padding:13px 18px;font-size:13px}
+.three .blue .track{margin:8px 0 6px}
+.line{display:flex;justify-content:space-between;font-size:17px;font-weight:700}
+
+@media (max-width:1100px){
+  .side{grid-template-columns:minmax(0,1fr)}
+  .side .tiles{grid-template-columns:1fr 1fr}
+  .big,.banner .big{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){.glow{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Other layouts for the moving target</h1>
+<p>Each layout replaces the whole top part of the Portfolio tab. Small Cap and Mid Cap stay clickable in all of them.</p>
+<div class="switch" id="switch"></div>
+<div id="options"></div>
+</main>
+<script>
+const GOAL_AMOUNT = 25000000;
+const GOAL_YEAR = 2042;
+const YEARLY_GROWTH = 1.15;
+const LAKH = 100000;
+const FUNDS = { small: 1320912, mid: 256116 };
+const CURRENT = FUNDS.small + FUNDS.mid;
+
+const rupees = (amount) => `₹${Math.round(amount).toLocaleString("en-IN")}`;
+const targetFrom = (startYear) => Math.ceil(GOAL_AMOUNT / YEARLY_GROWTH ** (GOAL_YEAR - startYear - 1) / LAKH) * LAKH;
+const percentOf = (amount, target) => Math.min(100, Math.round(amount / target * 100));
+const trackHtml = (percent) => `<span class="track"><i style="width:${percent}%"></i></span>`;
+const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>';
+const tileHtml = (name, amount, target, count) => `<div class="card white tile"><div class="tile-top"><span>${name}</span><b>${percentOf(amount, target)}%</b></div>${trackHtml(percentOf(amount, target))}${rupees(amount)} · ${count} funds</div>`;
+
+const viewFor = (startYear) => {
+  const target = targetFrom(startYear);
+  const nextTarget = targetFrom(startYear + 1);
+  return {
+    startYear, target, nextTarget,
+    percent: percentOf(CURRENT, target),
+    toGo: `${rupees(target - CURRENT)} to go`,
+    until: `<span class="label">${arrow}Target until 31 Aug ${startYear + 1}</span>`,
+    next: `${rupees(nextTarget)} from 1 Sep ${startYear + 1}`,
+    tiles: tileHtml("🚀 Small Cap", FUNDS.small, target * 0.8, 9) + tileHtml("🌱 Mid Cap", FUNDS.mid, target * 0.2, 3),
+  };
+};
+
+const stepsHtml = (activeYear) => Array.from({ length: 5 }, (_, index) => activeYear + index).map((startYear, index) =>
+  `<div class="step${index ? "" : " glow"}" style="height:${58 + index * 19}px"><b>${targetFrom(startYear) / LAKH} L</b><span>${index ? `Sep ${startYear}` : "Now"}</span></div>`).join("");
+
+const options = [
+  { id: "D", name: "Steps", isRecommended: true, note: "Every September is one step higher. The step you are on glows.",
+    html: (view) => `<div class="side"><div class="card blue steps-card"><div>${view.until}<span class="big gold">${rupees(view.target)}</span>${trackHtml(view.percent)}💼 All funds ${rupees(CURRENT)} · ${view.percent}%<br>${view.toGo} · 12 funds</div><div class="steps">${stepsHtml(view.startYear)}</div></div><div class="tiles">${view.tiles}</div></div>` },
+  { id: "E", name: "Ring", note: "White and calm. The ring shows how far you are; the target is the biggest thing.",
+    html: (view) => `<div class="side"><div class="card white ring-card"><div class="ring" style="--share:${view.percent}%"><span><b>${view.percent}%</b>of target</span></div><div><span class="muted">${view.until}</span><span class="big">${rupees(view.target)}</span>💼 All funds ${rupees(CURRENT)} · ${view.toGo}<br><span class="muted">Then ${view.next}</span></div></div><div class="tiles">${view.tiles}</div></div>` },
+  { id: "F", name: "You have, you need", note: "Two equal halves, with the percentage between them.",
+    html: (view) => `<div class="versus"><div class="card blue"><span class="label">💼 You have now · 12 funds</span><span class="big">${rupees(CURRENT)}</span>${view.toGo}</div><div class="card glow">${view.until}<span class="big gold">${rupees(view.target)}</span>Then ${view.next}</div><span class="versus-percent">${view.percent}%</span></div><div class="pair">${view.tiles}</div>` },
+  { id: "G", name: "Finish line", note: "The gold line is this year’s target. The dashed road is what gets added next September.",
+    html: (view) => `<div class="card blue race" style="--finish:${view.target / view.nextTarget * 100}%;--done:${CURRENT / view.nextTarget * 100}%"><div class="race-top"><div><span class="label">💼 All funds · 12 funds</span><span class="big">${rupees(CURRENT)}</span></div><div class="glow race-goal">${view.until}<span class="big gold">${rupees(view.target)}</span></div></div><div class="race-road"><i class="road"></i><i class="done"></i><i class="line"></i></div><div class="race-foot"><span>${view.percent}% done · ${view.toGo}</span><span>${view.next}</span></div></div><div class="pair">${view.tiles}</div>` },
+  { id: "H", name: "Banner on top", note: "The target gets its own full-width strip, with three cards below it.",
+    html: (view) => `<div class="card glow banner">${view.until}<span class="big gold">${rupees(view.target)}</span><span>Then ${view.next}</span></div><div class="three"><div class="card blue"><div class="line"><span>💼 All funds</span><span>${view.percent}%</span></div>${trackHtml(view.percent)}${rupees(CURRENT)} · ${view.toGo} · 12 funds</div>${view.tiles}</div>` },
+];
+const periods = [
+  { startYear: 2026, label: "Now, until 31 August 2027" },
+  { startYear: 2027, label: "From 1 September 2027" },
+  { startYear: 2028, label: "From 1 September 2028" },
+];
+
+const showPeriod = (activeYear) => {
+  const view = viewFor(activeYear);
+  document.getElementById("switch").innerHTML = periods.map(({ startYear, label }) => `<button type="button" data-year="${startYear}" aria-pressed="${startYear === activeYear}">${label}</button>`).join("");
+  document.getElementById("options").innerHTML = options.map(({ id, name, isRecommended, note, html }) =>
+    `<section><h2><span class="option-id">${id}</span>${name}${isRecommended ? '<span class="recommended">Recommended</span>' : ""}<small>${note}</small></h2>${html(view)}</section>`).join("");
+};
+document.getElementById("switch").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-year]");
+  if (button) showPeriod(Number(button.dataset.year));
+});
+showPeriod(2026);
+</script>
+</body>
+</html>

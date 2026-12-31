@@ -52,7 +52,6 @@ window.PORTFOLIO_IMPORT = {
       "target": 3000000
     }
   ],
-  "portfolioTarget": 3000000,
   "midCapTargetPercent": 20,
   "retirement": {
     "baseYear": 2026,

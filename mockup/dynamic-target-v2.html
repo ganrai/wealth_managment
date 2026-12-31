@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Bigger, highlighted Portfolio target</title>
+<style>
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+*{box-sizing:border-box}
+:root{zoom:1.1}
+body{margin:0;padding:28px 20px 50px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1202px;margin:0 auto}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.03em}
+h2{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:32px 0 10px;font-size:17px}
+h2 small{color:#475569;font-size:14px;font-weight:400}
+p{margin:0;color:#475569;font-size:14px;line-height:1.45}
+.option-id{padding:2px 10px;border-radius:7px;background:#0f172a;color:#fff;font-size:14px;font-weight:800}
+.recommended{padding:2px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.switch button{padding:8px 15px;border:1px solid #b9caf8;border-radius:999px;background:#fff;color:#1e3a8a;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.switch button[aria-pressed=true]{border-color:#1e40af;background:#1e40af;color:#fff}
+.switch button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px}
+.all{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;align-content:center;gap:0 14px;padding:16px 22px;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff}
+.all-icon{font-size:30px}
+.all-name{font-size:19px;font-weight:700;white-space:nowrap}
+.all-name span{display:block;font-size:14px;font-weight:600}
+.all-percent{min-width:62px;font-size:24px;font-weight:800;text-align:right}
+.track{display:block;height:8px;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px;background:#fff}
+.all .track{grid-column:1/-1;margin-top:13px}
+.all-foot{grid-column:1/-1;margin-top:7px;font-size:13px;font-weight:600}
+.tiles{display:grid;align-content:center;gap:8px;padding-bottom:12px}
+.tile{padding:9px 15px;border:1px solid #d5def5;border-radius:12px;background:#fff;color:#475569;font-size:13px;font-weight:600;white-space:nowrap}
+.tile .track{height:5px;margin:5px 0;background:#e4e9f5}
+.tile .track i{background:#2563eb}
+.tile-top{display:flex;justify-content:space-between;color:#0f172a;font-size:14.5px;font-weight:700}
+.tile-top b{color:#1d4ed8;font-size:15px;font-weight:800}
+.panel{padding:12px 22px 14px;border-top:4px solid #2563eb;border-radius:0 0 16px 16px;background:#fff;box-shadow:0 18px 36px -26px rgba(30,41,99,.6);font-size:17px;font-weight:700}
+.panel small{margin-left:8px;color:#475569;font-size:13px;font-weight:400}
+
+.target{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 12px;padding:9px 18px 10px;border-radius:14px;white-space:nowrap}
+.target-label,.target-next{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:17px}
+.target-value{display:block;font-size:31px;font-weight:800;line-height:1.2;letter-spacing:-.02em}
+.target svg{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.leaf{display:none;width:50px;border-radius:9px;background:#fff;color:#0f172a;font-size:25px;font-weight:800;line-height:32px;text-align:center;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);overflow:hidden}
+.leaf b{display:block;background:#dc2626;color:#fff;font-size:11px;line-height:17px;letter-spacing:.08em}
+
+.glow .target{border:2px solid transparent;background:linear-gradient(135deg,#14235c,#0b1437) padding-box,conic-gradient(from var(--turn),#fcd34d,#38bdf8,#2563eb,#f472b6,#fcd34d) border-box;color:#fff;box-shadow:0 0 22px -4px rgba(125,211,252,.75);animation:turn 5s linear infinite}
+.glow .target-value{color:#fde68a}
+.gold .target{background:linear-gradient(135deg,#fff5d1,#fcd34d 60%,#f5b301);color:#451a03;box-shadow:0 10px 24px -10px rgba(252,211,77,.9);overflow:hidden}
+.gold .target::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-100%);animation:shine 4s ease-in-out infinite;pointer-events:none}
+.calendar .target{border:1px solid rgba(255,255,255,.4);background:rgba(11,20,55,.32)}
+.calendar .leaf{display:block}
+@keyframes turn{to{--turn:360deg}}
+@keyframes shine{45%,100%{transform:translateX(100%)}}
+
+.places{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.place{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border:1px solid #d5def5;border-radius:14px;background:#fff;color:#475569;font-size:13px;font-weight:600}
+.place .target{padding:4px 12px;border-radius:10px}
+.place .target-value{font-size:19px}
+.place .target-label{font-size:11px;line-height:14px}
+.place .target-next{display:none}
+.place .leaf{width:32px;border-radius:6px;font-size:15px;line-height:20px}
+.place .leaf b{font-size:9px;line-height:12px}
+.calendar .place .target{border-color:#b9caf8;background:#e0ebff;color:#1e3a8a}
+
+@media (max-width:1100px){
+  .hero{grid-template-columns:minmax(0,1fr) 230px}
+  .all{gap:0 10px;padding-inline:16px}
+  .target{padding-inline:13px}
+  .target-value{font-size:26px}
+  .all-percent{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.target,.target::after{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>The moving target, bigger and highlighted</h1>
+<p>The target gets its own plate in the card, with the date it changes and the next amount. A smaller plate is used in the other places.</p>
+<div class="switch" id="switch"></div>
+<div id="options"></div>
+</main>
+<script>
+const GOAL_AMOUNT = 25000000;
+const GOAL_YEAR = 2042;
+const YEARLY_GROWTH = 1.15;
+const LAKH = 100000;
+const FUNDS = { small: 1320912, mid: 256116 };
+const CURRENT = FUNDS.small + FUNDS.mid;
+
+const rupees = (amount) => `₹${Math.round(amount).toLocaleString("en-IN")}`;
+const targetFrom = (startYear) => Math.ceil(GOAL_AMOUNT / YEARLY_GROWTH ** (GOAL_YEAR - startYear - 1) / LAKH) * LAKH;
+const percentOf = (amount, target) => Math.min(100, Math.round(amount / target * 100));
+const trackHtml = (percent) => `<span class="track"><i style="width:${percent}%"></i></span>`;
+const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>';
+
+const periods = [
+  { startYear: 2026, label: "Now, until 31 August 2027" },
+  { startYear: 2027, label: "From 1 September 2027" },
+  { startYear: 2028, label: "From 1 September 2028" },
+];
+const options = [
+  { id: "A", style: "glow", name: "Glowing plate", isRecommended: true, note: "Dark plate, gold number, and a coloured light that moves around the edge." },
+  { id: "B", style: "gold", name: "Gold plate", note: "The brightest. A shine passes over it. Gold already means “goal reached” on the Aditya tab." },
+  { id: "C", style: "calendar", name: "Calendar leaf", note: "A small “1 SEP” calendar beside the number. Nothing moves." },
+];
+
+const targetHtml = (startYear) => `<div class="target"><span class="leaf" aria-hidden="true"><b>SEP</b>1</span><div><span class="target-label">${arrow}Target until 31 Aug ${startYear + 1}</span>` +
+  `<span class="target-value">${rupees(targetFrom(startYear))}</span><span class="target-next">Then ${rupees(targetFrom(startYear + 1))}</span></div></div>`;
+const tileHtml = (name, amount, target, count) => `<div class="tile"><div class="tile-top"><span>${name}</span><b>${percentOf(amount, target)}%</b></div>${trackHtml(percentOf(amount, target))}${rupees(amount)} · ${count} funds</div>`;
+
+const optionHtml = ({ id, style, name, isRecommended, note }, startYear) => {
+  const target = targetFrom(startYear);
+  const percent = percentOf(CURRENT, target);
+  return `<section class="${style}"><h2><span class="option-id">${id}</span>${name}${isRecommended ? '<span class="recommended">Recommended</span>' : ""}<small>${note}</small></h2>` +
+    `<div class="hero"><div class="all"><span class="all-icon" aria-hidden="true">💼</span><span class="all-name">All funds<span>${rupees(CURRENT)}</span></span>${targetHtml(startYear)}<span class="all-percent">${percent}%</span>` +
+    `${trackHtml(percent)}<span class="all-foot">${rupees(target - CURRENT)} to go · 12 funds</span></div>` +
+    `<div class="tiles">${tileHtml("🚀 Small Cap", FUNDS.small, target * 0.8, 9)}${tileHtml("🌱 Mid Cap", FUNDS.mid, target * 0.2, 3)}</div></div>` +
+    '<div class="panel">All funds<small>Mutual fund portfolio · 12 funds</small></div>' +
+    `<div class="places"><div class="place">Overview, Portfolio card${targetHtml(startYear)}</div><div class="place">Market cap split, total${targetHtml(startYear)}</div></div></section>`;
+};
+
+const showPeriod = (activeYear) => {
+  document.getElementById("switch").innerHTML = periods.map(({ startYear, label }) => `<button type="button" data-year="${startYear}" aria-pressed="${startYear === activeYear}">${label}</button>`).join("");
+  document.getElementById("options").innerHTML = options.map((option) => optionHtml(option, activeYear)).join("");
+};
+document.getElementById("switch").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-year]");
+  if (button) showPeriod(Number(button.dataset.year));
+});
+showPeriod(2026);
+</script>
+</body>
+</html>
