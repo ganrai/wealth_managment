@@ -1999,11 +1999,12 @@ body::before {
 .fund-dialog .modal-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .fund-dialog .modal-body{padding:18px 20px 20px}
 .fund-dialog-summary{margin:3px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.target-dialog{width:740px}
+.target-dialog{width:980px}
 .target-dialog .modal-header{background:linear-gradient(135deg,#2563eb,#1e40af)}
 .target-steps{display:flex;align-items:flex-end;gap:8px;margin:0;padding:0;list-style:none;color:#1e3a8a;font-size:13px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .target-step{display:flex;flex:1;flex-direction:column;justify-content:space-between;padding:11px 4px 9px;border-radius:11px 11px 4px 4px;background:#dbe7ff;white-space:nowrap}
-.target-step b{font-size:17px;font-weight:800}
+.target-step b{display:block;font-size:17px;font-weight:800}
+.target-step em{font-size:14.5px;font-style:normal;font-weight:800}
 .target-step small{display:block;font-size:11.5px;font-weight:500;line-height:16px}
 .target-step strong{display:block;font-size:12.5px;font-weight:700}
 .target-step.is-now{background:linear-gradient(135deg,#fff5d1,#fcd34d 60%,#f5b301);box-shadow:0 0 22px -3px #fcd34d;color:#451a03}
@@ -4018,11 +4019,15 @@ const LAKH = 100000;
 const TARGET_MOVES_ICON = '<svg class="target-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>';
 const TARGET_STEPS_ICON = '<svg class="target-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>';
 
+const TARGET_STEPS_LAST_AGE = 40;
+
 function portfolioGoal() {
   const { annualReturn, people, portfolio, startMonth } = window.APP_CONFIG.projection;
+  const birthYear = Number(people[portfolio.owner].dob.slice(0, 4));
   return {
     amount: window.APP_CONFIG.retirement.defaults.initialCorpusLakhs * LAKH,
-    year: Number(people[portfolio.owner].dob.slice(0, 4)) + portfolio.age,
+    birthYear,
+    year: birthYear + portfolio.age,
     annualReturn,
     startMonth,
     startMonthIndex: MONTH_ABBR.indexOf(startMonth),
@@ -4094,13 +4099,20 @@ function openTargetDialog() {
     const grownTo = portfolioTargetFrom(year) * (1 + goal.annualReturn / 100) ** years;
     return years + (years === 1 ? " year" : " years") + " at " + goal.annualReturn + "%<strong>= \u20B9" + (grownTo / (100 * LAKH)).toFixed(2) + " Cr</strong>";
   };
-  const stepHtml = (modifier, amount, label, note, height) => '<li class="target-step' + modifier + '" style="height:' + height + 'px"><b>\u20B9' + formatAmount(amount / LAKH) + " L</b><span>" + label + "<small>" + note + "</small></span></li>";
-  const steps = Array.from({ length: 5 }, (_, index) => startYear + index)
-    .filter((year) => year < goal.year)
-    .map((year, index) => stepHtml(index ? "" : " is-now", portfolioTargetFrom(year), index ? goal.startMonth + " " + year : "Now", growthNote(year), 104 + index * 24));
+  const stepHtml = (modifier, amount, age, label, note, height) => '<li class="target-step' + modifier + '" style="height:' + height + 'px"><span><b>\u20B9' + formatAmount(amount / LAKH) + " L</b>" + age + "</span><span>" + label + "<small>" + note + "</small></span></li>";
+  const lastYear = Math.min(goal.year - 1, Math.max(startYear, goal.birthYear + TARGET_STEPS_LAST_AGE));
+  const steps = Array.from({ length: Math.max(0, lastYear - startYear + 1) }, (_, index) => startYear + index)
+    .map((year, index) => stepHtml(
+      index ? "" : " is-now",
+      portfolioTargetFrom(year),
+      (index ? "" : "Now \u00b7 ") + "Age " + (year - goal.birthYear),
+      goal.startMonth + " " + year + "\u2013<em>" + (year + 1) + "</em>",
+      growthNote(year),
+      128 + index * 20,
+    ));
   document.getElementById("target-dialog-summary").textContent =
     "Reach each amount before the next 1 " + goal.startMonth + ". At " + goal.annualReturn + "% a year it then grows to \u20B9" + formatAmount(goal.amount) + " or more by " + goal.startMonth + " " + goal.year + ".";
-  document.getElementById("target-dialog-steps").innerHTML = steps.join("") + stepHtml(" is-goal", goal.amount, goal.startMonth + " " + goal.year, "Goal", 242);
+  document.getElementById("target-dialog-steps").innerHTML = steps.join("") + stepHtml(" is-goal", goal.amount, "Age " + (goal.year - goal.birthYear), goal.startMonth + " <em>" + goal.year + "</em>", "Goal", 272);
   document.getElementById("target-dialog").showModal();
   fitTargetDialog();
 }
