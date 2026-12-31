@@ -54,7 +54,7 @@ window.APP_CONFIG = {
     // Other schemes in the same folio/owner remain visible in every dashboard.
     excludeLiquidFundsByName: true,
     // "Market cap split" target: Mid Cap share of each child goal's target (split equally per person),
-    // or of the yearly Portfolio target on the Portfolio tab. 20 means 80 : 20 (Small : Mid); use 35 for 65 : 35, etc.
+    // or of the money invested so far on the Portfolio tab, which has no target. 20 means 80 : 20 (Small : Mid); use 35 for 65 : 35, etc.
     midCapTargetPercent: 20,
     // Main Portfolio folios per person id as "<folio>_<ISIN>"; a CAS holding not listed in any folios array shows in Folio Details › Not Tracked.
     folios: {},
@@ -69,30 +69,29 @@ window.APP_CONFIG = {
     ],
   },
 
-  // "Retirement Planner" tab — assumption-based projection + calculators
+  // "Retirement Planner" tab — corpus and age always follow Portfolio Corpus in the Projection tab, which opens at `retirementAge`
   retirement: {
     dobYear: 1990,
     // Calendar year in which `defaults.monthlyExpense` is valued. All inflation maths
     // (and the "current age") are anchored to this year so the plan never drifts.
     baseYear: 2026,
-    retirementAge: 50,
+    retirementAge: 45,
     endAge: 150,
     endAgeMin: 30,
     endAgeMax: 150,                                                                                   
     endAgeStep: 5,
+    monthlyExpenseOptions: [15000, 20000, 25000, 30000, 35000],
     defaults: {
-      monthlyExpense: 50000,
-      initialCorpusLakhs: 200,
+      monthlyExpense: 30000,
       inflation: 7,
       growth: 12,
     },
   },
 
-  // "Projection" tab — future value of the Overview's "Portfolio" card amount (read-only, taken live
-  // from the Overview tab: holdings not assigned to a goal/purpose) compounded annually; the child's goals use the child's amount.
+  // "Projection" tab — future value of the Portfolio and the child's goals (current amounts, taken live from the CAS), compounded annually.
   // Each milestone is an age of a person (see `people`): target year = birth year + age,
-  // years = target year - projection start year. The projection starts at the next `startMonth`,
-  // which is also when the Portfolio tab's target moves up. `age` is the default shown in
+  // years = target year - projection start year. The projection starts at the next `startMonth`.
+  // `age` is the default shown in
   // the dropdown, `ageRange` is the [min, max] the dropdown offers, `startYears` how many
   // start years are offered and `returnOptions` the annual-return choices (%).
   // `child.school` is the CBSE-aligned class ladder shown in the child's year-wise tables: Class 1
@@ -107,7 +106,7 @@ window.APP_CONFIG = {
       parent: { label: "Me", dob: "1990-01-01" },
       child: { label: "Child", dob: "2020-01-01" },
     },
-    portfolio: { title: "Portfolio Corpus (My Goal)", subtitle: "Projected corpus at the target age.", owner: "parent", valueLabel: "Projected Corpus", age: 50, ageRange: [40, 70] },
+    portfolio: { title: "Portfolio Corpus", subtitle: "Projected corpus at the target age.", owner: "parent", valueLabel: "Projected Corpus", ageRange: [40, 70] },
     child: {
       title: "Child – Goal Projections", subtitle: "Projected amount for the child\u2019s key milestones.", owner: "child", valueLabel: "Projected Amount",
       school: { class1Age: 6, academicStartMonth: "Apr", preClasses: ["Nursery", "LKG", "UKG"], lastClass: 12, collegeYears: 4 },
@@ -218,13 +217,11 @@ window.APP_CONFIG = {
         baseYear: retirement.baseYear,
         retirementAge: retirement.retirementAge,
         monthlyExpense: retirement.defaults.monthlyExpense,
-        initialCorpusLakhs: retirement.defaults.initialCorpusLakhs,
         inflation: retirement.defaults.inflation,
         growth: retirement.defaults.growth,
       },
       projection: {
         annualReturn: config.projection.annualReturn,
-        portfolioAge: config.projection.portfolio.age,
         goalAges: Object.fromEntries(config.projection.child.goals.map((goal) => [goal.id, goal.age])),
       },
       folios: [],
@@ -294,13 +291,11 @@ window.APP_CONFIG = {
         baseYear: Math.round(cleanNumber(retirement.baseYear, template.retirement.baseYear, 2000, 2100)),
         retirementAge: Math.round(cleanNumber(retirement.retirementAge, template.retirement.retirementAge, 30, 80)),
         monthlyExpense: Math.round(cleanNumber(retirement.monthlyExpense, template.retirement.monthlyExpense, 0, 1e9)),
-        initialCorpusLakhs: cleanNumber(retirement.initialCorpusLakhs, template.retirement.initialCorpusLakhs, 0, 1e6),
         inflation: cleanNumber(retirement.inflation, template.retirement.inflation, 0, 30),
         growth: cleanNumber(retirement.growth, template.retirement.growth, 0, 40),
       },
       projection: {
         annualReturn: cleanNumber(projection.annualReturn, template.projection.annualReturn, 1, 40),
-        portfolioAge: clampToRange(cleanNumber(projection.portfolioAge, template.projection.portfolioAge, 0, 150), projectionConfig.portfolio.ageRange),
         goalAges: Object.fromEntries(projectionConfig.child.goals.map((goal) => [goal.id, clampToRange(cleanNumber(goalAges[goal.id], goal.age, 0, 150), goal.ageRange)])),
       },
       folios,
@@ -321,7 +316,6 @@ window.APP_CONFIG = {
     config.projection.annualReturn = settings.projection.annualReturn;
     config.projection.people.parent = { label: settings.me.label, dob: settings.me.dob };
     config.projection.people.child = { label: settings.child.name, dob: settings.child.dob };
-    config.projection.portfolio.age = settings.projection.portfolioAge;
     config.projection.child.title = settings.child.name + " \u2013 Goal Projections";
     config.projection.child.subtitle = "Projected amount for " + settings.child.name + "\u2019s key milestones.";
     config.projection.child.goals.forEach((goal) => { goal.age = settings.projection.goalAges[goal.id]; });
@@ -330,7 +324,6 @@ window.APP_CONFIG = {
     config.retirement.retirementAge = settings.retirement.retirementAge;
     Object.assign(config.retirement.defaults, {
       monthlyExpense: settings.retirement.monthlyExpense,
-      initialCorpusLakhs: settings.retirement.initialCorpusLakhs,
       inflation: settings.retirement.inflation,
       growth: settings.retirement.growth,
     });
@@ -787,9 +780,9 @@ body {
 .owner-split-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: var(--card-soft); color: var(--muted); font-size: 20px; font-weight: 500; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
 .owner-split-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 .owner-split-btn.open { background: var(--accent); color: #fff; border-color: var(--accent); transform: rotate(45deg); }
-.owner-pop { position: absolute; top: calc(100% + 10px); right: 0; z-index: 40; width: 250px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.55); padding: 14px 16px; display: none; }
+.owner-pop { position: absolute; top: calc(100% + 10px); right: 0; z-index: 40; width: 250px; background: #fff; color: var(--text); font-weight: 400; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.55); padding: 14px 16px; display: none; }
 .owner-pop.open { display: block; animation: rise 0.2s ease both; }
-.owner-pop::before { content: ""; position: absolute; top: -6px; right: 13px; width: 12px; height: 12px; background: var(--card); border-left: 1px solid var(--border); border-top: 1px solid var(--border); transform: rotate(45deg); }
+.owner-pop::before { content: ""; position: absolute; top: -6px; right: 13px; width: 12px; height: 12px; background: #fff; border-left: 1px solid var(--border); border-top: 1px solid var(--border); transform: rotate(45deg); }
 .owner-pop-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
 .owner-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--card-soft); }
 .owner-item:last-child { border-bottom: none; }
@@ -1036,11 +1029,6 @@ td.col-gain { font-weight: 700; }
 .cap-summary { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 10px 28px; padding: 16px 24px; border: 2px solid #7d9cf3; border-radius: 14px; background: #cddbff; box-shadow: 0 14px 28px -20px rgba(37, 99, 235, 0.7); color: #1e293b; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cap-summary h3 { margin: 0; color: #0f172a; font-size: 17px; font-weight: 800; }
 .cap-summary-target { font-size: 12px; font-weight: 600; }
-.target-sign { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 1px 8px 1px 6px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #fff5d1, #fcd34d); color: #451a03; font: inherit; font-size: 11.5px; font-weight: 700; line-height: 17px; white-space: nowrap; vertical-align: middle; cursor: pointer; }
-.fam-overview-ring-target .target-sign { margin-left: 0; }
-.target-sign:hover { background: #fcd34d; }
-.target-sign:focus-visible { outline: 2px solid #1e40af; outline-offset: 2px; }
-.target-icon { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .cap-summary-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding-left: 28px; border-left: 1px solid #7d9cf3; }
 .cap-summary-cap b { color: #0f172a; font-size: 18px; font-weight: 800; }
 .cap-summary-cap strong { margin-left: auto; font-size: 16px; font-weight: 800; white-space: nowrap; }
@@ -1178,6 +1166,7 @@ td.col-gain { font-weight: 700; }
   .header-titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
   .goals-intro { padding-top: 24px; }
   .goals-intro .header, .portfolio-intro { margin-bottom: 8px; }
+  .portfolio-intro { align-items: center; }
   .fam-tablist { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 14px; margin-bottom: 0; }
   .goal-card { display: grid; grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
   .fam-tab { display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; align-items: center; align-content: start; margin-bottom: 14px; padding: 16px 18px; border: 1px solid #d5def5; border-radius: 16px; background: #fff; color: var(--text); text-align: left; font-variant-numeric: tabular-nums; }
@@ -1217,45 +1206,43 @@ td.col-gain { font-weight: 700; }
     .goal-money { grid-template-columns: minmax(0, 1fr); }
     .goal-money-ring { justify-self: center; }
   }
-  .cap-hero { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; font-variant-numeric: tabular-nums; }
-  .cap-hero button { font-family: inherit; text-align: left; cursor: pointer; }
-  .cap-hero button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-  .cap-hero-all { position: relative; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; align-content: center; gap: 0 14px; padding: 16px 22px; border-radius: 16px 16px 0 0; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; }
-  .cap-hero-icon { font-size: 30px; }
-  .cap-hero-open { display: block; padding: 0; border: 0; background: none; color: inherit; font-size: 19px; font-weight: 700; white-space: nowrap; }
-  .cap-hero-open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .cap-hero .cap-hero-open:focus-visible { outline: 0; }
-  .cap-hero-open:focus-visible::after { outline: 3px solid #f59e0b; outline-offset: -4px; border-radius: 16px 16px 0 0; }
-  .cap-hero-amount { font-size: 14px; font-weight: 600; }
-  .cap-hero-pct { min-width: 58px; font-size: 24px; font-weight: 800; text-align: right; white-space: nowrap; }
-  .cap-target { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; padding: 8px 12px 9px 18px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #fff5d1, #fcd34d 60%, #f5b301); box-shadow: 0 10px 24px -10px rgba(252, 211, 77, 0.9); color: #451a03; white-space: nowrap; overflow: hidden; }
-  .cap-target::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%); transform: translateX(-100%); animation: target-shine 4s ease-in-out infinite; }
-  .cap-target > span { position: relative; }
-  .cap-target-note { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; line-height: 17px; }
-  .cap-target b { display: block; font-size: 30px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
-  .cap-target-steps { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: #451a03; color: #fde68a; transition: transform 0.15s ease; }
-  .cap-target:hover .cap-target-steps { transform: scale(1.1); }
-  .cap-target-steps .target-icon { width: 21px; height: 21px; stroke-width: 2.4; }
-  .cap-hero-left { grid-column: 1 / -1; margin-top: 8px; font-size: 13px; font-weight: 600; }
-  .cap-hero-left b { color: #fde68a; font-size: 20px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
-  .cap-hero-bar { grid-column: 1 / -1; display: block; height: 8px; margin-top: 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
-  .cap-hero-fill { display: block; height: 100%; border-radius: 999px; background: #fff; }
-  .cap-tiles { display: grid; align-content: center; gap: 8px; padding-bottom: 12px; }
-  .cap-tile { padding: 9px 15px; border: 1px solid #d5def5; border-radius: 12px; background: #fff; color: var(--text); font-size: 13px; font-weight: 600; transition: border-color 0.15s ease, background 0.15s ease; }
-  .cap-tile:hover { border-color: #3b63e6; }
-  .cap-tile-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
-  .cap-tile-top span:last-child { color: #1d4ed8; font-size: 15px; font-weight: 800; }
-  .cap-tile .cap-hero-bar { height: 5px; margin: 5px 0; background: #e4e9f5; }
-  .cap-tile .cap-hero-fill { background: #3b63e6; }
-  .cap-tile-value { display: block; color: #475569; white-space: nowrap; }
-  .cap-tile.is-active { border-color: #3b63e6; background: #e6edff; box-shadow: inset 4px 0 0 #3b63e6; }
-  .cap-tile.is-active .cap-hero-bar { background: #cfdafb; }
+  .cap-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; margin-bottom: 20px; padding: 20px 26px; border-radius: 16px; background: linear-gradient(135deg, #fff5d1, #fcd34d 60%, #f5b301); box-shadow: 0 18px 30px -20px #d99a00; color: #451a03; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cap-hero button { border: 0; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
+  .cap-hero button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  .cap-hero small { color: #78350f; font-weight: 600; }
+  .cap-hero b { font-weight: 700; }
+  .cap-hero .is-gain { color: #065f46; }
+  .cap-hero .is-loss { color: #991b1b; }
+  .cap-hero-title { display: flex; align-items: center; gap: 9px; min-height: 28px; font-size: 16px; font-weight: 700; }
+  .cap-hero-title small { font-size: 13px; }
+  .cap-hero-back { padding: 3px 11px; border-radius: 999px; background: rgba(69, 26, 3, 0.12); font-size: 12.5px; font-weight: 600; }
+  .cap-hero-amount { font-size: 52px; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; }
+  .cap-hero-facts { display: flex; flex-wrap: wrap; gap: 4px 34px; margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(69, 26, 3, 0.2); color: #78350f; font-size: 12.5px; font-weight: 600; }
+  .cap-hero-facts b { display: block; color: #451a03; font-size: 19px; line-height: 1.35; }
+  .cap-hero-split { display: grid; grid-template-columns: 138px minmax(0, 1fr); align-items: center; gap: 20px; margin-left: 28px; padding-left: 28px; border-left: 1px solid rgba(69, 26, 3, 0.2); }
+  .cap-tone--small { --tone: #93c5fd; --tone-ink: #172554; }
+  .cap-tone--mid { --tone: #4ade80; --tone-ink: #052e16; }
+  .cap-tone--other { --tone: #cbd5e1; --tone-ink: #0f172a; }
+  .cap-hero-pie circle { fill: none; stroke: var(--tone); stroke-width: 87; }
+  .cap-hero-pie .cap-hero-disc { fill: #fff; stroke: none; }
+  .cap-hero-pie text { fill: var(--tone-ink); font-size: 25px; font-weight: 700; text-anchor: middle; }
+  .cap-hero-pie .is-dim { opacity: 0.35; }
+  .cap-hero-parts { display: grid; gap: 9px; }
+  .cap-hero-part { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1px 9px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.55); transition: background 0.15s ease; }
+  .cap-hero-part i { width: 11px; height: 11px; border-radius: 4px; background: var(--tone); }
+  .cap-hero-part b { font-size: 16px; }
+  .cap-hero-part small { grid-column: 2; font-size: 12.5px; }
+  .cap-hero-part :nth-child(3), .cap-hero-part :nth-child(5) { grid-column: 3; text-align: right; }
+  @media (hover: hover) {
+    .cap-hero-part:hover { background: rgba(255, 255, 255, 0.8); }
+    .cap-hero-back:hover { background: rgba(69, 26, 3, 0.2); }
+  }
+  .cap-hero-part.is-active { background: #fff; box-shadow: 0 0 0 2px #92400e; }
   .goal-dash-slot > .container { padding-top: 0; }
-  .goal-dash-slot .header, .joined-header { align-items: center; margin-bottom: 0; padding: 14px 22px; border-top: 4px solid #3b63e6; background: #fff; }
+  .goal-dash-slot .header { align-items: center; margin-bottom: 0; padding: 14px 22px; border-top: 4px solid #3b63e6; background: #fff; }
   .goal-tabs:has(.goal-tabs-head .is-active.is-reached) .goal-dash-slot .header { border-top-color: #f5b301; }
-  .joined-header { border-top-color: #2563eb; }
-  .goal-dash-slot .header h1, .joined-header h1 { font-size: 17px; }
-  .goal-dash-slot .header .sub, .joined-header .sub { color: #475569; font-size: 13px; }
+  .goal-dash-slot .header h1 { font-size: 17px; }
+  .goal-dash-slot .header .sub { color: #475569; font-size: 13px; }
   .goal-dash-slot .header + .panel { border-radius: 0 0 16px 16px; background: #fff; }
   .summary-row { grid-template-columns: 1fr minmax(max-content, 1fr) repeat(2, 1fr); gap: 14px 0; margin-bottom: 20px; padding: 0 22px 18px; border-radius: 0 0 16px 16px; background: #fff; box-shadow: 0 18px 36px -26px rgba(30, 41, 99, 0.6); }
   .summary-row .hero, .summary-row .card { padding: 2px 20px; border: 0; border-left: 1px solid #dbe3f5; border-radius: 0; background: none; box-shadow: none; color: var(--text); -webkit-backdrop-filter: none; backdrop-filter: none; transform: none; }
@@ -1263,27 +1250,27 @@ td.col-gain { font-weight: 700; }
   .summary-row .hero-label, .summary-row .card .label { margin-bottom: 0; color: #475569; font-size: 13px; font-weight: 600; }
   .summary-row .hero-value, .summary-row .card .value { font-size: 21px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em; }
   .summary-row .value.pos { color: #047857; }
-  .joined-header + .summary-row { align-items: end; }
-  .joined-header + .summary-row .hero-value { color: #1d4ed8; font-size: 27px; line-height: 1.2; }
   .summary-booked { color: #64748b; font-size: 14px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
   .hero.hero-blue::before, .hero.hero-blue .hero-gain { display: none; }
   @media (max-width: 1100px) {
-    .cap-hero { grid-template-columns: minmax(0, 1fr) 250px; }
+    .cap-hero-facts { column-gap: 24px; }
+    .cap-hero-split { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; margin-left: 20px; padding-left: 20px; }
+    .cap-hero-part { padding: 9px 11px; }
+  }
+  @media (max-width: 960px) {
+    .cap-hero { grid-template-columns: minmax(0, 1fr); }
+    .cap-hero-split { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(69, 26, 3, 0.2); border-left: 0; }
   }
   @media (max-width: 820px) {
     .fam-tablist { grid-template-columns: 1fr; }
     .fam-tab.is-active { margin-bottom: 14px; padding-bottom: 16px; border-radius: 16px; }
-    .cap-hero { grid-template-columns: minmax(0, 1fr); }
-    .cap-hero-all { border-radius: 16px; }
   }
   @media (max-width: 720px) {
     .summary-row { grid-template-columns: repeat(2, 1fr); }
     .summary-row .hero { grid-column: auto; }
     .summary-row .card:nth-child(odd) { padding-left: 0; border-left: 0; }
-    .cap-target { grid-column: 1 / -1; grid-row: 3; justify-content: space-between; margin-top: 12px; }
   }
 }
-@keyframes target-shine { 45%, 100% { transform: translateX(100%); } }
 .seg-invested { background: var(--seg-invested); stroke: var(--seg-invested); }
 .seg-booked { background: var(--seg-booked); stroke: var(--seg-booked); }
 .seg-gain { background: var(--seg-gain); stroke: var(--seg-gain); }
@@ -1601,6 +1588,8 @@ body::before {
 .rp-stat { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); min-width: 0; }
 .rp-stat-label { font-size: 11px; font-weight: 500; line-height: 1.2; color: #475569; }
 .rp-stat-value { font-size: 16px; font-weight: 800; color: #1e293b; white-space: nowrap; }
+.rp-stat-select { width: 100%; min-width: 0; margin: -2px 0; padding: 1px 2px; border: 1px solid #93b4fd; border-radius: 7px; background: #eff6ff; color: #1d4ed8; font-family: inherit; cursor: pointer; }
+.rp-stat-select:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
 .rp-settings-info { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: rgba(219, 234, 254, 0.6); border: 1px solid rgba(147, 197, 253, 0.5); font-size: 12.5px; line-height: 1.4; color: #1e3a5f; }
 @media (max-width: 720px) {
   .rp-basis-item + .rp-basis-item { padding-left: 0; border-left: none; }
@@ -1612,7 +1601,6 @@ body::before {
 .rp-edit-panel[hidden] { display: none; }
 .rp-settings-grid { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 10px; }
 #tab-retirement .rp-settings .input-group { padding: 6px 10px; border-radius: 10px; min-width: 0; overflow: hidden; }
-#tab-retirement .rp-settings #initialCorpus { width: 100%; min-width: 0; cursor: pointer; }
 #tab-retirement .rp-settings .input-label { min-height: 0; margin-bottom: 4px; font-size: 10px; }
 #tab-retirement .rp-settings .input-field { padding: 6px 8px; font-size: 14px; font-weight: 600; }
 .rp-run-btn { flex: 0 0 auto; padding: 10px 18px; border: none; border-radius: 12px; background: #4f46e5; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 22px -12px rgba(79, 70, 229, 0.9); transition: background 0.15s ease, transform 0.15s ease; }
@@ -1671,6 +1659,8 @@ body::before {
   .rp-c-today { grid-area: today; }
   .rp-cell-status { grid-area: status; }
   .rp-basis .rp-basis-note { flex-basis: 100%; padding-left: 0; border-left: 0; }
+  .rp-settings-title { flex: 1 1 0; }
+  .rp-stats { flex-basis: 100%; order: 1; }
   .rp-table th, .rp-table td { padding-inline: 8px; }
   .rp-calc .rp-neg { display: block; }
 }
@@ -1716,6 +1706,8 @@ body::before {
 .proj-panel-body { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; }
 .proj-row { display: grid; grid-template-columns: minmax(9rem, 1.1fr) minmax(8rem, 0.85fr) minmax(6.5rem, 0.7fr) minmax(6.5rem, 0.7fr) minmax(11.5rem, 1.15fr) minmax(14.5rem, 1.3fr); align-items: stretch; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.25); background: #fff; overflow: hidden; }
 .proj-row-4 { grid-template-columns: minmax(11rem, 1.2fr) minmax(7rem, 0.8fr) minmax(7rem, 0.8fr) minmax(12rem, 1.2fr) minmax(14.5rem, 1.3fr); }
+.proj-cell-select { background: rgba(219, 234, 254, 0.7); }
+.proj-cell-select .proj-select-wrap { width: 100%; }
 .proj-row-blue { background: rgba(219, 234, 254, 0.6); }
 .proj-row-green { background: rgba(209, 250, 229, 0.6); }
 .proj-row-rose { background: rgba(255, 228, 230, 0.6); }
@@ -1726,9 +1718,7 @@ body::before {
 .proj-cell-emoji { font-size: 24px; }
 .proj-cell-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .proj-cell-label { font-size: 12.5px; font-weight: 600; color: #475569; }
-.proj-cell-label small { font-weight: 500; color: #64748b; }
 .proj-cell-value { font-size: 20px; font-weight: 800; color: #1e2a4a; font-variant-numeric: tabular-nums; }
-.proj-cell-value small { font-size: 14px; font-weight: 600; color: #475569; }
 .proj-years-text { container-type: inline-size; }
 .proj-years-btn { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(100, 140, 230, 0.55); background: #eff6ff; color: #1d4ed8; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
 .proj-years-btn:hover { background: #dbeafe; border-color: #4f7cff; }
@@ -1745,8 +1735,6 @@ body::before {
 .rp-table tbody tr.proj-final-row td { background: rgba(187, 247, 208, 0.55); font-weight: 800; }
 .proj-class-name { display: block; font-weight: 700; color: #1e293b; }
 .proj-class-meta { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 500; color: #64748b; }
-.proj-cell-select { background: rgba(219, 234, 254, 0.7); }
-.proj-cell-select .proj-select-wrap { width: 100%; }
 .proj-total { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 12px 14px; background: rgba(191, 219, 254, 0.55); border-left: 1px solid rgba(148, 163, 184, 0.35); }
 .proj-total-label { font-size: 12.5px; font-weight: 700; line-height: 1.2; color: #1e293b; }
 .proj-total-label small { display: block; font-weight: 500; color: #475569; }
@@ -1999,21 +1987,6 @@ body::before {
 .fund-dialog .modal-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .fund-dialog .modal-body{padding:18px 20px 20px}
 .fund-dialog-summary{margin:3px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.target-dialog{width:980px}
-.target-dialog .modal-header{background:linear-gradient(135deg,#2563eb,#1e40af)}
-.target-steps{display:flex;align-items:flex-end;gap:8px;margin:0;padding:0;list-style:none;color:#1e3a8a;font-size:13px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
-.target-step{display:flex;flex:1;flex-direction:column;justify-content:space-between;padding:11px 4px 9px;border-radius:11px 11px 4px 4px;background:#dbe7ff;white-space:nowrap}
-.target-step b{display:block;font-size:17px;font-weight:800}
-.target-step em{font-size:14.5px;font-style:normal;font-weight:800}
-.target-step small{display:block;font-size:11.5px;font-weight:500;line-height:16px}
-.target-step strong{display:block;font-size:12.5px;font-weight:700}
-.target-step.is-now{background:linear-gradient(135deg,#fff5d1,#fcd34d 60%,#f5b301);box-shadow:0 0 22px -3px #fcd34d;color:#451a03}
-.target-step.is-goal{margin-left:26px;background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff}
-.target-step.is-goal::before{content:"\2022\2022\2022";position:absolute;margin-left:-30px;color:#64748b;font-size:11px}
-@media (pointer:coarse){
-  .fund-dialog.target-dialog{max-width:none}
-  .target-dialog .modal{max-height:none}
-}
 .holding-dialog{width:760px}
 .holding-folio{padding:14px 18px;border:1px solid #d5def5;border-radius:16px;font-size:14px}
 .holding-folio+.holding-folio{margin-top:12px}
@@ -2176,11 +2149,10 @@ button.fund-split-item:hover{background:#f3f6ff}
 }
 /* Phones keep the desktop design; this only enlarges tap areas and stops lines from breaking. */
 @media (pointer: coarse) {
-  .modal-close, .proj-total-pencil, .proj-years-btn, .folio-action, .target-sign { position: relative; }
-  :is(.modal-close, .proj-total-pencil, .proj-years-btn, .folio-action, .target-sign)::before { content: ""; position: absolute; inset: -22px; }
+  .modal-close, .proj-total-pencil, .proj-years-btn, .folio-action { position: relative; }
+  :is(.modal-close, .proj-total-pencil, .proj-years-btn, .folio-action)::before { content: ""; position: absolute; inset: -22px; }
   .proj-years-btn::before { inset: -24px -12px -18px; }
   .folio-action::before { inset: -9px -2px; }
-  .target-sign::before { inset: -12px -10px; }
   .proj-note { font-size: 12px; }
 }
 @media (pointer: coarse) and (orientation: portrait) {
@@ -2384,12 +2356,12 @@ button.fund-split-item:hover{background:#f3f6ff}
 
           <div class="rp-stats">
             <div class="rp-stat">
-              <span class="rp-stat-label">Retirement Corpus</span>
+              <span class="rp-stat-label" id="statCorpusLabel"></span>
               <strong class="rp-stat-value" id="statCorpus"></strong>
             </div>
             <div class="rp-stat">
-              <span class="rp-stat-label" id="statExpenseLabel">Monthly Expense</span>
-              <strong class="rp-stat-value" id="statExpense"></strong>
+              <label class="rp-stat-label" id="statExpenseLabel" for="monthlyExpense">Monthly Expense</label>
+              <select class="rp-stat-value rp-stat-select" id="monthlyExpense"></select>
             </div>
             <div class="rp-stat">
               <span class="rp-stat-label">Inflation (Expense)</span>
@@ -2424,28 +2396,8 @@ button.fund-split-item:hover{background:#f3f6ff}
           <!-- Initial Corpus -->
           <div class="input-group">
             <label for="initialCorpus" class="input-label">Retirement Corpus</label>
-            <select id="initialCorpus" class="input-field font-semibold">
-              <option value="200">₹2 Cr</option>
-              <option value="250">₹2.5 Cr</option>
-              <option value="300">₹3 Cr</option>
-              <option value="350">₹3.5 Cr</option>
-              <option value="400">₹4 Cr</option>
-              <option value="450">₹4.5 Cr</option>
-              <option value="500">₹5 Cr</option>
-              <option value="550">₹5.5 Cr</option>
-              <option value="600">₹6 Cr</option>
-              <option value="650">₹6.5 Cr</option>
-              <option value="700">₹7 Cr</option>
-              <option value="750">₹7.5 Cr</option>
-              <option value="800">₹8 Cr</option>
-            </select>
-          </div>
-
-          <!-- Monthly Expense -->
-          <div class="input-group">
-            <label for="monthlyExpense" class="input-label" id="monthlyExpenseLabel">Monthly Spend (₹)</label>
-            <input type="text" id="monthlyExpense" class="input-field" disabled readonly aria-readonly="true" style="cursor:not-allowed;opacity:.75" />
-            <p class="proj-note" id="monthlyExpenseNote"></p>
+            <input type="text" id="initialCorpus" class="input-field" disabled readonly aria-readonly="true" style="cursor:not-allowed;opacity:.75" />
+            <p class="proj-note">From Portfolio Corpus in the Projection tab</p>
           </div>
 
           <!-- Inflation Rate -->
@@ -2463,7 +2415,8 @@ button.fund-split-item:hover{background:#f3f6ff}
           <!-- Retirement Age -->
           <div class="input-group">
             <label for="retirementAge" class="input-label">Retire At</label>
-            <input type="number" id="retirementAge" class="input-field" placeholder="e.g., 45" />
+            <input type="text" id="retirementAge" class="input-field" disabled readonly aria-readonly="true" style="cursor:not-allowed;opacity:.75" />
+            <p class="proj-note">Target Age in the Projection tab</p>
           </div>
 
           <!-- Projection Till Age -->
@@ -2555,18 +2508,17 @@ button.fund-split-item:hover{background:#f3f6ff}
   var breakdownEl = document.getElementById("projBreakdown");
   var breakdownTitleEl = document.getElementById("projBreakdownTitle");
   var breakdownBodyEl = document.getElementById("projBreakdownBody");
-  var overviewTotal = window.__portfolioTotal;
-  var overviewInvested = window.__portfolioInvested;
+  var portfolioTotal;
+  var portfolioInvested;
   var goalTotals = window.__goalTotals || null;
   var goalInvested = window.__goalInvested || null;
-  var state = { startYear: firstStartYear, rate: cfg.annualReturn, portfolioAge: cfg.portfolio.age, goalAges: {}, corpusOverrides: {}, editingCorpus: null };
+  var state = { startYear: firstStartYear, rate: cfg.annualReturn, portfolioAge: window.APP_CONFIG.retirement.retirementAge, goalAges: {}, corpusOverrides: {}, editingCorpus: null };
   var breakdowns = {};
 
   function goalTarget(goalId) {
     var match = window.APP_CONFIG.education.goals.filter(function (goal) { return goal.id === goalId; })[0];
     return match ? match.target : undefined;
   }
-  var portfolioTarget = window.APP_CONFIG.retirement.defaults.initialCorpusLakhs * 100000;
 
   var ICON_CALENDAR = '<svg class="proj-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   var ICON_PERSON = '<svg class="proj-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
@@ -2671,7 +2623,7 @@ button.fund-split-item:hover{background:#f3f6ff}
         ? '<span class="proj-result-value proj-muted">Waiting for Overview</span>'
         : '<span class="proj-result-value">' + formatAmount(amount * Math.pow(1 + state.rate / 100, years)) + "</span>";
     var invested = '<span class="proj-pill">Invested: ' + (isAmount(options.invested) ? "₹ " + formatIndian(options.invested) : "—") + "</span>";
-    var targeted = '<span class="proj-pill">' + ICON_TARGET + "Targeted Corpus: " + (isAmount(options.target) ? formatAmount(options.target) : "—") + "</span>";
+    var targeted = isAmount(options.target) ? '<span class="proj-pill">' + ICON_TARGET + "Targeted Corpus: " + formatAmount(options.target) + "</span>" : "";
     var label = '<span class="proj-total-label">Total Corpus<small>(' + (overridden ? "Simulated" : "Current") + ")</small></span>";
     var amountBlock;
     if (state.editingCorpus === options.key) {
@@ -2688,7 +2640,7 @@ button.fund-split-item:hover{background:#f3f6ff}
     var base = '<div class="proj-total">' + label + amountBlock + invested + "</div>";
     return (
       '<div class="proj-cell">' + ICON_CALENDAR + '<div class="proj-cell-text' + (canBreakdown ? " proj-years-text" : "") + '"><span class="proj-cell-label">Years Left</span><span class="proj-cell-value">' +
-        (passed ? "—" : years + (options.showYearsUnit ? " <small>Years</small>" : "")) + "</span>" +
+        (passed ? "—" : years) + "</span>" +
         (canBreakdown ? '<button type="button" class="proj-years-btn" data-proj-breakdown="' + escapeHtml(options.key) + '" aria-haspopup="dialog" title="Year-wise growth">' + ICON_TREND + '<span class="proj-years-btn-label">Year-wise</span></button>' : "") +
         "</div></div>" +
       '<div class="proj-cell">' + ICON_CALENDAR + '<div class="proj-cell-text"><span class="proj-cell-label">Target Year</span><span class="proj-cell-value">' + targetYear + "</span></div></div>" +
@@ -2758,9 +2710,19 @@ button.fund-split-item:hover{background:#f3f6ff}
     document.body.style.overflow = "hidden";
   }
 
+  function shareRetirementCorpus(parentBirth) {
+    var isSimulated = isAmount(state.corpusOverrides.portfolio);
+    var startAmount = isSimulated ? state.corpusOverrides.portfolio : portfolioTotal;
+    var years = Math.max(0, parentBirth + state.portfolioAge - state.startYear);
+    window.__retirementAge = state.portfolioAge;
+    window.__retirementCorpus = isAmount(startAmount)
+      ? { amount: startAmount * Math.pow(1 + state.rate / 100, years), startAmount: startAmount, isSimulated: isSimulated, rate: state.rate }
+      : null;
+    window.dispatchEvent(new CustomEvent("retirement-corpus"));
+  }
+
   function render() {
     breakdowns = {};
-    var amount = overviewTotal;
     var parentBirth = birthYear(cfg.people[cfg.portfolio.owner]);
     var childBirth = birthYear(cfg.people[cfg.child.owner]);
     var childLabel = cfg.people[cfg.child.owner].label;
@@ -2771,10 +2733,12 @@ button.fund-split-item:hover{background:#f3f6ff}
       "Future value projections at " + state.rate + "% compounded annual return";
 
     var portfolio = cfg.portfolio;
+    var retirementAge = window.APP_CONFIG.retirement.retirementAge;
+    var portfolioAges = [Math.min(portfolio.ageRange[0], retirementAge), Math.max(portfolio.ageRange[1], retirementAge)];
     var portfolioBody = '<div class="proj-row proj-row-4">' +
-      '<div class="proj-cell proj-cell-select">' + ICON_PERSON + '<div class="proj-cell-text"><span class="proj-cell-label">Target Age <small>(Completed)</small></span>' +
-        ageSelectHtml("portfolio", "Target Age", portfolio.ageRange, state.portfolioAge) + "</div></div>" +
-      projection({ key: "portfolio", name: portfolio.title, age: state.portfolioAge, birthYear: parentBirth, amount: amount, invested: overviewInvested, target: portfolioTarget, valueLabel: portfolio.valueLabel, showYearsUnit: true, showBreakdown: true }) +
+      '<div class="proj-cell proj-cell-select">' + ICON_PERSON + '<div class="proj-cell-text"><span class="proj-cell-label">Target Age (Completed)</span>' +
+        ageSelectHtml("portfolio", "Target Age", portfolioAges, state.portfolioAge) + "</div></div>" +
+      projection({ key: "portfolio", name: portfolio.title, age: state.portfolioAge, birthYear: parentBirth, amount: portfolioTotal, invested: portfolioInvested, valueLabel: portfolio.valueLabel, showBreakdown: true }) +
       "</div>";
 
     var childPlan = cfg.child;
@@ -2793,6 +2757,7 @@ button.fund-split-item:hover{background:#f3f6ff}
     groupsEl.innerHTML =
       panelHtml(portfolio.title, portfolio.subtitle, ICON_TARGET, portfolioBody) +
       panelHtml(childPlan.title, childPlan.subtitle, ICON_PERSON, rows);
+    shareRetirementCorpus(parentBirth);
 
     if (state.editingCorpus !== null) {
       var input = groupsEl.querySelector('[data-proj-input="' + state.editingCorpus + '"]');
@@ -2877,20 +2842,19 @@ button.fund-split-item:hover{background:#f3f6ff}
 
   function resetFromConfig() {
     state.rate = cfg.annualReturn;
-    state.portfolioAge = cfg.portfolio.age;
+    state.portfolioAge = window.APP_CONFIG.retirement.retirementAge;
     state.goalAges = {};
     cfg.child.goals.forEach(function (goal) { state.goalAges[goal.id] = goal.age; });
     state.corpusOverrides = {};
     state.editingCorpus = null;
-    portfolioTarget = window.APP_CONFIG.retirement.defaults.initialCorpusLakhs * 100000;
     fillSelect(startEl, range(firstStartYear, firstStartYear + cfg.startYears - 1), state.startYear, function (year) { return cfg.startMonth + " " + year; });
     fillSelect(returnEl, cfg.returnOptions.indexOf(cfg.annualReturn) === -1 ? cfg.returnOptions.concat(cfg.annualReturn).sort(function (a, b) { return a - b; }) : cfg.returnOptions, state.rate, function (rate) { return rate + "%"; });
     render();
   }
 
   window.addEventListener("overview-total", function (event) {
-    overviewTotal = event.detail.portfolio;
-    overviewInvested = event.detail.portfolioInvested;
+    portfolioTotal = event.detail.portfolio;
+    portfolioInvested = event.detail.portfolioInvested;
     goalTotals = event.detail.goals;
     goalInvested = event.detail.goalInvested;
     render();
@@ -2939,19 +2903,6 @@ button.fund-split-item:hover{background:#f3f6ff}
       <form method="dialog"><button type="submit" class="modal-close" aria-label="Close">&times;</button></form>
     </div>
     <div class="modal-body cas-theme" id="holding-dialog-body"></div>
-  </div>
-</dialog>
-
-<dialog id="target-dialog" class="proj-dialog fund-dialog target-dialog" aria-labelledby="target-dialog-title">
-  <div class="modal">
-    <div class="modal-header">
-      <div>
-        <h2 class="modal-title" id="target-dialog-title">Your target goes up every year</h2>
-        <p class="fund-dialog-summary" id="target-dialog-summary"></p>
-      </div>
-      <form method="dialog"><button type="submit" class="modal-close" aria-label="Close">&times;</button></form>
-    </div>
-    <div class="modal-body"><ol class="target-steps" id="target-dialog-steps"></ol></div>
   </div>
 </dialog>
 
@@ -3141,22 +3092,6 @@ window.addEventListener("resize", () => document.querySelectorAll("dialog[open]"
       return afterPoint ? formatted + '.' + afterPoint : formatted;
     }
 
-    /** Parses a comma-formatted string back into a number. */
-    function parseNumber(input) {
-      return parseFloat((input || '').toString().replace(/,/g, '')) || 0;
-    }
-
-    /** Attaches a live-formatting listener that formats on every keystroke. */
-    function formatOnInput(el) {
-      el.addEventListener('input', e => {
-        const raw = e.target.value.replace(/,/g, '');
-        const num = parseFloat(raw);
-        if (!isNaN(num)) {
-          e.target.value = formatIndianNumber(num);
-        }
-      });
-    }
-
     /* --------------------------------------------------------------
      Populate "Projection Till Age" Dropdown
      -------------------------------------------------------------- */
@@ -3177,10 +3112,7 @@ window.addEventListener("resize", () => document.querySelectorAll("dialog[open]"
       runProjection();
     });
 
-    inputRetirementAge.addEventListener('change', () => {
-      config.retirementAge = parseInt(inputRetirementAge.value) || 45;
-      runProjection();
-    });
+    inputMonthlyExpense.addEventListener('change', runProjection);
 
     /* ==============================================================
      CORE LOGIC
@@ -3195,10 +3127,9 @@ window.addEventListener("resize", () => document.querySelectorAll("dialog[open]"
 
       const inflationRate = parseFloat(inputInflation.value);
       const growthRate = parseFloat(inputGrowth.value);
-      const monthlyExpenseToday = parseNumber(inputMonthlyExpense.value);
-      const initialCorpus = (parseFloat(inputInitialCorpus.value) || 0) * 100000;
+      const monthlyExpenseToday = Number(inputMonthlyExpense.value);
 
-      let corpus = initialCorpus;
+      let corpus = window.__retirementCorpus.amount;
 
       for (
         let age = config.retirementAge, yearsElapsed = config.retirementAge - currentAge, j = 0;
@@ -3248,30 +3179,39 @@ window.addEventListener("resize", () => document.querySelectorAll("dialog[open]"
 
     /** Recalculates projection data and re-renders the header, chart, insights and blocks. */
     function runProjection() {
-      prepareProjectionData();
+      config.retirementAge = window.__retirementAge;
       updateAssumptionSummary();
+      if (!window.__retirementCorpus) {
+        document.getElementById('results').innerHTML = `<p class="rp-settings-info">Upload your CAS in the Portfolio tab. The plan starts from what your Portfolio grows to by age ${config.retirementAge}.</p>`;
+        return;
+      }
+      prepareProjectionData();
       renderTableView(projectionData);
     }
 
     /** Refreshes the read-only assumption strip and the age chips from the current inputs. */
     function updateAssumptionSummary() {
-      const corpusOption = inputInitialCorpus.options[inputInitialCorpus.selectedIndex];
-      document.getElementById('statCorpus').textContent = corpusOption ? corpusOption.textContent : '';
-      document.getElementById('statExpense').textContent = `₹${formatIndianNumber(parseNumber(inputMonthlyExpense.value))}`;
+      const corpus = window.__retirementCorpus;
+      const corpusText = corpus ? formatLakhCrore(corpus.amount) : '—';
+      const startText = corpus ? `₹${formatIndianNumber(Math.round(corpus.startAmount))}` : '';
+      const corpusSource = corpus?.isSimulated ? `the simulated ${startText} from the Projection tab` : `your Portfolio's ${startText} of today`;
+      const corpusNote = corpus ? ` The corpus is ${corpusSource}, grown at ${corpus.rate}% a year until then.` : '';
+      document.getElementById('statCorpusLabel').textContent = `Corpus at Age ${config.retirementAge}${corpus?.isSimulated ? ' (Simulated)' : ''}`;
+      document.getElementById('statCorpus').textContent = corpusText;
+      inputInitialCorpus.value = corpusText;
+      inputRetirementAge.value = config.retirementAge;
       document.getElementById('statInflation').textContent = `${inputInflation.value}% p.a.`;
       document.getElementById('statGrowth').textContent = `${inputGrowth.value}% p.a.`;
       document.getElementById('chipCurrentAge').textContent = `${currentAge}+`;
       document.getElementById('statExpenseLabel').textContent = `Monthly Expense (${retireConfig.baseYear})`;
-      document.getElementById('monthlyExpenseLabel').textContent = `Monthly Spend (₹, ${retireConfig.baseYear} value)`;
-      document.getElementById('monthlyExpenseNote').textContent = `Fixed at ${retireConfig.baseYear} prices; inflated to each block`;
       document.getElementById('basisYear').textContent = retireConfig.baseYear;
       document.getElementById('basisRetirementAge').textContent = config.retirementAge;
       document.getElementById('basisExpenseLabel').textContent = `Monthly Expense (${retireConfig.baseYear}):`;
-      document.getElementById('basisExpense').textContent = `₹${formatIndianNumber(parseNumber(inputMonthlyExpense.value))}`;
+      document.getElementById('basisExpense').textContent = `₹${formatIndianNumber(inputMonthlyExpense.value)}`;
       document.getElementById('statPlanYear').textContent = retireConfig.baseYear;
       document.getElementById('statRetirementAge').textContent = config.retirementAge;
       document.getElementById('basisNote').innerHTML = `Today's Value &amp; all projections are calculated as per a retirement <b>at age ${config.retirementAge} in ${retireConfig.baseYear}</b>.`;
-      document.getElementById('settingsNote').textContent = `All expense and corpus figures are based on the ${retireConfig.baseYear} plan with retirement at age ${config.retirementAge}.`;
+      document.getElementById('settingsNote').textContent = `All expense and corpus figures are based on the ${retireConfig.baseYear} plan with retirement at age ${config.retirementAge}.${corpusNote}`;
     }
 
     /** Lakh / Crore figure for the block cards, e.g. ₹58.45 Lakh, ₹1.91 Cr, ₹(5.45 Lakh). */
@@ -3423,18 +3363,17 @@ window.addEventListener("resize", () => document.querySelectorAll("dialog[open]"
 
     function applyConfigDefaults() {
       config.dobYear = retireConfig.dobYear;
-      config.retirementAge = retireConfig.retirementAge;
       currentAge = retireConfig.baseYear - config.dobYear;
-      inputMonthlyExpense.value = formatIndianNumber(retireConfig.defaults.monthlyExpense);
-      inputInitialCorpus.value = retireConfig.defaults.initialCorpusLakhs;
+      const { monthlyExpense } = retireConfig.defaults;
+      inputMonthlyExpense.innerHTML = [...new Set([...retireConfig.monthlyExpenseOptions, monthlyExpense])]
+        .sort((first, second) => first - second)
+        .map((amount) => `<option value="${amount}">₹${formatIndianNumber(amount)}</option>`)
+        .join('');
+      inputMonthlyExpense.value = monthlyExpense;
       inputInflation.value = retireConfig.defaults.inflation;
       inputGrowth.value = retireConfig.defaults.growth;
-      inputRetirementAge.value = retireConfig.retirementAge;
       runProjection();
     }
-
-    // Attach live-formatting to currency inputs
-    formatOnInput(inputMonthlyExpense);
 
     // Recalculate button
     document.getElementById('runBtn').addEventListener('click', runProjection);
@@ -3449,6 +3388,7 @@ window.addEventListener("resize", () => document.querySelectorAll("dialog[open]"
     });
 
     window.addEventListener('portfolio-config', applyConfigDefaults);
+    window.addEventListener('retirement-corpus', runProjection);
     applyConfigDefaults();
   });
 </script>
@@ -3860,8 +3800,8 @@ function buildOwnerSplit(portfolio, styles) {
   }).join("");
   return (
     '<div class="owner-split">' +
-    '<button type="button" id="owner-split-btn" class="owner-split-btn" aria-label="Investment by person" title="Investment by person" aria-expanded="false">+</button>' +
-    '<div class="owner-pop" id="owner-pop" role="dialog" aria-label="Investment by person">' +
+    '<button type="button" class="owner-split-btn" aria-label="Investment by person" title="Investment by person" aria-expanded="false">+</button>' +
+    '<div class="owner-pop" role="dialog" aria-label="Investment by person">' +
     '<div class="owner-pop-title">Invested by person</div>' +
     items +
     "</div>" +
@@ -3901,22 +3841,6 @@ function firstNameOf(owner) {
   return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
 }
 
-function isTargetReached(current, target) {
-  return target > 0 && current >= target;
-}
-
-function buildTargetProgress(current, target) {
-  if (!(target > 0)) {
-    return { pctText: "", barHtml: "" };
-  }
-  const isReached = isTargetReached(current, target);
-  const progressPct = Math.min(isReached ? 100 : 99, Math.round(current / target * 100));
-  return {
-    pctText: (isReached ? "\u{1F3C6} " : "") + progressPct + "%",
-    barHtml: '<span class="cap-hero-bar"><span class="cap-hero-fill" style="width:' + progressPct + '%"></span></span>',
-  };
-}
-
 function renderDashboard(portfolio, hasCapCards = false, goalTarget = 0, today = new Date()) {
   const investorName = portfolio.investor.name || "Your portfolio";
   const asOf = portfolio.valuation_date ? formatDisplayDate(portfolio.valuation_date) : "latest available";
@@ -3935,26 +3859,26 @@ function renderDashboard(portfolio, hasCapCards = false, goalTarget = 0, today =
     : "";
   const statusBadge = `<span class="badge stale"><span class="dot"></span>As of ${asOf}</span>`;
 
-  const summary = '<div class="summary-row">' + buildSummaryCards(portfolio.total_invested, portfolio.total_current, hasOwnerSplit, goalTarget) + "</div>";
+  const title = (hasCapCards && portfolio.owners.map(firstNameOf).join(" + ")) || investorName;
+  const subtitle = hasCapCards
+    ? "Click Small Cap or Mid Cap to see only its funds"
+    : `Mutual fund portfolio &middot; ${fundCount} funds`;
+
+  const summary = hasCapCards
+    ? '<div class="cap-hero" id="cap-cards"></div>'
+    : '<div class="summary-row">' + buildSummaryCards(portfolio.total_invested, portfolio.total_current, hasOwnerSplit, goalTarget) + "</div>";
 
   const overview =
     (hasCapCards ? "" : '<div class="cap-pills" id="cap-pills"></div>') +
     '<div class="panel"><div class="panel-head"><h2 id="top-title">Holdings</h2></div>' +
     '<div id="top-holdings"></div></div>';
 
-  const capIntro = hasCapCards
-    ? '<div class="header-titles portfolio-intro"><h1>' + escapeHtml(portfolio.owners.map(firstNameOf).join(" + ") || investorName) + "</h1>" +
-      '<div class="sub">Value now against target &middot; click Small or Mid Cap to see only its funds</div></div>' +
-      '<div class="cap-hero" id="cap-cards"></div>'
-    : "";
-
   return (
     '<div class="container">' +
-    capIntro +
-    '<div class="header' + (hasCapCards ? " joined-header" : "") + '">' +
+    '<div class="header' + (hasCapCards ? " portfolio-intro" : "") + '">' +
     '<div class="header-titles">' +
-    `<h1 id="view-title">${escapeHtml(investorName)}</h1>` +
-    `<div class="sub" id="view-sub">Mutual fund portfolio &middot; ${fundCount} funds</div>` +
+    `<h1>${escapeHtml(title)}</h1>` +
+    `<div class="sub">${subtitle}</div>` +
     "</div>" +
     '<div class="header-actions">' +
     statusBadge +
@@ -4014,122 +3938,6 @@ function wireFamilyTabs(root) {
     });
   });
 }
-
-const LAKH = 100000;
-const TARGET_MOVES_ICON = '<svg class="target-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>';
-const TARGET_STEPS_ICON = '<svg class="target-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>';
-
-const TARGET_STEPS_LAST_AGE = 40;
-
-function portfolioGoal() {
-  const { annualReturn, people, portfolio, startMonth } = window.APP_CONFIG.projection;
-  const birthYear = Number(people[portfolio.owner].dob.slice(0, 4));
-  return {
-    amount: window.APP_CONFIG.retirement.defaults.initialCorpusLakhs * LAKH,
-    birthYear,
-    year: birthYear + portfolio.age,
-    annualReturn,
-    startMonth,
-    startMonthIndex: MONTH_ABBR.indexOf(startMonth),
-  };
-}
-
-// A target is due at the end of its own year, so growth only starts one year after startYear.
-function targetGrowthYears(startYear) {
-  return Math.max(0, portfolioGoal().year - startYear - 1);
-}
-
-function portfolioTargetFrom(startYear) {
-  const { amount, annualReturn } = portfolioGoal();
-  return Math.ceil(amount / (1 + annualReturn / 100) ** targetGrowthYears(startYear) / LAKH) * LAKH;
-}
-
-function currentTargetPeriod(today = new Date()) {
-  const { startMonth, startMonthIndex } = portfolioGoal();
-  const startYear = today.getFullYear() - (today.getMonth() >= startMonthIndex ? 0 : 1);
-  return {
-    startYear,
-    target: portfolioTargetFrom(startYear),
-    nextTarget: portfolioTargetFrom(startYear + 1),
-    lastDay: formatDisplayDate(new Date(startYear + 1, startMonthIndex, 0)),
-    changeDay: "1 " + startMonth,
-  };
-}
-
-function targetPlateHtml() {
-  const { target, nextTarget, lastDay } = currentTargetPeriod();
-  return (
-    '<button type="button" class="cap-target" data-target-steps aria-haspopup="dialog" title="See the target for the coming years"><span>' +
-    '<span class="cap-target-note">' + TARGET_MOVES_ICON + "Target until " + lastDay + "</span><b>\u20B9" + formatAmount(target) + "</b>" +
-    '<span class="cap-target-note">Then \u20B9' + formatAmount(nextTarget) + "</span></span>" +
-    '<span class="cap-target-steps">' + TARGET_STEPS_ICON + "</span></button>"
-  );
-}
-
-function targetSignHtml() {
-  const { startYear, nextTarget, changeDay } = currentTargetPeriod();
-  return (
-    '<button type="button" class="target-sign" data-target-steps aria-haspopup="dialog" title="The Portfolio target changes to \u20B9' + formatAmount(nextTarget) + " on " + changeDay + " " + (startYear + 1) + '">' +
-    TARGET_MOVES_ICON + changeDay + "</button>"
-  );
-}
-
-// A phone shows the page shrunk or pinch-zoomed, so the pop-up is sized and centred on the part that is visible.
-function fitTargetDialog() {
-  const dialog = document.getElementById("target-dialog");
-  dialog.removeAttribute("style");
-  if (!dialog.open || !window.matchMedia("(pointer: coarse)").matches) {
-    return;
-  }
-  const { offsetLeft, offsetTop, width, height } = window.visualViewport;
-  const dialogBox = dialog.getBoundingClientRect();
-  const fit = 0.94 * Math.min(width / dialogBox.width, height / dialogBox.height);
-  const zoom = fit * dialogBox.width / dialog.offsetWidth;
-  dialog.style.zoom = fit;
-  dialog.style.margin = 0;
-  dialog.style.left = (offsetLeft + (width - dialogBox.width * fit) / 2) / zoom + "px";
-  dialog.style.top = (offsetTop + (height - dialogBox.height * fit) / 2) / zoom + "px";
-}
-
-function openTargetDialog() {
-  const goal = portfolioGoal();
-  const { startYear } = currentTargetPeriod();
-  const growthNote = (year) => {
-    const years = targetGrowthYears(year);
-    const grownTo = portfolioTargetFrom(year) * (1 + goal.annualReturn / 100) ** years;
-    return years + (years === 1 ? " year" : " years") + " at " + goal.annualReturn + "%<strong>= \u20B9" + (grownTo / (100 * LAKH)).toFixed(2) + " Cr</strong>";
-  };
-  const stepHtml = (modifier, amount, age, label, note, height) => '<li class="target-step' + modifier + '" style="height:' + height + 'px"><span><b>\u20B9' + formatAmount(amount / LAKH) + " L</b>" + age + "</span><span>" + label + "<small>" + note + "</small></span></li>";
-  const lastYear = Math.min(goal.year - 1, Math.max(startYear, goal.birthYear + TARGET_STEPS_LAST_AGE));
-  const steps = Array.from({ length: Math.max(0, lastYear - startYear + 1) }, (_, index) => startYear + index)
-    .map((year, index) => stepHtml(
-      index ? "" : " is-now",
-      portfolioTargetFrom(year),
-      (index ? "" : "Now \u00b7 ") + "Age " + (year - goal.birthYear),
-      goal.startMonth + " " + year + "\u2013<em>" + (year + 1) + "</em>",
-      growthNote(year),
-      128 + index * 20,
-    ));
-  document.getElementById("target-dialog-summary").textContent =
-    "Reach each amount before the next 1 " + goal.startMonth + ". At " + goal.annualReturn + "% a year it then grows to \u20B9" + formatAmount(goal.amount) + " or more by " + goal.startMonth + " " + goal.year + ".";
-  document.getElementById("target-dialog-steps").innerHTML = steps.join("") + stepHtml(" is-goal", goal.amount, "Age " + (goal.year - goal.birthYear), goal.startMonth + " <em>" + goal.year + "</em>", "Goal", 272);
-  document.getElementById("target-dialog").showModal();
-  fitTargetDialog();
-}
-
-window.addEventListener("resize", fitTargetDialog);
-
-document.addEventListener("click", (event) => {
-  if (event.target instanceof Element && event.target.closest("[data-target-steps]")) {
-    openTargetDialog();
-  }
-});
-
-document.getElementById("target-dialog").addEventListener("click", (event) => {
-  if (event.target === event.currentTarget) {
-    event.currentTarget.close();
-  }
-});
 
 function wireOverview(root, rows, goalTargetAmount = 0) {
   function escapeText(text) {
@@ -4310,57 +4118,82 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     );
   }
 
-  function buildInvestedAnchor(invested, tip) {
-    return '<span class="invest-tip"><span class="invest-tip-anchor" tabindex="0" aria-describedby="share-tip">\u20B9' + formatInvested(invested) + "</span>" + tip + "</span>";
+  function buildInvestedText(title, holdings, ownerColors) {
+    const investedText = "\u20B9" + formatInvested(sumHoldings(holdings).invested);
+    const parts = holdings.flatMap((holding) => holding.parts);
+    if (new Set(parts.map((part) => part.owner)).size < 2) {
+      return investedText;
+    }
+    return '<span class="invest-tip"><span class="invest-tip-anchor" tabindex="0" aria-describedby="share-tip">' + investedText + "</span>" + buildInvestTip(title, "", parts, ownerColors) + "</span>";
   }
 
-  function capTargetOf(cap) {
-    const percents = { All: 100, "Small Cap": 100 - MID_CAP_TARGET_PERCENT, "Mid Cap": MID_CAP_TARGET_PERCENT };
-    return goalTargetAmount * (percents[cap] || 0) / 100;
+  function buildCapPie(caps) {
+    let start = 0;
+    const slicesHtml = caps.map(({ cap, tone, share, isLabelled }) => {
+      const isWhole = share > 99.9;
+      const gap = isWhole ? 0 : 0.9;
+      const labelRadius = isWhole ? 0 : 56;
+      const angle = (start + share / 2) / 50 * Math.PI;
+      const sliceHtml =
+        '<g class="cap-tone--' + tone + (activeCap === "All" || activeCap === cap ? "" : " is-dim") + '">' +
+        '<circle r="43.5" pathLength="100" transform="rotate(-90)" stroke-dasharray="' + Math.max(share - gap, 0.1).toFixed(2) + ' 100" stroke-dashoffset="' + (-start - gap / 2).toFixed(2) + '"/>' +
+        (isLabelled ? '<text x="' + (labelRadius * Math.sin(angle)).toFixed(1) + '" y="' + (9 - labelRadius * Math.cos(angle)).toFixed(1) + '">' + Math.round(share) + "%</text>" : "") +
+        "</g>";
+      start += share;
+      return sliceHtml;
+    }).join("");
+    const description = caps.map(({ cap, share }) => cap + " " + Math.round(share) + "%").join(", ");
+    return '<svg class="cap-hero-pie" viewBox="-92 -92 184 184" role="img" aria-label="' + escapeHtml(description) + '"><circle class="cap-hero-disc" r="91"/>' + slicesHtml + "</svg>";
   }
 
-  function buildCapCards(holdings) {
-    const icons = { "Small Cap": "\u{1F680}", "Mid Cap": "\u{1F331}" };
+  function buildCapCards(holdings, shown, ownerColors) {
+    const tones = { "Small Cap": "small", "Mid Cap": "mid" };
     const fundsText = (funds) => funds.length + (funds.length === 1 ? " fund" : " funds");
-    const buttonAttributes = (cap, className) => 'type="button" class="' + className + (cap === activeCap ? " is-active" : "") + '" data-cap="' + escapeText(cap) + '" aria-pressed="' + (cap === activeCap) + '"';
-    const { current } = sumHoldings(holdings);
-    const target = capTargetOf("All");
-    const { pctText, barHtml } = buildTargetProgress(current, target);
-    const leftText = target > 0 ? (isTargetReached(current, target) ? "Goal reached \u2713" : "<b>\u20B9" + formatAmount(target - current) + "</b> to go") + " \u00b7 " : "";
-    const tiles = [...new Set(holdings.map((holding) => holding.cap))].map((cap) => {
+    const figuresOf = (funds) => {
+      const { invested, current } = sumHoldings(funds);
+      const gain = current - invested;
+      const sign = gain >= 0 ? "+" : "\u2212";
+      return {
+        change: gain >= 0 ? "is-gain" : "is-loss",
+        currentText: "\u20B9" + formatAmount(current),
+        gainText: sign + "\u20B9" + formatAmount(Math.abs(gain)),
+        returnText: sign + (invested ? Math.abs(gain / invested * 100) : 0).toFixed(2) + "%",
+      };
+    };
+    const totalCurrent = sumHoldings(holdings).current;
+    const caps = [...new Set(holdings.map((holding) => holding.cap))].map((cap) => {
       const funds = holdings.filter((holding) => holding.cap === cap);
-      const capCurrent = sumHoldings(funds).current;
-      const progress = buildTargetProgress(capCurrent, capTargetOf(cap));
+      const share = totalCurrent ? sumHoldings(funds).current / totalCurrent * 100 : 0;
+      // A slice under 12% is too narrow for its label, so its button shows the share instead.
+      return { cap, funds, share, tone: tones[cap] || "other", isLabelled: share >= 12 };
+    });
+    const partsHtml = caps.map(({ cap, funds, share, tone, isLabelled }) => {
+      const { change, currentText, gainText, returnText } = figuresOf(funds);
+      const isActive = cap === activeCap;
       return (
-        "<button " + buttonAttributes(cap, "cap-tile") + ">" +
-        '<span class="cap-tile-top"><span>' + (icons[cap] || "\u{1F4C1}") + " " + escapeText(cap) + "</span><span>" + progress.pctText + "</span></span>" +
-        progress.barHtml +
-        '<span class="cap-tile-value">\u20B9' + formatAmount(capCurrent) + " \u00b7 " + fundsText(funds) + "</span>" +
-        "</button>"
+        '<button type="button" class="cap-hero-part cap-tone--' + tone + (isActive ? " is-active" : "") + '" data-cap="' + escapeHtml(cap) + '" aria-pressed="' + isActive + '">' +
+        "<i></i><b>" + escapeText(cap) + "</b><b>" + currentText + "</b>" +
+        "<small>" + fundsText(funds) + (isLabelled ? "" : " \u00b7 " + Math.round(share) + "%") + "</small>" +
+        '<small class="' + change + '">' + gainText + " \u00b7 " + returnText + "</small></button>"
       );
     }).join("");
+    const shownName = activeCap === "All" ? "All funds" : activeCap;
+    const { change, currentText, gainText, returnText } = figuresOf(shown);
     return (
-      '<div class="cap-hero-all"><span class="cap-hero-icon" aria-hidden="true">\u{1F4BC}</span>' +
-      "<div><button " + buttonAttributes("All", "cap-hero-open") + ">All funds</button>" +
-      '<span class="cap-hero-amount">\u20B9' + formatAmount(current) + "</span></div>" +
-      (target > 0 ? targetPlateHtml() : "") +
-      '<span class="cap-hero-pct">' + pctText + "</span>" +
-      barHtml +
-      '<span class="cap-hero-left">' + leftText + fundsText(holdings) + "</span>" +
-      "</div>" +
-      '<div class="cap-tiles">' + tiles + "</div>"
+      '<div><div class="cap-hero-title">Current value<small>' + escapeText(shownName) + " \u00b7 " + fundsText(shown) + "</small>" +
+      (activeCap === "All" ? "" : '<button type="button" class="cap-hero-back" data-cap="All">Show all funds</button>') + "</div>" +
+      '<div class="cap-hero-amount">' + currentText + "</div>" +
+      '<div class="cap-hero-facts"><span>Invested<b>' + buildInvestedText(shownName, shown, ownerColors) + "</b></span>" +
+      '<span>Total gain<b class="' + change + '">' + gainText + "</b></span>" +
+      '<span>Overall return<b class="' + change + '">' + returnText + "</b></span></div></div>" +
+      '<div class="cap-hero-split">' + buildCapPie(caps) + '<div class="cap-hero-parts">' + partsHtml + "</div></div>"
     );
   }
 
   function buildGraphGroup(cap, modifier, funds, ownerColors) {
     const { invested, current } = sumHoldings(funds);
-    const parts = funds.flatMap((holding) => holding.parts);
-    const hasSeveralOwners = new Set(parts.map((part) => part.owner)).size >= 2;
-    const investedHtml = hasSeveralOwners
-      ? buildInvestedAnchor(invested, buildInvestTip(cap, "", parts, ownerColors))
-      : "\u20B9" + formatInvested(invested);
     return (
-      '<div class="graph-group graph-group--' + modifier + '"><strong>' + escapeText(cap) + "</strong><span>" + investedHtml + " invested " +
+      '<div class="graph-group graph-group--' + modifier + '"><strong>' + escapeText(cap) + "</strong><span>" + buildInvestedText(cap, funds, ownerColors) + " invested " +
       buildGain(current, invested) + " = \u20B9" + formatAmount(current) + "</span></div>"
     );
   }
@@ -4466,7 +4299,6 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     }
     const midShare = MID_CAP_TARGET_PERCENT / 100;
     const hasTargetAmount = targetAmount > 0;
-    const signHtml = capCards && hasTargetAmount ? targetSignHtml() : "";
     const targetSmall = targetAmount * (1 - midShare);
     const targetMid = targetAmount * midShare;
     const midGap = hasTargetAmount ? targetMid - mid : small * midShare / (1 - midShare) - mid;
@@ -4504,7 +4336,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
     };
     const splitHtml =
       '<div class="cap-goal"><div class="cap-goal-head"><span>Target split \u00b7 invested so far is ' + investedSmallPercent + ":" + (100 - investedSmallPercent) + "</span><span>" +
-      (hasTargetAmount || !topUp ? "Total" : "Total after top-up") + " \u20B9" + formatInvested(plannedTotal) + signHtml + "</span></div>" +
+      (hasTargetAmount || !topUp ? "Total" : "Total after top-up") + " \u20B9" + formatInvested(plannedTotal) + "</span></div>" +
       '<div class="cap-goal-bar" style="grid-template-columns:minmax(max-content,' + smallPercent.toFixed(2) + "fr) minmax(max-content," + (100 - smallPercent).toFixed(2) + 'fr)">' +
       splitPart("small", "Small Cap", plannedSmall, smallPercent) +
       splitPart("mid", "Mid Cap", plannedMid, 100 - smallPercent) +
@@ -4517,7 +4349,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
       '</span><strong class="' + gapClass(gap) + '">' + gapText(gap) + "</strong></div>";
     const summaryHtml =
       '<div class="cap-summary"><div class="cap-summary-head"><h3>' + escapeText(title) + '</h3><div class="cap-summary-target">Target ' +
-      (100 - MID_CAP_TARGET_PERCENT) + ":" + MID_CAP_TARGET_PERCENT + " &middot; \u20B9" + formatInvested(plannedTotal) + (hasTargetAmount || !topUp ? "" : " after top-up") + signHtml + "</div></div>" +
+      (100 - MID_CAP_TARGET_PERCENT) + ":" + MID_CAP_TARGET_PERCENT + " &middot; \u20B9" + formatInvested(plannedTotal) + (hasTargetAmount || !topUp ? "" : " after top-up") + "</div></div>" +
       summaryCap(capGaps[0], small, plannedSmall) +
       summaryCap(capGaps[1], mid, plannedMid) +
       "</div>";
@@ -4553,23 +4385,6 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
   const ownerPies = root.querySelector("#owner-pies");
   const capSection = root.querySelector("#cap-section");
 
-  function addInvestTip(holdings) {
-    const investedCard = summaryRow.querySelector(".invest-tip");
-    if (investedCard) {
-      const parts = holdings.flatMap((holding) => holding.parts);
-      investedCard.insertAdjacentHTML("beforeend", buildInvestTip(activeCap === "All" ? "All funds" : activeCap, "", parts, ownerColorsOf(rows)));
-    }
-  }
-
-  function refreshCapView(holdings, shown) {
-    const { invested, current } = sumHoldings(shown);
-    capCards.innerHTML = buildCapCards(holdings);
-    root.querySelector("#view-title").textContent = activeCap === "All" ? "All funds" : activeCap;
-    root.querySelector("#view-sub").textContent = "Mutual fund portfolio \u00b7 " + shown.length + (shown.length === 1 ? " fund" : " funds");
-    summaryRow.innerHTML = buildSummaryCards(invested, current, groupRowsByOwner(rows).length >= 2, activeCap === "All" ? goalTargetAmount : 0);
-    addInvestTip(shown);
-  }
-
   function refreshOverview() {
     hideShareTip();
     const holdings = holdingsFromRows(rows);
@@ -4590,7 +4405,7 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
       capPills.innerHTML = buildCapPills(holdings, capOrder);
     }
     if (capCards) {
-      refreshCapView(holdings, shown);
+      capCards.innerHTML = buildCapCards(holdings, shown, ownerColors);
     }
     if (ownerPies) {
       ownerPies.innerHTML = buildOwnerCards(rows, ownerColors);
@@ -4624,43 +4439,44 @@ function wireOverview(root, rows, goalTargetAmount = 0) {
   wireShareTips(topHoldings);
   wireShareTips(capSection);
 
-  wireShareTips(summaryRow);
-  if (!capCards) {
-    addInvestTip(holdingsFromRows(rows));
+  wireShareTips(capCards || summaryRow);
+  const investedCard = root.querySelector(".summary-row .invest-tip");
+  if (investedCard) {
+    const parts = holdingsFromRows(rows).flatMap((holding) => holding.parts);
+    investedCard.insertAdjacentHTML("beforeend", buildInvestTip("All funds", "", parts, ownerColorsOf(rows)));
   }
 
   refreshOverview();
 }
 
-function wireOwnerSplit() {
-  const button = document.getElementById("owner-split-btn");
-  const pop = document.getElementById("owner-pop");
-  if (!button || !pop) {
-    return;
-  }
-  function setOpen(open) {
-    button.classList.toggle("open", open);
-    pop.classList.toggle("open", open);
-    button.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-  button.addEventListener("click", (event) => {
-    event.stopPropagation();
-    setOpen(!pop.classList.contains("open"));
-  });
-  document.addEventListener("click", (event) => {
-    if (!pop.classList.contains("open")) {
-      return;
-    }
-    if (event.target !== button && !pop.contains(event.target)) {
-      setOpen(false);
-    }
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      setOpen(false);
+function setOwnerSplitOpen(split, isOpen) {
+  const button = split.querySelector(".owner-split-btn");
+  button.classList.toggle("open", isOpen);
+  button.setAttribute("aria-expanded", String(isOpen));
+  split.querySelector(".owner-pop").classList.toggle("open", isOpen);
+}
+
+function closeOwnerSplits(exceptSplit = null) {
+  document.querySelectorAll(".owner-split").forEach((split) => {
+    if (split !== exceptSplit) {
+      setOwnerSplitOpen(split, false);
     }
   });
 }
+
+document.addEventListener("click", (event) => {
+  const split = event.target.closest(".owner-split");
+  const button = event.target.closest(".owner-split-btn");
+  closeOwnerSplits(split);
+  if (button) {
+    setOwnerSplitOpen(split, !button.classList.contains("open"));
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeOwnerSplits();
+  }
+});
 
 const TIP_HIDE_DELAY_MS = 150;
 let shareTipCell = null;
@@ -5341,7 +5157,6 @@ function renderGoalEmptyDash(goal) {
 let familyConfig = {};
 let familyPeople = [];
 let familyPurposes = [];
-let familyPortfolioTarget = 0;
 let educationChild = "Child";
 let educationChildIcon = "👦";
 const goalPurposeById = new Map();
@@ -6373,7 +6188,6 @@ function rebuildConfigLookups() {
   familyConfig = config.family || {};
   familyPeople = familyConfig.people || [];
   familyPurposes = familyConfig.purposes || [];
-  familyPortfolioTarget = currentTargetPeriod().target;
   educationChild = (config.education || {}).child || "Child";
   educationChildIcon = (config.education || {}).childIcon || "👦";
 
@@ -6452,7 +6266,7 @@ function rebuildConfigLookups() {
   for (const purpose of familyPurposes) {
     registerFamilyCategory({ parentLabel: "", parentIcon: "", label: purpose.label || purpose.id, icon: purpose.icon || "🏷️", target: purpose.target });
   }
-  registerFamilyCategory({ parentLabel: "", parentIcon: "", label: "Portfolio", icon: "💼", general: true, target: familyPortfolioTarget });
+  registerFamilyCategory({ parentLabel: "", parentIcon: "", label: "Portfolio", icon: "💼", general: true });
 }
 rebuildConfigLookups();
 
@@ -6555,7 +6369,7 @@ function renderFamilyOverview(portfolio, groups, today) {
   for (const group of groups) {
     target += group.target > 0 ? group.target : 0;
   }
-  const hasTarget = target > 0;
+  const hasTarget = groups.every((group) => group.target > 0);
   const progressPct = hasTarget ? Math.min(100, current / target * 100) : 0;
   const status = targetStatus(current, target);
 
@@ -6574,7 +6388,7 @@ function renderFamilyOverview(portfolio, groups, today) {
         "</svg>" +
         '<span class="fam-overview-ring-pct">' + progressPct.toFixed(0) + "%</span>" +
         "</div>" +
-        '<span class="fam-overview-ring-target"><span class="fam-overview-ring-cap">Target</span><span class="fam-overview-ring-amt">\u20b9' + formatAmount(target) + "</span><span>" + targetSignHtml() + "</span></span>" +
+        '<span class="fam-overview-ring-target"><span class="fam-overview-ring-cap">Target</span><span class="fam-overview-ring-amt">\u20b9' + formatAmount(target) + "</span></span>" +
         "</div>"
     : "";
 
@@ -7043,7 +6857,7 @@ function renderParsedStatements(statements) {
     ? portfolioFromSchemes(casPortfolio, casPortfolio.schemes.filter(isTrackedScheme))
     : casPortfolio;
   const mainSchemes = portfolio.schemes.filter((scheme) => !isEducationScheme(scheme));
-  mountDashboard(dashboardSection, portfolioFromSchemes(portfolio, mainSchemes), "No holdings to show.", familyPortfolioTarget, true);
+  mountDashboard(dashboardSection, portfolioFromSchemes(portfolio, mainSchemes), "No holdings to show.", 0, true);
   mountGoals(educationSection, portfolio, educationGoals);
   mountFamily(familySection, portfolio);
   folioExplorer.pdfFiles = statements.map(summarizePdfFile);
@@ -7061,7 +6875,6 @@ function renderParsedStatements(statements) {
   }
   window.__overviewTotal = portfolio.total_current;
   window.__portfolioTotal = mainPortfolio.total_current;
-  window.__portfolioInvested = mainPortfolio.total_invested;
   window.__childTotal = childPortfolio.total_current;
   window.__goalTotals = goalTotals;
   window.__goalInvested = goalInvested;

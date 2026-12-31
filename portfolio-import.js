@@ -55,15 +55,13 @@ window.PORTFOLIO_IMPORT = {
   "midCapTargetPercent": 20,
   "retirement": {
     "baseYear": 2026,
-    "retirementAge": 50,
+    "retirementAge": 45,
     "monthlyExpense": 30000,
-    "initialCorpusLakhs": 250,
     "inflation": 7,
     "growth": 14
   },
   "projection": {
     "annualReturn": 15,
-    "portfolioAge": 50,
     "goalAges": {
       "education": 15,
       "engineering": 17,
