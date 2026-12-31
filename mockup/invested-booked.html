@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Invested and booked profit</title>
+<style>
+*{box-sizing:border-box}
+:root{zoom:1.1}
+body{margin:0;padding:28px 20px 50px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1202px;margin:0 auto}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.03em}
+h2{display:flex;align-items:center;gap:9px;margin:0 0 3px;font-size:16px}
+p{margin:0;color:#475569;font-size:14px;line-height:1.45}
+section{margin-top:28px}
+.option-id{padding:2px 10px;border-radius:7px;background:#0f172a;color:#fff;font-size:14px;font-weight:800}
+.recommended{padding:2px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+
+.panel{margin-top:10px;border-top:4px solid #f5b301;border-radius:0 0 16px 16px;background:#fff;box-shadow:0 18px 36px -26px rgba(30,41,99,.6)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px}
+.panel-name{font-size:17px;font-weight:700}
+.panel-name small{margin-left:8px;color:#475569;font-size:13px;font-weight:400}
+.as-of{padding:4px 10px;border-radius:999px;background:#eef1f6;color:#64748b;font-size:12px;font-weight:600}
+.figures{display:grid;grid-template-columns:repeat(4,1fr);padding:0 22px 18px}
+.figure{padding:2px 20px;border-left:1px solid #dbe3f5}
+.figure:first-child{padding-left:0;border-left:0}
+.figure-label{color:#475569;font-size:13px;font-weight:600}
+.figure-value{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;font-size:21px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+.figure-value.is-gain{color:#047857}
+.booked{color:#64748b;font-size:14px;font-weight:600;letter-spacing:0;white-space:nowrap}
+.booked.is-below{flex-basis:100%;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Invested and booked profit, shown separately</h1>
+<p>Only a goal with booked profit changes. The other goals keep one Invested amount, as now.</p>
+<div id="options"></div>
+</main>
+<script>
+const own = "₹1,00,000";
+const booked = "₹4,65,500";
+const options = [
+  { name: "Now", note: "Your money and the booked profit are added together.", value: "₹5,65,500" },
+  { id: "A", name: "On one line", isRecommended: true, note: "Your money stays big. The booked profit follows it, smaller and lighter.", value: `${own}<span class="booked">+ ${booked} booked</span>` },
+  { id: "B", name: "Booked profit underneath", note: "The booked profit gets its own small line, so the white box is a little taller.", value: `${own}<span class="booked is-below">+ ${booked} booked profit</span>` },
+  { id: "C", name: "Explained in the label", note: "The label names both parts, so only the two amounts are below it.", label: "Invested + booked profit", value: `${own}<span class="booked">+ ${booked}</span>` },
+];
+
+const figureHtml = (label, value, modifier = "") => `<div class="figure"><div class="figure-label">${label}</div><div class="figure-value${modifier}">${value}</div></div>`;
+
+document.getElementById("options").innerHTML = options.map(({ id, name, isRecommended, note, label = "Invested", value }) =>
+  `<section><h2>${id ? `<span class="option-id">${id}</span>` : ""}${name}${isRecommended ? '<span class="recommended">Recommended</span>' : ""}</h2><p>${note}</p>` +
+  '<div class="panel"><div class="panel-head"><div class="panel-name">💍 Marriage <small>Mutual fund portfolio · 10 funds</small></div><span class="as-of">As of 30 Dec 2026</span></div>' +
+  `<div class="figures">${figureHtml("Current value", "₹5,79,370")}${figureHtml(label, value)}${figureHtml("Total gain", "+₹13,900", " is-gain")}${figureHtml("Overall return", "+2.46%", " is-gain")}</div></div></section>`).join("");
+</script>
+</body>
+</html>

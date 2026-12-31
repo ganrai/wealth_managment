@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · All investing done</title>
+<style>
+*{box-sizing:border-box}
+:root{zoom:1.1}
+body{margin:0;padding:28px 20px 50px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1202px;margin:0 auto}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.03em}
+.lead{margin:0;color:#475569;font-size:14px;line-height:1.45}
+.option-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;margin:34px 0 11px;color:#475569;font-size:14px}
+.option-head h2{margin:0;color:#0f172a;font-size:16px}
+.option-id{padding:2px 10px;border-radius:7px;background:#0f172a;color:#fff;font-weight:800}
+.recommended{padding:2px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+
+.screen{padding:18px 20px 0;border:1px solid #c9d5f2;border-radius:18px;background:linear-gradient(160deg,#e9efff,#f0efff 60%,#faf0f9);overflow:hidden}
+.title-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px;color:#475569;font-size:14px}
+.title-line h3{margin:0;color:#0f172a;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+.card{--invested:#f97316;--booked:#ec4899;--gain:#8b5cf6;--soft:#fde7b0;--ink:#92400e;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;align-content:start;gap:0 12px;margin-bottom:14px;padding:16px 18px;border:1px solid #f3c64f;border-radius:16px;background:#fffbeb}
+.card.is-active{--invested:#c2410c;--booked:#be185d;--gain:#6d28d9;--soft:rgba(69,26,3,.13);--ink:#451a03;margin-bottom:0;padding-bottom:30px;border-color:transparent;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#fde68a,#f5b301) border-box;color:#451a03}
+.goal-icon{font-size:28px}
+.goal-name{font-size:18px;font-weight:700}
+.goal-name small{display:block;font-size:13px;font-weight:600}
+.percent{color:var(--ink);font-size:18px;font-weight:800;white-space:nowrap}
+.pie{display:grid;place-items:center;width:30px;height:30px;margin-left:-2px;border-radius:50%;background:var(--soft);color:var(--ink)}
+.pie svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.bar{display:flex;grid-column:1/-1;gap:2px;height:10px;margin-top:12px;border-radius:999px;overflow:hidden}
+.bar i{min-width:6px}
+.legend{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:4px 14px;margin-top:9px;font-size:12.5px;font-weight:500}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:3px}
+.invested{background:var(--invested)}
+.booked{background:var(--booked)}
+.gain{background:var(--gain)}
+.foot{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;gap:10px;margin-top:7px;color:var(--ink);font-size:12px;font-weight:600}
+.done-chip{padding:3px 10px;border-radius:999px;background:var(--soft);font-weight:800}
+.panel{padding:13px 22px 34px;border-top:4px solid #f5b301;background:#fff;font-size:17px;font-weight:700;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.panel small{margin-left:8px;color:#475569;font-size:13px;font-weight:400}
+
+.banner{display:flex;align-items:center;gap:16px;margin-bottom:14px;padding:13px 20px;border:1px solid #f3c64f;border-radius:16px;background:linear-gradient(90deg,#fff3c9,#fff 55%);box-shadow:0 16px 30px -24px rgba(180,120,0,.8)}
+.medal{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#fde68a,#f5b301);font-size:25px}
+.banner-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 11px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.date-chip{padding:3px 12px;border-radius:999px;background:#f5b301;color:#451a03;font-size:14.5px;letter-spacing:0}
+.banner-note{margin-top:3px;color:#475569;font-size:13px;font-weight:600}
+.banner-figures{display:flex;margin-left:auto;color:#475569;font-size:13px;font-weight:600;white-space:nowrap}
+.banner-figures span{padding:0 22px;border-left:1px solid #f0d58c}
+.banner-figures span:last-child{padding-right:0}
+.banner-figures b{display:block;color:#0f172a;font-size:20px;font-weight:800;letter-spacing:-.01em}
+
+.done-pill{padding:6px 15px;border-radius:999px;background:linear-gradient(135deg,#fde68a,#f5b301);color:#451a03;font-size:14.5px;font-weight:800;white-space:nowrap}
+
+.menu{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-inline:-20px;padding:10px 22px;border:solid #c9d5f2;border-width:1px 0;background:#fff}
+.brand{font-size:16.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand i{margin-right:8px;font-size:20px;font-style:normal}
+.tabs,.tab-group{display:flex;align-items:center;gap:4px}
+.tab-group{gap:2px;border-radius:15px;background:#f1f5fd}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:14px;color:#334155;font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.35;white-space:nowrap}
+.tab i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:var(--soft);font-size:18px;font-style:normal}
+.tab small{display:block;color:#475569;font-size:12px;font-weight:500;letter-spacing:0}
+.tab.is-open{background:linear-gradient(135deg,#4f46e5,#3730a3);color:#fff}
+.tab.is-open small{color:inherit}
+.tab.is-done{color:#78350f}
+.tab.is-done small{color:#92400e;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>All investing done · 31 December 2026</h1>
+<p class="lead">Once all three goals are reached, the page already turns gold and locks the folios. Each option adds the date in a different place. The gains are sample numbers.</p>
+<div id="options"></div>
+</main>
+
+<script>
+const goals = [
+  { icon: '📚', name: 'Coaching', target: 200000, booked: 0, gain: 2000, doneOn: '31 Dec 2026' },
+  { icon: '🎓', name: 'Engineering', target: 700000, booked: 0, gain: 33500, doneOn: '31 Dec 2026' },
+  { icon: '💍', name: 'Marriage', target: 100000, booked: 70000, gain: 1300, doneOn: '30 Dec 2026', isActive: true },
+];
+
+const rupees = (amount) => '₹' + amount.toLocaleString('en-IN');
+const currentTotal = ({ target, booked, gain }) => target + booked + gain;
+const totalTarget = goals.reduce((sum, goal) => sum + goal.target, 0);
+const totalValue = goals.reduce((sum, goal) => sum + currentTotal(goal), 0);
+const moneyParts = ({ target, booked, gain }) => [
+  { kind: 'invested', label: 'Target amount', amount: target, amountText: rupees(target) },
+  { kind: 'booked', label: 'Booked profit', amount: booked, amountText: '+' + rupees(booked) },
+  { kind: 'gain', label: 'Current gain', amount: gain, amountText: '+' + rupees(gain) },
+].filter(({ amount }) => amount > 0);
+
+const pieIcon = '<span class="pie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 5.5a8 8 0 1 0 8 8h-8z"/><path d="M14 2.5a7.5 7.5 0 0 1 7.5 7.5H14z" fill="currentColor"/></svg></span>';
+const reachedText = () => '<span>Goal reached ✓</span>';
+const doneDateText = ({ doneOn }) => `<span class="done-chip">✓ Done on ${doneOn}</span>`;
+
+const goalCard = (goal, footText) => {
+  const parts = moneyParts(goal);
+  return `<article class="card${goal.isActive ? ' is-active' : ''}"><span class="goal-icon">${goal.icon}</span>` +
+    `<span class="goal-name">${goal.name}<small>${rupees(goal.target + goal.booked)} of ${rupees(goal.target)}</small></span><span class="percent">🏆 100%</span>${pieIcon}` +
+    `<span class="bar">${parts.map(({ kind, amount }) => `<i class="${kind}" style="flex:${amount} 1 0"></i>`).join('')}</span>` +
+    `<span class="legend">${parts.map(({ kind, label, amountText }) => `<span><i class="${kind}"></i>${label} <b>${amountText}</b></span>`).join('')}</span>` +
+    `<span class="foot">${footText(goal)}<b>Current total ${rupees(currentTotal(goal))}</b></span></article>`;
+};
+const adityaPage = ({ titleText, banner = '', footText = reachedText }) => (
+  `<div class="screen"><div class="title-line"><h3>Aditya</h3>${titleText}</div>${banner}` +
+  `<div class="cards">${goals.map((goal) => goalCard(goal, footText)).join('')}</div>` +
+  '<div class="panel">💍 Marriage<small>Mutual fund portfolio · 11 funds</small></div></div>'
+);
+
+const doneBanner = '<div class="banner"><span class="medal">🏆</span><div><div class="banner-title">All investing done<span class="date-chip">31 December 2026</span></div>' +
+  '<div class="banner-note">All 3 goals reached · 🔒 Folios locked · Raise a target to unlock</div></div>' +
+  `<div class="banner-figures"><span>Target<b>${rupees(totalTarget)}</b></span><span>Value now<b>${rupees(totalValue)}</b></span></div></div>`;
+
+const menuTab = ({ icon, name, hint, soft, modifier = '' }) => `<span class="tab${modifier}" style="--soft:${soft}"><i>${icon}</i><span>${name}<small>${hint}</small></span></span>`;
+const menu = '<div class="menu"><span class="brand"><i>💰</i>Ganrai\'s Wealth Tracker</span><div class="tabs">' +
+  menuTab({ icon: '🧭', name: 'Overview', hint: 'At a glance', soft: '#fff', modifier: ' is-open' }) +
+  `<span class="tab-group">${menuTab({ icon: '📊', name: 'Portfolio', hint: 'Our funds', soft: '#e0ebff' })}` +
+  `${menuTab({ icon: '👦', name: 'Aditya 🔒', hint: 'Done 31 Dec 2026', soft: '#fef3c7', modifier: ' is-done' })}</span>` +
+  menuTab({ icon: '📑', name: 'Folio Management', hint: 'Who owns what', soft: '#fdebd0' }) +
+  menuTab({ icon: '🎯', name: 'Projection', hint: 'Future value', soft: '#fce1ee' }) +
+  menuTab({ icon: '📈', name: 'Retirement Planner', hint: 'Life after work', soft: '#ede5ff' }) +
+  '</div></div>';
+
+const options = [
+  {
+    id: 'A', title: 'Gold banner above the goals', isRecommended: true,
+    note: 'The date is the first thing you see, with the total for all three goals. The page gets one row taller.',
+    html: adityaPage({ titleText: '<span>3 goals · select one to see its portfolio</span>', banner: doneBanner }),
+  },
+  {
+    id: 'B', title: 'Next to the name',
+    note: 'A gold label beside Aditya. The page stays the same height.',
+    html: adityaPage({ titleText: '<span class="done-pill">🏆 All investing done · 31 December 2026</span><span>🔒 Folios locked · raise a target to unlock</span>' }),
+  },
+  {
+    id: 'C', title: 'On every goal card',
+    note: '“Goal reached ✓” becomes the date, so each goal can have its own. The date on Marriage is only an example.',
+    html: adityaPage({ titleText: '<span>🏆 All 3 goals reached · 🔒 folios locked · raise a target to unlock</span>', footText: doneDateText }),
+  },
+  {
+    id: 'D', title: 'In the top menu',
+    note: 'You see it from every other page. On the Aditya page this line still shows the selected goal, so it works best together with A, B or C.',
+    html: menu,
+  },
+];
+document.getElementById('options').innerHTML = options.map(({ id, title, note, isRecommended, html }) => (
+  `<div class="option-head"><span class="option-id">${id}</span><h2>${title}</h2>${isRecommended ? '<span class="recommended">Recommended</span>' : ''}<span>${note}</span></div>` +
+  `<section id="option-${id}">${html}</section>`
+)).join('');
+</script>
+</body>
+</html>

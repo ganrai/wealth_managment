@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Pie chart inside the goal cards</title>
+<style>
+*{box-sizing:border-box}
+:root{zoom:1.1}
+body{margin:0;padding:28px 20px 50px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1202px;margin:0 auto}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.03em}
+h2{display:flex;align-items:center;gap:9px;margin:0 0 3px;font-size:16px}
+p{margin:0;color:#475569;font-size:14px;line-height:1.45}
+section{margin-top:28px}
+.option-id{padding:2px 10px;border-radius:7px;background:#0f172a;color:#fff;font-size:14px;font-weight:800}
+.recommended{padding:2px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin-top:12px}
+.goal-card{display:grid;container-type:inline-size}
+.card{--invested:#3b63e6;--booked:#059669;--gain:#a78bfa;--rest:#e4e9f5;--soft:#475569;--strong:#1d4ed8;--on-slice:#fff;--line:#dbe3f5;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:start;align-items:center;gap:0 12px;margin-bottom:14px;padding:16px 18px;border:1px solid #d5def5;border-radius:16px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.card:hover{border-color:#4f7cff}
+.card:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.card.is-reached{--invested:#f97316;--booked:#ec4899;--gain:#8b5cf6;--soft:#92400e;--strong:#92400e;--on-slice:#2a0f00;--line:#f3dfa6;border-color:#f3c64f;background:#fffbeb}
+.card.is-open{--invested:#fff;--gain:#c4b5fd;--rest:rgba(255,255,255,.28);--soft:#fff;--strong:#fff;--on-slice:#1d4ed8;--line:rgba(255,255,255,.35);margin-bottom:0;padding-bottom:30px;border-color:transparent;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#3b63e6,#5b21b6) border-box;color:#fff}
+.card.is-reached.is-open{--invested:#c2410c;--booked:#be185d;--gain:#6d28d9;--soft:#451a03;--strong:#451a03;--on-slice:#fff;--line:rgba(69,26,3,.25);background:linear-gradient(135deg,#fde68a,#f5b301) border-box;color:#451a03}
+
+.goal-icon{grid-row:1/3;font-size:28px}
+.goal-name{font-size:18px;font-weight:700}
+.goal-amount{grid-column:2;grid-row:2;color:#475569;font-size:13px;font-weight:600}
+.is-open .goal-amount{color:inherit}
+.goal-percent{grid-column:3;grid-row:1/3;color:var(--strong);font-size:18px;font-weight:800;white-space:nowrap}
+
+.invested{background:var(--invested);stroke:var(--invested)}
+.booked{background:var(--booked);stroke:var(--booked)}
+.gain{background:var(--gain);stroke:var(--gain)}
+.money{grid-column:1/-1;display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:12px 16px;margin-top:14px}
+.pie{display:block;width:118px}
+.pie circle{fill:none}
+.pie .rest{stroke:var(--rest)}
+.pie text{fill:currentColor;font-size:23px;font-weight:700;text-anchor:middle}
+.pie .total-label{fill:var(--soft);font-size:17px;font-weight:600}
+.pie .share{fill:var(--on-slice);font-size:21px}
+.pie .percent{fill:var(--strong);font-size:33px}
+.pie .cup{font-size:27px}
+.rows{display:grid;gap:8px;font-size:13px;font-weight:500}
+.row{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.row b{margin-left:auto;font-size:14px;font-weight:700}
+.row small{color:var(--soft);font-size:12px}
+.row.is-total{padding-top:7px;border-top:1px solid var(--line);font-weight:700}
+.dot{flex:none;width:9px;height:9px;border-radius:3px}
+.foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:12px;color:var(--soft);font-size:12px;font-weight:600}
+.foot b{font-weight:700}
+
+.option-C .money{display:contents}
+.option-C .pie{grid-column:3;grid-row:1/4;width:124px}
+.option-C .rows{grid-column:1/3;grid-row:3;gap:5px;margin-top:10px}
+
+.panel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-top:4px solid #3b63e6;border-radius:0 0 16px 16px;background:#fff;box-shadow:0 18px 36px -26px rgba(30,41,99,.6)}
+.cards:has(.is-reached.is-open)+.panel{border-top-color:#f5b301}
+.panel-name{font-size:17px;font-weight:700}
+.as-of{padding:4px 10px;border-radius:999px;background:#eef1f6;color:#64748b;font-size:12px;font-weight:600}
+
+@container (max-width:349px){
+  .goal-percent{grid-row:1}
+  .goal-amount{grid-column:2/-1}
+  .money{grid-template-columns:minmax(0,1fr)}
+  .pie{justify-self:center}
+  .option-C .pie{grid-column:1/-1;grid-row:3;margin-top:12px}
+  .option-C .rows{grid-column:1/-1;grid-row:4}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Pie chart inside the goal cards</h1>
+<p>The bar, the pie icon and the pop-up are gone. The light part of a pie is what is left until the target. Click a card to open it and see its other colours.</p>
+<div id="options"></div>
+</main>
+<script>
+const goals = [
+  { id: 'coaching', icon: '📚', name: 'Coaching', target: 200000, invested: 88700, current: 90785 },
+  { id: 'engineering', icon: '🎓', name: 'Engineering', target: 700000, invested: 623900, current: 657460 },
+  { id: 'marriage', icon: '💍', name: 'Marriage', target: 100000, invested: 170500, current: 171832 },
+];
+const smallestSlice = 2.5;
+const sliceGap = 0.8;
+const ring = { radius: 78.5, thickness: 25 };
+const fullPie = { radius: 45.5, thickness: 91 };
+
+const rupees = (amount) => '₹' + amount.toLocaleString('en-IN');
+const sumOf = (amounts) => amounts.reduce((sum, amount) => sum + amount, 0);
+
+const moneyOf = ({ target, invested, current }) => {
+  const isReached = invested >= target;
+  const own = Math.min(invested, target);
+  const whole = Math.max(target, current);
+  const profit = current - own;
+  const parts = [
+    { kind: 'invested', label: isReached ? 'Target amount' : 'Invested', amount: own, text: rupees(own) },
+    { kind: 'booked', label: 'Booked profit', amount: invested - own, text: '+' + rupees(invested - own) },
+    { kind: 'gain', label: 'Current gain', amount: current - invested, text: '+' + rupees(current - invested) },
+  ].filter(({ amount }) => amount > 0).map((part) => ({ ...part, share: part.amount / whole * 100 }));
+  return {
+    isReached,
+    parts,
+    totalText: rupees(current),
+    percentText: (isReached ? 100 : Math.min(99, Math.round(invested / target * 100))) + '%',
+    statusText: isReached ? 'Goal reached ✓' : `${rupees(target - invested)} to go`,
+    profitText: `+${rupees(profit)} (+${(profit / own * 100).toFixed(1)}%)`,
+  };
+};
+
+const sliceSizes = (parts) => {
+  const shares = parts.map(({ share }) => share);
+  const sizes = shares.map((share) => Math.max(share, smallestSlice));
+  sizes[shares.indexOf(Math.max(...shares))] -= sumOf(sizes) - sumOf(shares);
+  return sizes;
+};
+
+const pieHtml = ({ parts, isReached }, { radius, thickness }, { middleHtml = '', hasShares = false }) => {
+  const sizes = sliceSizes(parts);
+  const startOf = (index) => sumOf(sizes.slice(0, index));
+  const slicesHtml = parts.map(({ kind, label, text, share }, index) => (
+    `<circle class="${kind}" r="${radius}" pathLength="100" stroke-width="${thickness}" stroke-dasharray="${(sizes[index] - sliceGap).toFixed(2)} 100" stroke-dashoffset="${(-startOf(index) - sliceGap / 2).toFixed(2)}" transform="rotate(-90)"><title>${label}: ${text} (${share.toFixed(1)}%)</title></circle>`
+  )).join('');
+  const sharesHtml = hasShares ? parts.map(({ share }, index) => {
+    const angle = (startOf(index) + sizes[index] / 2) / 50 * Math.PI;
+    return share < 15 ? '' : `<text class="share" x="${(54 * Math.sin(angle)).toFixed(1)}" y="${(7 - 54 * Math.cos(angle)).toFixed(1)}">${Math.round(share)}%</text>`;
+  }).join('') : '';
+  const restHtml = isReached ? '' : `<circle class="rest" r="${radius}" stroke-width="${thickness}"/>`;
+  return `<svg class="pie" viewBox="-92 -92 184 184" role="img" aria-label="${parts.map(({ label, share }) => `${label} ${share.toFixed(1)}%`).join(', ')}">${restHtml}${slicesHtml}${sharesHtml}${middleHtml}</svg>`;
+};
+
+const options = [
+  {
+    id: 'A',
+    name: 'Ring with the total in the middle',
+    isRecommended: true,
+    note: 'The same ring as your pop-up, with the current total in the middle. The share and amount of each part are beside it.',
+    hasPercent: true,
+    hasRowShares: true,
+    pieOf: (money) => pieHtml(money, ring, { middleHtml: `<text class="total-label" y="-8">Current total</text><text y="18">${money.totalText}</text>` }),
+  },
+  {
+    id: 'B',
+    name: 'Full pie with the shares on it',
+    note: 'Each big slice has its share written on it. The current total moves to the last row.',
+    hasPercent: true,
+    hasTotalRow: true,
+    pieOf: (money) => pieHtml(money, fullPie, { hasShares: true }),
+  },
+  {
+    id: 'C',
+    name: 'Ring on the right with the goal % in the middle',
+    note: 'The ring takes the place of the percentage, so the card is a little shorter in the normal view. It leaves out the shares.',
+    hasTotalRow: true,
+    pieOf: (money) => pieHtml(money, ring, { middleHtml: (money.isReached ? '<text class="cup" y="-10">🏆</text>' : '') + `<text class="percent" y="${money.isReached ? 26 : 12}">${money.percentText}</text>` }),
+  },
+];
+
+const cardHtml = (goal, { pieOf, hasPercent, hasRowShares, hasTotalRow }) => {
+  const money = moneyOf(goal);
+  const partRowsHtml = money.parts.map(({ kind, label, text, share }) => `<span class="row"><i class="dot ${kind}"></i>${label}${hasRowShares ? `<small>${share.toFixed(1)}%</small>` : ''}<b>${text}</b></span>`).join('');
+  const totalRowHtml = hasTotalRow ? `<span class="row is-total">Current total<b>${money.totalText}</b></span>` : '';
+  const percentHtml = hasPercent ? `<span class="goal-percent">${money.isReached ? '🏆 ' : ''}${money.percentText}</span>` : '';
+  return `<div class="goal-card"><button type="button" class="card${money.isReached ? ' is-reached' : ''}" data-goal="${goal.id}">` +
+    `<span class="goal-icon">${goal.icon}</span><span class="goal-name">${goal.name}</span><span class="goal-amount">${rupees(goal.invested)} of ${rupees(goal.target)}</span>${percentHtml}` +
+    `<span class="money">${pieOf(money)}<span class="rows">${partRowsHtml}${totalRowHtml}</span></span>` +
+    `<span class="foot"><span>${money.statusText}</span><b>Total profit ${money.profitText}</b></span></button></div>`;
+};
+
+const openGoal = (goalId) => {
+  const { icon, name } = goals.find(({ id }) => id === goalId);
+  document.querySelectorAll('.card').forEach((card) => {
+    const isOpen = card.dataset.goal === goalId;
+    card.classList.toggle('is-open', isOpen);
+    card.setAttribute('aria-pressed', isOpen);
+  });
+  document.querySelectorAll('.panel-name').forEach((panelName) => { panelName.textContent = `${icon} ${name}`; });
+};
+
+const optionsHost = document.getElementById('options');
+optionsHost.innerHTML = options.map((option) => (
+  `<section class="option-${option.id}"><h2><span class="option-id">${option.id}</span>${option.name}${option.isRecommended ? '<span class="recommended">Recommended</span>' : ''}</h2><p>${option.note}</p>` +
+  `<div class="cards">${goals.map((goal) => cardHtml(goal, option)).join('')}</div>` +
+  '<div class="panel"><span class="panel-name"></span><span class="as-of">As of 30 Dec 2026</span></div></section>'
+)).join('');
+optionsHost.addEventListener('click', (event) => {
+  const card = event.target.closest('.card');
+  if (card) {
+    openGoal(card.dataset.goal);
+  }
+});
+openGoal('marriage');
+</script>
+</body>
+</html>

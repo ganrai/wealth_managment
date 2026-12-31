@@ -542,7 +542,11 @@ body {
 .tab-btn.is-active { background: linear-gradient(135deg, var(--tab-solid), var(--tab-deep)); color: #fff; box-shadow: 0 12px 22px -12px var(--tab-solid); }
 .tab-btn.is-active .tab-btn-hints { color: inherit; }
 .tab-btn.is-active .tab-btn-icon { background: #fff; }
-.tab-btn.is-complete { --tab-solid: #fde68a; --tab-deep: #f5b301; --tab-soft: #fef3c7; color: #78350f; }
+.tab-btn.is-complete { --tab-solid: #fde68a; --tab-deep: #f5b301; --tab-soft: #fff; color: #713f12; }
+.tab-btn.is-complete:not(.is-active) { background: linear-gradient(135deg, #fff5d1, #fde59a); box-shadow: inset 0 0 0 1px #efc54a; }
+.tab-btn.is-complete:not(.is-active):hover { background: linear-gradient(135deg, #ffedb0, #fcd766); }
+.tab-btn.is-complete:not(.is-active) .tab-btn-hints { color: #854d0e; }
+.tab-btn.is-complete .tab-btn-hint:first-child { font-weight: 700; }
 .tab-btn.is-complete.is-active { color: #451a03; box-shadow: 0 12px 22px -12px #d97706; }
 .sync-btn { appearance: none; border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 10px; background: #fff; color: #1e293b; font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; white-space: nowrap; cursor: pointer; }
 .sync-btn:hover { border-color: #4f7cff; color: #1d4ed8; }
@@ -1152,6 +1156,19 @@ td.col-gain { font-weight: 700; }
 .goal-detail .accordion-body { padding: 0; }
 .goal-detail .accordion-body .container { padding: 8px 0 0; }
 .goals-intro { padding-bottom: 0; }
+.goals-done { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px 0 6px; padding: 13px 20px; border: 1px solid #f3c64f; border-radius: 16px; background: linear-gradient(90deg, #fff3c9, #fff 55%); box-shadow: 0 16px 30px -24px rgba(180, 120, 0, 0.8); color: #475569; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.goals-done-medal { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #fde68a, #f5b301); font-size: 25px; }
+.goals-done-text { flex: 1 1 auto; }
+.goals-done-title { display: flex; margin-bottom: 6px; }
+.goals-done-figures { display: flex; margin-left: auto; white-space: nowrap; }
+.goals-done-figures span { padding: 0 22px; border-left: 1px solid #f0d58c; }
+.goals-done-figures span:last-child { padding-right: 0; }
+.goals-done-figures b { display: block; color: #0f172a; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+@media (max-width: 1100px) {
+  .goals-done .proj-base-badge { gap: 8px; padding: 7px 13px; font-size: 15px; }
+  .goals-done .proj-base-badge strong { font-size: 20px; }
+  .goals-done-figures span { padding: 0 14px; }
+}
 .goal-dash-slot + .goal-dash-slot { border-top: 1px solid var(--border); }
 .fam-tabs.goal-tabs { padding: 0; }
 .container.goal-tabs-head { padding-top: 8px; padding-bottom: 0; }
@@ -1165,51 +1182,44 @@ td.col-gain { font-weight: 700; }
   .goals-intro { padding-top: 24px; }
   .goals-intro .header, .portfolio-intro { margin-bottom: 8px; }
   .fam-tablist { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 14px; margin-bottom: 0; }
-  .goal-card { --pie-size: 30px; display: grid; grid-template-columns: minmax(0, 1fr); position: relative; container-type: inline-size; }
+  .goal-card { display: grid; grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
   .fam-tab { display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; align-items: center; align-content: start; margin-bottom: 14px; padding: 16px 18px; border: 1px solid #d5def5; border-radius: 16px; background: #fff; color: var(--text); text-align: left; font-variant-numeric: tabular-nums; }
   .fam-tab:hover { border-color: var(--accent); }
   .fam-tab .goal-icon { grid-row: 1 / 3; font-size: 28px; }
   .goal-tab-name { font-size: 18px; font-weight: 700; }
   .fam-tab-amt { grid-column: 2; grid-row: 2; color: #475569; font-size: 13px; font-weight: 600; }
   .fam-tab-pct { grid-column: 3; grid-row: 1 / 3; padding: 0; background: none; color: #1d4ed8; font-size: 18px; font-weight: 800; white-space: nowrap; }
-  .fam-tab:has(+ .goal-pie-btn) .fam-tab-pct { align-self: start; margin-right: calc(var(--pie-size) + 10px); line-height: 42px; }
-  .goal-tab-bar { grid-column: 1 / -1; height: 7px; margin-top: 12px; border-radius: 999px; background: #e4e9f5; overflow: hidden; }
-  .goal-tab-fill { display: block; height: 100%; border-radius: 999px; background: #3b63e6; }
-  .goal-tab-left { grid-column: 1 / -1; margin-top: 7px; color: #475569; font-size: 12px; font-weight: 600; }
-  .is-reached .goal-tab-fill { background: #d97706; }
-  .is-reached .fam-tab-pct, .is-reached .goal-tab-left { color: #92400e; }
+  .is-reached .fam-tab-pct { color: #92400e; }
   .fam-tab.is-active { margin-bottom: 0; padding-bottom: 30px; border-color: transparent; border-radius: 16px 16px 0 0; background: linear-gradient(135deg, #3b63e6, #5b21b6) border-box; color: #fff; box-shadow: none; }
-  .is-active .fam-tab-amt, .is-active .fam-tab-pct, .is-active .goal-tab-left { color: #fff; }
-  .is-active .goal-tab-bar { background: rgba(255, 255, 255, 0.28); }
-  .is-active .goal-tab-fill { background: #fff; }
+  .is-active .fam-tab-amt, .is-active .fam-tab-pct { color: #fff; }
   .fam-tab.is-reached { border-color: #f3c64f; background: #fffbeb; }
   .fam-tab.is-reached:hover { border-color: #d97706; }
-  .fam-tab.is-reached .goal-tab-bar { gap: 2px; background: none; }
   .fam-tab.is-reached.is-active { border-color: transparent; background: linear-gradient(135deg, #fde68a, #f5b301) border-box; color: #451a03; }
-  .fam-tab.is-reached.is-active :is(.fam-tab-amt, .fam-tab-pct, .goal-tab-left) { color: #451a03; }
-  .fam-tab.is-reached.is-active .goal-tab-fill { background: #78350f; }
-  .fam-tab { --seg-invested: #3b63e6; --seg-booked: #059669; --seg-gain: #a78bfa; }
-  .fam-tab.is-reached { --seg-invested: #f97316; --seg-booked: #ec4899; --seg-gain: #8b5cf6; }
-  .fam-tab.is-active { --seg-invested: #fff; --seg-gain: #c4b5fd; }
-  .fam-tab.is-reached.is-active { --seg-invested: #c2410c; --seg-booked: #be185d; --seg-gain: #6d28d9; }
-  .goal-tab-split { display: flex; height: 10px; }
-  .goal-tab-legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; font-weight: 500; }
-  .goal-tab-foot { display: flex; justify-content: space-between; gap: 10px; }
-  .goal-pie-btn { --pie-fill: #e3eaff; --pie-ink: #2f57d6; --pie-hover-ink: #fff; position: absolute; top: calc(38px - var(--pie-size) / 2); right: 19px; display: grid; place-items: center; width: var(--pie-size); height: var(--pie-size); padding: 0; border: 0; border-radius: 50%; background: var(--pie-fill); color: var(--pie-ink); cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
-  .goal-pie-btn svg { width: calc(var(--pie-size) * 17 / 30); height: calc(var(--pie-size) * 17 / 30); fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-  @media (hover: hover) { .goal-pie-btn:hover { background: var(--pie-ink); color: var(--pie-hover-ink); } }
-  .goal-pie-btn:focus-visible { outline: 2px solid var(--pie-ink); outline-offset: 2px; }
-  .is-reached + .goal-pie-btn { --pie-fill: #fde7b0; --pie-ink: #92400e; }
-  .is-active + .goal-pie-btn { --pie-fill: rgba(255, 255, 255, 0.24); --pie-ink: #fff; --pie-hover-ink: #3b63e6; }
-  .is-reached.is-active + .goal-pie-btn { --pie-fill: rgba(69, 26, 3, 0.12); --pie-ink: #451a03; --pie-hover-ink: #fde68a; }
+  .fam-tab.is-reached.is-active :is(.fam-tab-amt, .fam-tab-pct) { color: #451a03; }
+  .fam-tab { --seg-invested: #3b63e6; --seg-booked: #059669; --seg-gain: #a78bfa; --seg-rest: #e4e9f5; --note-ink: #475569; }
+  .fam-tab.is-reached { --seg-invested: #f97316; --seg-booked: #ec4899; --seg-gain: #8b5cf6; --note-ink: #92400e; }
+  .fam-tab.is-active { --seg-invested: #fff; --seg-gain: #c4b5fd; --seg-rest: rgba(255, 255, 255, 0.28); --note-ink: #fff; }
+  .fam-tab.is-reached.is-active { --seg-invested: #c2410c; --seg-booked: #be185d; --seg-gain: #6d28d9; --note-ink: #451a03; }
+  .goal-money { grid-column: 1 / -1; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 14px; }
+  .goal-money-ring { display: block; width: 112px; }
+  .goal-money-ring circle { fill: none; stroke-width: 25; }
+  .goal-money-ring text { fill: currentColor; font-size: 23px; font-weight: 700; text-anchor: middle; }
+  .goal-money-ring .goal-money-ring-label { fill: var(--note-ink); font-size: 17px; font-weight: 600; }
+  .goal-money-rest { stroke: var(--seg-rest); }
+  .goal-money-rows { display: grid; gap: 8px; font-size: 13px; font-weight: 500; }
+  .goal-money-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; white-space: nowrap; }
+  .goal-money-row small { color: var(--note-ink); font-size: 12px; }
+  .goal-money-row b { margin-left: auto; font-size: 14px; font-weight: 700; }
+  .goal-money-dot { flex: none; width: 9px; height: 9px; border-radius: 3px; }
+  .goal-money-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 12px; color: var(--note-ink); font-size: 12px; font-weight: 600; }
+  .goal-money-foot b { margin-left: auto; font-weight: 700; }
   @container (max-width: 349px) {
-    .fam-tab:has(+ .goal-pie-btn) { column-gap: 8px; }
-    .fam-tab:has(+ .goal-pie-btn) .fam-tab-pct { min-width: var(--pie-size); margin: 0 0 calc(var(--pie-size) + 4px); line-height: 24px; text-align: right; }
-    .goal-pie-btn { top: 45px; }
+    .fam-tab { column-gap: 8px; }
+    .fam-tab-pct { grid-row: 1; }
+    .fam-tab-amt { grid-column: 2 / -1; }
+    .goal-money { grid-template-columns: minmax(0, 1fr); }
+    .goal-money-ring { justify-self: center; }
   }
-  /* Finger-sized tap area that reaches the card's edge. */
-  @media (pointer: coarse) { .goal-pie-btn::before { content: ""; position: absolute; inset: -17px -19px -20px -28px; } }
-  @media (min-width: 1361px) and (pointer: coarse) and (orientation: portrait) { .goal-card { --pie-size: 42px; } }
   .cap-hero { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; font-variant-numeric: tabular-nums; }
   .cap-hero button { font-family: inherit; text-align: left; cursor: pointer; }
   .cap-hero button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
@@ -1237,12 +1247,13 @@ td.col-gain { font-weight: 700; }
   .goal-dash-slot .header h1, .joined-header h1 { font-size: 17px; }
   .goal-dash-slot .header .sub, .joined-header .sub { color: #475569; font-size: 13px; }
   .goal-dash-slot .header + .panel { border-radius: 0 0 16px 16px; background: #fff; }
-  .summary-row { grid-template-columns: repeat(4, 1fr); gap: 14px 0; margin-bottom: 20px; padding: 0 22px 18px; border-radius: 0 0 16px 16px; background: #fff; box-shadow: 0 18px 36px -26px rgba(30, 41, 99, 0.6); }
+  .summary-row { grid-template-columns: 1fr minmax(max-content, 1fr) repeat(2, 1fr); gap: 14px 0; margin-bottom: 20px; padding: 0 22px 18px; border-radius: 0 0 16px 16px; background: #fff; box-shadow: 0 18px 36px -26px rgba(30, 41, 99, 0.6); }
   .summary-row .hero, .summary-row .card { padding: 2px 20px; border: 0; border-left: 1px solid #dbe3f5; border-radius: 0; background: none; box-shadow: none; color: var(--text); -webkit-backdrop-filter: none; backdrop-filter: none; transform: none; }
   .summary-row .hero { padding-left: 0; border-left: 0; }
   .summary-row .hero-label, .summary-row .card .label { margin-bottom: 0; color: #475569; font-size: 13px; font-weight: 600; }
   .summary-row .hero-value, .summary-row .card .value { font-size: 21px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em; }
   .summary-row .value.pos { color: #047857; }
+  .summary-booked { color: #64748b; font-size: 14px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
   .hero.hero-blue::before, .hero.hero-blue .hero-gain { display: none; }
   @media (max-width: 820px) {
     .fam-tablist { grid-template-columns: 1fr; }
@@ -1256,12 +1267,10 @@ td.col-gain { font-weight: 700; }
     .summary-row .card:nth-child(odd) { padding-left: 0; border-left: 0; }
   }
 }
-.goal-tab-seg { min-width: 6px; }
 .seg-invested { background: var(--seg-invested); stroke: var(--seg-invested); }
 .seg-booked { background: var(--seg-booked); stroke: var(--seg-booked); }
 .seg-gain { background: var(--seg-gain); stroke: var(--seg-gain); }
 .seg-loss { background: repeating-linear-gradient(45deg, #dc2626 0 4px, #fecaca 4px 8px); stroke: url(#loss-stripes); }
-.goal-tab-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
 .goal-empty-dash { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 44px 20px; border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); text-align: center; }
 .goal-empty-icon { font-size: 32px; opacity: 0.7; }
 .goal-empty-sub { font-size: 12px; }
@@ -2028,42 +2037,6 @@ body::before {
 .fund-dialog .modal-body{padding:18px 20px 20px}
 .fund-dialog-summary{margin:3px 0 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .holding-dialog{width:760px}
-.fund-dialog.goal-money-dialog { width: 480px; --seg-invested: #3b63e6; --seg-booked: #059669; --seg-gain: #a78bfa; }
-.goal-money-dialog.is-reached { --seg-invested: #f97316; --seg-booked: #ec4899; --seg-gain: #8b5cf6; }
-.goal-money-dialog.is-reached .modal-header { background: linear-gradient(135deg, #fde68a, #f5b301); color: #451a03; }
-.goal-money-dialog.is-reached .modal-title { color: #451a03; }
-.goal-money-dialog.is-reached .modal-close { background: rgba(69, 26, 3, 0.12); color: #451a03; }
-.goal-money-status { display: inline-flex; padding: 4px 12px; border-radius: 999px; background: #eef2ff; color: #1d4ed8; font-size: 12.5px; font-weight: 700; }
-.goal-money-dialog.is-reached .goal-money-status { background: #fef3c7; color: #92400e; }
-.goal-money-ring { display: block; width: 178px; margin: 28px auto 16px; }
-.goal-money-ring circle { fill: none; stroke-width: 32; }
-.goal-money-ring text { fill: #475569; font-size: 12px; font-weight: 600; text-anchor: middle; }
-.goal-money-ring .goal-money-ring-total { fill: #0f172a; font-size: 19px; font-weight: 800; }
-.goal-money-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.goal-money-table :is(th, td) { padding: 6px 0; border-bottom: 1px solid #edf1f7; text-align: right; white-space: nowrap; }
-.goal-money-table :is(th, td):first-child { text-align: left; }
-.goal-money-table th { color: #475569; font-size: 12px; font-weight: 600; }
-.goal-money-table td:last-child { width: 104px; font-weight: 700; }
-.goal-money-table tfoot td { border-bottom: 0; font-weight: 700; }
-.goal-money-profit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f0fdf4; color: #14532d; font-size: 13px; font-weight: 600; }
-.goal-money-profit b { font-size: 18px; }
-.goal-money-profit.is-loss { background: #fef2f2; color: #7f1d1d; }
-@media (max-height: 690px) {
-  .goal-money-ring { width: 150px; margin: 12px auto; }
-  .goal-money-table :is(th, td) { padding: 4.5px 0; }
-  .goal-money-profit { margin-top: 10px; padding: 10px 14px; }
-}
-/* On touch screens fitGoalMoneyDialog() sets the size, so the usual limits are lifted. */
-@media (pointer: coarse) {
-  .fund-dialog.goal-money-dialog { max-width: none; }
-  .goal-money-dialog .modal { max-height: none; }
-}
-@media (pointer: coarse) and (orientation: landscape) {
-  .fund-dialog.goal-money-dialog { width: 680px; }
-  .goal-money-dialog .modal-body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 26px; }
-  .goal-money-ring { grid-area: 1 / 1 / 4; align-self: center; width: 178px; margin: 0; }
-  .goal-money-status { justify-self: start; margin-bottom: 8px; }
-}
 .holding-folio{padding:14px 18px;border:1px solid #d5def5;border-radius:16px;font-size:14px}
 .holding-folio+.holding-folio{margin-top:12px}
 .holding-folio .folio-tip-value{flex:0 1 auto;overflow-wrap:anywhere}
@@ -2239,11 +2212,11 @@ button.fund-split-item:hover{background:#f3f6ff}
         <span class="tab-btn-icon" aria-hidden="true">📊</span>
         <span><span class="tab-btn-name">Portfolio</span><span class="tab-btn-hints">Our funds</span></span>
       </button>
-      <button type="button" class="tab-btn" data-tab="education" role="tab" aria-selected="false" aria-controls="tab-education">
-        <span class="tab-btn-icon" id="child-tab-icon" aria-hidden="true">👦</span>
+      <button type="button" class="tab-btn is-complete" data-tab="education" role="tab" aria-selected="false" aria-controls="tab-education">
+        <span class="tab-btn-icon" aria-hidden="true">🏆</span>
         <span>
           <span class="tab-btn-name"><span id="child-tab-name">Child</span><span class="tab-btn-lock" id="child-tab-lock" aria-hidden="true" hidden> 🔒</span></span>
-          <span class="tab-btn-hints"><span class="tab-btn-hint" id="child-tab-hint">His goals</span><span class="tab-btn-hint tab-btn-goal" id="child-tab-goal"></span></span>
+          <span class="tab-btn-hints"><span class="tab-btn-hint">All goals done ✓</span><span class="tab-btn-hint tab-btn-goal" id="child-tab-goal"></span></span>
         </span>
       </button>
     </div>
@@ -2986,18 +2959,7 @@ button.fund-split-item:hover{background:#f3f6ff}
   </form>
 </dialog>
 
-<dialog id="goal-money-dialog" class="proj-dialog fund-dialog goal-money-dialog" aria-labelledby="goal-money-title">
-  <div class="modal">
-    <div class="modal-header">
-      <div>
-        <h2 class="modal-title" id="goal-money-title"></h2>
-        <p class="fund-dialog-summary" id="goal-money-summary"></p>
-      </div>
-      <form method="dialog"><button type="submit" class="modal-close" aria-label="Close">&times;</button></form>
-    </div>
-    <div class="modal-body" id="goal-money-body"></div>
-  </div>
-</dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="loss-stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fecaca"/><rect width="4" height="8" fill="#dc2626"/></pattern></defs></svg>
 
 <!-- ==================== Tab switching ==================== -->
 <script>
@@ -3042,7 +3004,6 @@ button.fund-split-item:hover{background:#f3f6ff}
   document.documentElement.style.setProperty("--app-zoom", (typeof defaultZoom === "number" ? defaultZoom : 1).toString());
   window.addEventListener("portfolio-config", function () {
     var education = window.APP_CONFIG.education;
-    document.getElementById("child-tab-icon").textContent = education.childIcon;
     document.getElementById("child-tab-name").textContent = education.child;
     document.getElementById("tab-education").setAttribute("aria-label", education.child + " goals");
   });
@@ -3869,17 +3830,21 @@ function buildOwnerSplit(portfolio, styles) {
   );
 }
 
-function buildSummaryCards(totalInvested, totalCurrent, hasOwnerSplit) {
+function buildSummaryCards(totalInvested, totalCurrent, hasOwnerSplit, goalTarget = 0) {
   const totalGain = totalCurrent - totalInvested;
   const gainClass = totalGain >= 0 ? "pos" : "neg";
   const returnPercent = totalInvested ? (totalGain / totalInvested * 100) : null;
   const returnText = returnPercent !== null ? `${totalGain >= 0 ? "+" : ""}${returnPercent.toFixed(2)}%` : "\u2014";
   const sign = totalGain >= 0 ? "+" : "";
   const rupee = '<span class="rupee">\u20B9</span>';
+  const { invested, isReached } = investedTargetProgress(totalInvested, goalTarget);
+  const booked = isReached ? invested - goalTarget : 0;
+  const investedHtml = rupee + formatAmount(invested - booked) +
+    (booked > 0 ? ` <span class="summary-booked">+ ${rupee}${formatAmount(booked)} booked</span>` : "");
   const investedCard = hasOwnerSplit
     ? '<div class="card invest-tip"><div class="label">Invested</div><div class="value">' +
-      `<span class="invest-tip-anchor" tabindex="0" aria-describedby="share-tip">${rupee}${formatInvested(totalInvested)}</span></div></div>`
-    : `<div class="card"><div class="label">Invested</div><div class="value">${rupee}${formatInvested(totalInvested)}</div></div>`;
+      `<span class="invest-tip-anchor" tabindex="0" aria-describedby="share-tip">${investedHtml}</span></div></div>`
+    : `<div class="card"><div class="label">Invested</div><div class="value">${investedHtml}</div></div>`;
   return (
     '<div class="hero hero-blue">' +
     '<div class="hero-label">Current value</div>' +
@@ -3913,7 +3878,7 @@ function buildTargetProgress(current, target) {
   };
 }
 
-function renderDashboard(portfolio, hasCapCards = false, today = new Date()) {
+function renderDashboard(portfolio, hasCapCards = false, goalTarget = 0, today = new Date()) {
   const investorName = portfolio.investor.name || "Your portfolio";
   const asOf = portfolio.valuation_date ? formatDisplayDate(portfolio.valuation_date) : "latest available";
   const generated = formatDisplayDate(today);
@@ -3931,7 +3896,7 @@ function renderDashboard(portfolio, hasCapCards = false, today = new Date()) {
     : "";
   const statusBadge = `<span class="badge stale"><span class="dot"></span>As of ${asOf}</span>`;
 
-  const summary = '<div class="summary-row">' + buildSummaryCards(portfolio.total_invested, portfolio.total_current, hasOwnerSplit) + "</div>";
+  const summary = '<div class="summary-row">' + buildSummaryCards(portfolio.total_invested, portfolio.total_current, hasOwnerSplit, goalTarget) + "</div>";
 
   const overview =
     (hasCapCards ? "" : '<div class="cap-pills" id="cap-pills"></div>') +
@@ -4958,7 +4923,8 @@ function mountDashboard(root, portfolio, emptyMessage, goalTargetAmount = 0, has
     root.style.display = "";
     return;
   }
-  root.innerHTML = renderDashboard(portfolio, hasCapCards);
+  // The Portfolio tab passes a target too, but only goals have booked profit.
+  root.innerHTML = renderDashboard(portfolio, hasCapCards, hasCapCards ? 0 : goalTargetAmount);
   root.style.display = "";
   wireOverview(root, folioRowsOf(portfolio.schemes), goalTargetAmount);
 }
@@ -5047,22 +5013,27 @@ function goalMoneySplit(invested, current, target) {
   return { invested, current, target, own, booked, change, scale: Math.max(target, invested, current), segments };
 }
 
-function goalMoneyBarHtml(money) {
-  const filled = money.segments.reduce((sum, [, amount]) => sum + amount, 0);
+function goalMoneyRingHtml(money) {
+  const sumOf = (values) => values.reduce((sum, value) => sum + value, 0);
+  const shares = money.segments.map(([, amount]) => amount / money.scale * 100);
+  // Tiny parts are drawn a little larger so they stay visible; the rows show their real share.
+  const sizes = shares.map((share) => Math.max(share, 2.5));
+  const largestIndex = shares.indexOf(Math.max(...shares));
+  const totalText = folioExplorerMoney(money.current);
+  let start = 0;
+  const slicesHtml = money.segments.map(([kind], index) => {
+    const size = sizes[index] - (index === largestIndex ? sumOf(sizes) - sumOf(shares) : 0);
+    const gap = size > 99.9 ? 0 : 0.8;
+    const sliceHtml = '<circle class="seg-' + kind + '" r="78.5" pathLength="100" transform="rotate(-90)" stroke-dasharray="' + (size - gap).toFixed(2) + ' 100" stroke-dashoffset="' + (-start - gap / 2).toFixed(2) + '"/>';
+    start += size;
+    return sliceHtml;
+  }).join("");
   return (
-    '<span class="goal-tab-bar goal-tab-split">' +
-    money.segments.map(([kind, amount]) => '<span class="goal-tab-seg seg-' + kind + '" style="flex-grow:' + amount.toFixed(2) + '"></span>').join("") +
-    (money.scale > filled ? '<span style="flex-grow:' + (money.scale - filled).toFixed(2) + '"></span>' : "") +
-    "</span>"
+    '<svg class="goal-money-ring" viewBox="-92 -92 184 184" role="img" aria-label="Current total ' + totalText + '">' +
+    (money.invested < money.target ? '<circle class="goal-money-rest" r="78.5"/>' : "") +
+    slicesHtml +
+    '<text class="goal-money-ring-label" y="-8">Current total</text><text y="18">' + totalText + "</text></svg>"
   );
-}
-
-function goalMoneyDot(kind) {
-  return '<span class="goal-tab-dot seg-' + kind + '"></span>';
-}
-
-function goalMoneyChange(money) {
-  return money.change < 0 ? { kind: "loss", label: "Current loss" } : { kind: "gain", label: "Current gain" };
 }
 
 function goalMoneyPercent(amount, base) {
@@ -5070,105 +5041,34 @@ function goalMoneyPercent(amount, base) {
 }
 
 function goalCardMoneyHtml(money, isReached) {
-  const change = goalMoneyChange(money);
-  const keyHtml = (kind, label, value) => "<span>" + goalMoneyDot(kind) + label + " <b>" + value + "</b></span>";
-  return (
-    goalMoneyBarHtml(money) +
-    '<span class="goal-tab-legend">' +
-    keyHtml("invested", isReached ? "Target amount" : "Invested", folioExplorerMoney(money.own)) +
-    (money.booked > 0 ? keyHtml("booked", "Booked profit", folioExplorerProfit(money.booked)) : "") +
-    keyHtml(change.kind, change.label, folioExplorerProfit(money.change)) +
-    "</span>" +
-    '<span class="goal-tab-left goal-tab-foot"><span>' + (isReached ? "Goal reached \u2713" : folioExplorerMoney(money.target - money.invested) + " to go") + "</span><b>Current total " + folioExplorerMoney(money.current) + "</b></span>"
-  );
-}
-
-function goalMoneySlices(money, isReached) {
-  const change = goalMoneyChange(money);
-  const whole = Math.max(money.invested, money.current);
-  const held = money.change < 0
-    ? [["invested", "Value now", money.current, folioExplorerMoney(money.current)]]
-    : [
-      ["invested", isReached ? "Target amount" : "Invested", money.own, folioExplorerMoney(money.own)],
-      ["booked", "Booked profit", money.booked, folioExplorerProfit(money.booked)],
-    ];
-  return held
-    .concat([[change.kind, change.label, Math.abs(money.change), folioExplorerProfit(money.change)]])
-    .filter(([, , amount]) => amount > 0)
-    .map(([kind, label, amount, amountText]) => ({ kind, label, amountText, share: amount / whole * 100 }));
-}
-
-function goalMoneyRingHtml(slices, current) {
-  const gap = 0.5;
-  let start = 0;
-  const arcsHtml = slices.map(({ kind, label, amountText, share }) => {
-    const dashHtml = slices.length > 1
-      ? ' stroke-dasharray="' + Math.max(share - gap, 0.1).toFixed(2) + ' 100" stroke-dashoffset="' + (-start - gap / 2).toFixed(2) + '"'
-      : "";
-    start += share;
-    return '<circle class="seg-' + kind + '" r="76" pathLength="100" transform="rotate(-90)"' + dashHtml + "><title>" + label + ": " + amountText + " (" + share.toFixed(1) + "%)</title></circle>";
-  }).join("");
-  return (
-    '<svg class="goal-money-ring" viewBox="-92 -92 184 184" role="img" aria-label="' + slices.map(({ label, share }) => label + " " + share.toFixed(1) + "%").join(", ") + '">' +
-    '<defs><pattern id="loss-stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fecaca"/><rect width="4" height="8" fill="#dc2626"/></pattern></defs>' +
-    arcsHtml +
-    '<text y="-9">Current total</text><text class="goal-money-ring-total" y="14">' + folioExplorerMoney(current) + "</text></svg>"
-  );
-}
-
-function goalMoneyDetailsHtml(money, isReached, progressPct) {
-  const slices = goalMoneySlices(money, isReached);
+  const isLoss = money.change < 0;
   const totalProfit = money.current - money.own;
-  const [totalLabel, total] = money.change < 0 ? ["Invested", money.invested] : ["Current total", money.current];
-  const rowsHtml = slices.map(({ kind, label, amountText, share }) =>
-    "<tr><td>" + goalMoneyDot(kind) + label + "</td><td>" + share.toFixed(1) + "%</td><td>" + amountText + "</td></tr>").join("");
-  const status = isReached
-    ? "\u{1F3C6} Goal reached &middot; target " + folioExplorerMoney(money.target)
-    : progressPct + "% invested &middot; " + folioExplorerMoney(money.target - money.invested) + " to go of " + folioExplorerMoney(money.target);
+  const rowHtml = (kind, label, amount, amountText) =>
+    '<span class="goal-money-row"><span class="goal-money-dot seg-' + kind + '"></span>' + label +
+    " <small>" + (amount / money.scale * 100).toFixed(1) + "%</small> <b>" + amountText + "</b></span>";
   return (
-    '<div class="goal-money-status">' + status + "</div>" +
-    goalMoneyRingHtml(slices, money.current) +
-    '<table class="goal-money-table"><thead><tr><th>Money</th><th>Share</th><th>Amount</th></tr></thead><tbody>' + rowsHtml + "</tbody>" +
-    "<tfoot><tr><td>" + totalLabel + "</td><td>100%</td><td>" + folioExplorerMoney(total) + "</td></tr></tfoot></table>" +
-    '<div class="goal-money-profit' + (totalProfit < 0 ? " is-loss" : "") + '"><span>Total profit so far</span><b>' + folioExplorerProfit(totalProfit) + "</b>" +
-    (money.own > 0 ? "<span>" + goalMoneyPercent(totalProfit, money.own) + " on your " + folioExplorerMoney(money.own) + "</span>" : "") + "</div>"
+    '<span class="goal-money">' + goalMoneyRingHtml(money) + '<span class="goal-money-rows">' +
+    rowHtml("invested", isReached ? "Target amount" : "Invested", money.own, folioExplorerMoney(money.own)) +
+    (money.booked > 0 ? rowHtml("booked", "Booked profit", money.booked, folioExplorerProfit(money.booked)) : "") +
+    rowHtml(isLoss ? "loss" : "gain", isLoss ? "Current loss" : "Current gain", Math.abs(money.change), folioExplorerProfit(money.change)) +
+    "</span></span>" +
+    '<span class="goal-money-foot"><span>' + (isReached ? "Goal reached \u2713" : folioExplorerMoney(money.target - money.invested) + " to go") + "</span>" +
+    "<b>" + (totalProfit < 0 ? "Total loss " : "Total profit ") + folioExplorerProfit(totalProfit) +
+    (money.own > 0 ? " (" + goalMoneyPercent(totalProfit, money.own) + ")" : "") + "</b></span>"
   );
 }
 
-// A phone shows the page shrunk or pinch-zoomed, so the pop-up is sized and centred on the part that is visible.
-function fitGoalMoneyDialog() {
-  const dialog = document.getElementById("goal-money-dialog");
-  dialog.removeAttribute("style");
-  if (!dialog.open || !window.matchMedia("(pointer: coarse)").matches) {
-    return;
-  }
-  const { offsetLeft, offsetTop, width, height } = window.visualViewport;
-  const dialogBox = dialog.getBoundingClientRect();
-  const fit = 0.94 * Math.min(width / dialogBox.width, height / dialogBox.height);
-  const zoom = fit * dialogBox.width / dialog.offsetWidth;
-  dialog.style.zoom = fit;
-  dialog.style.margin = 0;
-  dialog.style.left = (offsetLeft + (width - dialogBox.width * fit) / 2) / zoom + "px";
-  dialog.style.top = (offsetTop + (height - dialogBox.height * fit) / 2) / zoom + "px";
+function goalsDoneBannerHtml(goalViews, childName) {
+  const totalOf = (amountOf) => folioExplorerMoney(goalViews.reduce((sum, view) => sum + amountOf(view), 0));
+  return (
+    '<div class="goals-done"><span class="goals-done-medal" aria-hidden="true">\u{1F3C6}</span>' +
+    '<div class="goals-done-text"><div class="goals-done-title"><span class="proj-base-badge"><svg class="proj-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' +
+    escapeHtml(childName) + '\u2019s Goals Achieved On: <strong>31 December 2026</strong></span></div>' +
+    "<div>" + goalViews.map((view) => escapeHtml(view.goal.label)).join(" &middot; ") + "</div></div>" +
+    '<div class="goals-done-figures"><span>Target<b>' + totalOf((view) => view.goal.target) + "</b></span>" +
+    "<span>Value now<b>" + totalOf((view) => view.subset.total_current) + "</b></span></div></div>"
+  );
 }
-
-function openGoalMoneyDialog(view, asOf) {
-  const dialog = document.getElementById("goal-money-dialog");
-  dialog.classList.toggle("is-reached", view.progress.isReached);
-  dialog.querySelector("#goal-money-title").textContent = (view.goal.icon ? view.goal.icon + " " : "") + (view.goal.label || view.goal.id);
-  dialog.querySelector("#goal-money-summary").textContent = "Money breakdown \u00b7 as of " + asOf;
-  dialog.querySelector("#goal-money-body").innerHTML = goalMoneyDetailsHtml(view.money, view.progress.isReached, view.progress.progressPct);
-  dialog.showModal();
-  fitGoalMoneyDialog();
-}
-
-window.addEventListener("resize", fitGoalMoneyDialog);
-
-document.getElementById("goal-money-dialog").addEventListener("click", (event) => {
-  if (event.target === event.currentTarget) {
-    event.currentTarget.close();
-  }
-});
 
 function mountGoals(root, portfolio, goals) {
   if (!root) {
@@ -5184,9 +5084,7 @@ function mountGoals(root, portfolio, goals) {
     return { goal, subset, progress, money };
   });
   areChildGoalsLocked = goalViews.length > 0 && goalViews.every((view) => view.progress.isReached);
-  document.querySelector('.tab-btn[data-tab="education"]').classList.toggle("is-complete", areChildGoalsLocked);
   document.getElementById("child-tab-lock").hidden = !areChildGoalsLocked;
-  document.getElementById("child-tab-hint").textContent = areChildGoalsLocked ? "Goals done" : "His goals";
   const introText = areChildGoalsLocked
     ? "\u{1F3C6} All " + goalViews.length + " goals reached &middot; \u{1F512} folios locked &middot; raise a target to unlock"
     : goalViews.length + " goals &middot; select one to see its portfolio";
@@ -5205,18 +5103,13 @@ function mountGoals(root, portfolio, goals) {
       ? '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + " of \u20B9" + formatAmount(target) + '</span><span class="fam-tab-pct">' + (isReached ? "\u{1F3C6} " : "") + progressPct + "%</span>" +
         goalCardMoneyHtml(view.money, isReached)
       : '<span class="fam-tab-amt">\u20B9' + formatAmount(invested) + "</span>";
-    const pieButtonHtml = view.money && view.money.segments.length
-      ? '<button type="button" class="goal-pie-btn" data-goal-index="' + index + '" aria-haspopup="dialog" title="Show the pie chart" aria-label="' + escapeHtml(goal.label || goal.id) + ': show the pie chart">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 5.5a8 8 0 1 0 8 8h-8z"/><path d="M14 2.5a7.5 7.5 0 0 1 7.5 7.5H14z" fill="currentColor"/></svg></button>'
-      : "";
     return (
       '<div class="goal-card">' +
       '<button class="fam-tab' + (isActive ? " is-active" : "") + (isReached ? " is-reached" : "") + '" type="button" role="tab" id="goal-tab-' + index + '" aria-controls="goal-panel-' + index + '" aria-selected="' + (isActive ? "true" : "false") + '">' +
       '<span class="goal-icon">' + escapeHtml(goal.icon || "🎯") + "</span>" +
       '<span class="goal-tab-name">' + escapeHtml(goal.label || goal.id) + "</span>" +
       progressHtml +
-      "</button>" + pieButtonHtml +
-      "</div>"
+      "</button></div>"
     );
   }).join("");
 
@@ -5231,20 +5124,14 @@ function mountGoals(root, portfolio, goals) {
 
   root.innerHTML =
     '<div class="container goals-intro"><div class="header"><div class="header-titles"><h1>' + escapeHtml(childName) + "</h1>" +
-    '<div class="sub">' + introText + "</div></div></div></div>" +
+    '<div class="sub">' + introText + "</div></div></div>" +
+    goalsDoneBannerHtml(goalViews, childName) + "</div>" +
     '<div class="fam-tabs goal-tabs">' +
     '<div class="container goal-tabs-head"><div class="fam-tablist" role="tablist" aria-label="' + escapeHtml(childName) + ' goals">' + tabsHtml + "</div></div>" +
     '<div class="fam-tabpanels">' + panelsHtml + "</div>" +
     "</div>" +
     '<div class="container"><div class="footer">Targets are set in portfolio-import.js &middot; parsed in your browser.</div></div>';
   root.style.display = "";
-  const moneyAsOf = portfolio.valuation_date ? formatDisplayDate(portfolio.valuation_date) : "latest available";
-  root.querySelector(".goal-tabs-head").addEventListener("click", (event) => {
-    const pieButton = event.target.closest(".goal-pie-btn");
-    if (pieButton) {
-      openGoalMoneyDialog(goalViews[Number(pieButton.dataset.goalIndex)], moneyAsOf);
-    }
-  });
 
   goalViews.forEach((view, index) => {
     const slot = root.querySelector("#goal-dash-" + index);
@@ -7000,6 +6887,19 @@ function syncChosenFiles() {
   casInput.required = !remembered;
 }
 
+function buildFromChosenFiles(handles) {
+  chosenCasHandles = handles;
+  syncChosenFiles();
+  if (!casInput.files.length) {
+    return;
+  }
+  if (passwordInput.value) {
+    submitButton.click();
+  } else {
+    passwordInput.focus();
+  }
+}
+
 async function pickCasFiles() {
   let handles;
   try {
@@ -7015,8 +6915,7 @@ async function pickCasFiles() {
   const transfer = new DataTransfer();
   files.forEach((file) => transfer.items.add(file));
   casInput.files = transfer.files;
-  chosenCasHandles = Promise.resolve(handles);
-  syncChosenFiles();
+  buildFromChosenFiles(Promise.resolve(handles));
 }
 
 function collectDroppedHandles(items) {
@@ -7048,10 +6947,7 @@ casInput.addEventListener("click", (event) => {
   pickCasFiles();
 });
 
-casInput.addEventListener("change", () => {
-  chosenCasHandles = Promise.resolve(null);
-  syncChosenFiles();
-});
+casInput.addEventListener("change", () => buildFromChosenFiles(Promise.resolve(null)));
 
 uploadSection.addEventListener("dragenter", (event) => {
   if (!isFileDrag(event)) {
@@ -7089,9 +6985,9 @@ uploadSection.addEventListener("drop", (event) => {
   if (!files.length) {
     return;
   }
-  chosenCasHandles = collectDroppedHandles(items);
+  const handles = collectDroppedHandles(items);
   casInput.files = files;
-  syncChosenFiles();
+  buildFromChosenFiles(handles);
 });
 
 function showError(message) {

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<meta name="robots" content="noindex, nofollow">
+<title>Mockups · Aditya tab when all goals are done</title>
+<style>
+*{box-sizing:border-box}
+:root{zoom:1.1}
+body{margin:0;padding:24px 0 50px;background:linear-gradient(160deg,#eef2ff,#eef5ff 30%,#f3f0ff 65%,#fdf2f8);color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.intro{padding:0 22px}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.03em}
+h2{display:flex;align-items:center;gap:9px;margin:0 0 3px;font-size:16px}
+p{margin:0;color:#475569;font-size:14px;line-height:1.45}
+.option-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;margin-top:26px;padding:0 22px 10px}
+.option-id{padding:2px 10px;border-radius:7px;background:#0f172a;color:#fff;font-size:14px;font-weight:800}
+.recommended{padding:2px 10px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;font-weight:700}
+.open-sample{display:flex;align-items:center;gap:12px;color:#475569;font-size:13px;font-weight:600;line-height:1.5}
+
+.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:10px 22px;border:solid rgba(148,163,184,.3);border-width:1px 0;background:#fff;box-shadow:0 10px 30px -18px rgba(79,124,255,.45);line-height:1.5}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand span{font-size:20px}
+.tabs{display:flex;align-items:center;gap:4px}
+.tab-group{display:flex;align-items:center;gap:2px;border-radius:15px;background:#f1f5fd}
+.tab{--solid:#4f46e5;--deep:#3730a3;--soft:#e8e8ff;position:relative;display:flex;align-items:center;gap:8px;padding:8px 11px;border:0;border-radius:14px;background:transparent;color:#334155;font-family:inherit;line-height:inherit;text-align:left;white-space:nowrap}
+.tab[data-tab=portfolio]{--solid:#2563eb;--deep:#1e40af;--soft:#e0ebff}
+.tab[data-tab=aditya]{--solid:#3b63e6;--deep:#5b21b6;--soft:#e4e8ff}
+.tab[data-tab=folio]{--solid:#b45309;--deep:#92400e;--soft:#fdebd0}
+.tab[data-tab=projection]{--solid:#be185d;--deep:#9d174d;--soft:#fce1ee}
+.tab[data-tab=retirement]{--solid:#7c3aed;--deep:#5b21b6;--soft:#ede5ff}
+.tab-icon{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:var(--soft);font-size:18px}
+.tab-name{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.tab-hints{display:grid;color:#475569;font-size:12px;font-weight:500}
+.tab-hints>span{grid-area:1/1}
+.goal-name,.is-open .hint:not(:last-child){visibility:hidden}
+.is-open .goal-name{visibility:visible}
+.bar .tab{cursor:pointer}
+.bar .tab:hover{background:var(--soft)}
+.tab:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.tab.is-open,.bar .tab.is-open{background:linear-gradient(135deg,var(--solid),var(--deep));color:#fff;box-shadow:0 12px 22px -12px var(--solid)}
+.is-open .tab-hints{color:inherit}
+.is-open .tab-icon{background:#fff}
+
+.tab.gold,.bar .tab.gold{--soft:#fff;background:linear-gradient(135deg,#fff5d1,#fde59a);box-shadow:inset 0 0 0 1px #efc54a;color:#713f12}
+.gold .hint{color:#854d0e;font-weight:700}
+.tab.gold.is-open,.bar .tab.gold.is-open{background:linear-gradient(135deg,#fde68a,#f5b301);box-shadow:0 12px 22px -12px #d97706;color:#451a03}
+
+.achiever .tab-icon{box-shadow:0 0 0 2px #f5b301}
+.medal{position:absolute;right:-8px;bottom:-7px;font-size:16px;font-style:normal;line-height:1}
+.achiever .hint{color:#92400e;font-weight:700}
+.stars{color:#e09f00;letter-spacing:.5px}
+
+.tab.navy{--soft:#172554;color:#172554}
+.navy .tab-icon{box-shadow:0 0 0 2px #f5b301}
+.navy .hint{color:#92400e;font-weight:700}
+.tab.navy.is-open,.bar .tab.navy.is-open{background:linear-gradient(135deg,#1e3a8a,#0b1437);box-shadow:0 12px 22px -12px #0b1437;color:#fde68a}
+.navy.is-open .tab-icon{background:#0b1437}
+
+.done-tag{position:absolute;top:-7px;right:7px;padding:0 8px;border-radius:999px;background:linear-gradient(135deg,#fcd34d,#f59e0b);box-shadow:0 4px 8px -4px rgba(146,64,14,.8);color:#451a03;font-size:10px;font-style:normal;font-weight:800;letter-spacing:.07em;line-height:16px}
+.tagged .hint{color:#92400e;font-weight:700}
+
+@media(min-width:1510px){
+  .tab{gap:10px;padding:9px 14px}
+  .tab-icon{width:40px;height:40px;font-size:21px}
+  .tab-name{font-size:16.5px}
+}
+@media(min-width:1700px){
+  .tab{gap:12px;padding:10px 16px}
+  .tab-icon{width:46px;height:46px;border-radius:13px;font-size:25px}
+  .tab-name{font-size:18px}
+  .tab-hints{font-size:13.5px}
+  .brand{font-size:20px}
+}
+@media(max-width:1360px){
+  .bar{gap:8px 16px}
+  .tabs{flex:1 1 100%;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Aditya tab when all goals are done</h1>
+  <p>Each bar is your real menu at its real size. When Aditya is open, the line under the name still shows the selected goal, as it does now. Click any tab to open it.</p>
+</div>
+<div id="options"></div>
+
+<script>
+const tabs = [
+  { id: 'overview', icon: '🧭', name: 'Overview', hint: 'At a glance' },
+  { id: 'portfolio', icon: '📊', name: 'Portfolio', hint: 'Our funds' },
+  { id: 'aditya', icon: '👦', name: 'Aditya', hint: 'His goals', goal: '📚 Coaching' },
+  { id: 'folio', icon: '📑', name: 'Folio Management', hint: 'Who owns what' },
+  { id: 'projection', icon: '🎯', name: 'Projection', hint: 'Future value' },
+  { id: 'retirement', icon: '📈', name: 'Retirement Planner', hint: 'Life after work' },
+];
+const options = [
+  { title: 'Now', note: 'How the menu looks today.', done: {} },
+  {
+    id: 'A', title: 'Gold trophy', isRecommended: true,
+    note: 'A trophy replaces the boy, and the tab turns gold like your finished goal cards.',
+    done: { look: 'gold', icon: '🏆', hint: 'All goals done ✓' },
+  },
+  {
+    id: 'B', title: 'Achiever with three stars',
+    note: 'Keeps the boy and the blue colour. He gets a medal, and one star for each goal.',
+    done: { look: 'achiever', icon: '👦<i class="medal">🏅</i>', hint: '<span class="stars">★★★</span> Achiever' },
+  },
+  {
+    id: 'C', title: 'Navy and gold',
+    note: 'A new colour that no other tab has, with a medal and the date you finished.',
+    done: { look: 'navy', icon: '🏅', hint: 'Done 31 Dec 2026' },
+  },
+  {
+    id: 'D', title: 'Done tag',
+    note: 'The smallest change: a gold DONE tag on the corner, with the goal count under the name.',
+    done: { look: 'tagged', hint: '3 of 3 goals ✓', tag: '<i class="done-tag">DONE</i>' },
+  },
+];
+
+const tabHtml = ({ id, icon, name, hint, goal, look = '', tag = '' }, element = 'button') => (
+  `<${element} class="tab ${look}" data-tab="${id}"><span class="tab-icon">${icon}</span>` +
+  `<span><span class="tab-name">${name}</span><span class="tab-hints"><span class="hint">${hint}</span>${goal ? `<span class="goal-name">${goal}</span>` : ''}</span></span>${tag}</${element}>`
+);
+const adityaTab = (done) => ({ ...tabs.find(({ id }) => id === 'aditya'), ...done });
+const barHtml = (done) => {
+  const [overview, portfolio, aditya, ...others] = tabs.map((tab) => tabHtml(tab.id === 'aditya' ? adityaTab(done) : tab));
+  return `<div class="bar"><span class="brand"><span>💰</span>Ganrai's Wealth Tracker</span><div class="tabs">${overview}<div class="tab-group">${portfolio}${aditya}</div>${others.join('')}</div></div>`;
+};
+const openTab = (tabId) => document.querySelectorAll('.bar .tab').forEach((tab) => tab.classList.toggle('is-open', tab.dataset.tab === tabId));
+
+const optionsHost = document.getElementById('options');
+optionsHost.innerHTML = options.map(({ id, title, isRecommended, note, done }) => (
+  `<section id="option-${id || 'now'}"><div class="option-head"><div><h2>${id ? `<span class="option-id">${id}</span>` : ''}${title}${isRecommended ? '<span class="recommended">Recommended</span>' : ''}</h2><p>${note}</p></div>` +
+  `<div class="open-sample">When open ${tabHtml({ ...adityaTab(done), look: `${done.look || ''} is-open` }, 'span')}</div></div>${barHtml(done)}</section>`
+)).join('');
+optionsHost.addEventListener('click', (event) => {
+  const tab = event.target.closest('.bar .tab');
+  if (tab) {
+    openTab(tab.dataset.tab);
+  }
+});
+openTab('projection');
+</script>
+</body>
+</html>
